@@ -24,8 +24,9 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2026-12-31, version 0.6.3:** 1 kHz is the default slate sound, and a classic clapper is the fourth choice, in both apps. This replaces the choice below.
 - **2026-12-31:**
-  - **Slate sound (11):** 3 kHz is the default. 1 kHz stays, as it is the standard in many places. A sweep from 2 to 4 kHz is the
+  - **Slate sound (11), until 0.6.2:** 3 kHz is the default. 1 kHz stays, as it is the standard in many places. A sweep from 2 to 4 kHz is the
     option for when the others are not heard; it was the default in 0.3.3, but sounded too odd. The wood clap is gone.
     A phone's speaker is weak below about 800 Hz, camera microphones are made for speech, and noise lies mostly lower.
     Echoes can cancel one tone, but seldom a whole sweep. This is a judgement: nobody has measured phone to camera.

@@ -140,6 +140,7 @@ instant,Instant,Direkt
 seconds,%1$s s,%1$s s
 slate_sound,Digital slate: sound of the clap,Digital klappa: klappljud
 sound_sweep,2–4 kHz,2–4 kHz
+sound_clapper,Clapper,Klappa
 sound_1k,1 kHz,1 kHz
 sound_3k,3 kHz,3 kHz
 time_left,Recording time left,Inspelningstid kvar

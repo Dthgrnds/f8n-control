@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 9, 2026-12-31. Describes Liuku 0.6.2.
+Version 10, 2026-12-31. Describes Liuku 0.6.3.
+
+**New since version 9:** 1 kHz is the default sound of the clap, and there is a fourth choice, a classic clapper.
 
 **New since version 8:** a question at the top of the settings, "Check for updates?", with Yes and No, until it is answered (S-07, picture 42).
 
@@ -356,7 +358,7 @@ BUILT. Pictures: `19`, `41` a new version is found, `42` the question about upda
 | Setting | Choices |
 |---|---|
 | How long to hold STOP | Instant, 0.5, 1 or 2 s |
-| Slate: sound of the clap | 1 kHz, 3 kHz, 2-4 kHz rising |
+| Slate: sound of the clap | 1 kHz (default), 3 kHz, 2-4 kHz rising, classic clapper |
 | Connection | Disconnect, or connect a real recorder; share the Bluetooth log for fault finding |
 | Updates | Check for updates; check once a day, on or off |
 

@@ -188,8 +188,8 @@ class PortraitTest : ScreenBase() {
 
     @Test fun clapSoundIsHeardWhenChosen() {
         val played = mutableListOf<ClapSound>(); m.play = { played += it }
-        start(); assertEquals(ClapSound.TONE_3K, m.clapSound); tap("Settings"); rule.onNodeWithText("2–4 kHz").assertIsDisplayed(); shot("settings-sound")
-        rule.onNodeWithText("1 kHz").performClick(); run(100); assertEquals(listOf(ClapSound.TONE_1K), played); assertEquals(ClapSound.TONE_1K, m.clapSound)
+        start(); assertEquals(ClapSound.TONE_1K, m.clapSound); tap("Settings"); rule.onNodeWithText("2–4 kHz").assertIsDisplayed(); shot("settings-sound")
+        rule.onNodeWithText("Clapper").performClick(); run(100); assertEquals(listOf(ClapSound.CLAPPER), played); assertEquals(ClapSound.CLAPPER, m.clapSound)
         tap("Settings"); record(); m.choose(ClapSound.SWEEP); assertEquals(1, played.size)
     }
 

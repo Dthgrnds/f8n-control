@@ -286,7 +286,7 @@ private fun PanelContent(m: UiModel, p: Panel) {
             }
             title(R.string.slate_sound)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Triple(ClapSound.TONE_1K, Glyph.SINE_LOW, R.string.sound_1k), Triple(ClapSound.TONE_3K, Glyph.SINE, R.string.sound_3k), Triple(ClapSound.SWEEP, Glyph.SWEEP, R.string.sound_sweep)).forEach { (s, g, id) ->
+                listOf(Triple(ClapSound.TONE_1K, Glyph.SINE_LOW, R.string.sound_1k), Triple(ClapSound.TONE_3K, Glyph.SINE, R.string.sound_3k), Triple(ClapSound.SWEEP, Glyph.SWEEP, R.string.sound_sweep), Triple(ClapSound.CLAPPER, Glyph.SLATE, R.string.sound_clapper)).forEach { (s, g, id) ->
                     Option(g, stringResource(id), m.clapSound == s, true, Modifier.weight(1f)) { m.choose(s) }
                 }
             }

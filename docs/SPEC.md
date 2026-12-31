@@ -312,7 +312,7 @@ The worse of the two measurements decides the state.
 - **[P]** Invert the screen for two frames at the same moment as the tone. The clap is then visible in the picture and audible in the sound, so the clip can be synchronised even if the timecode is wrong.
 - **[P]** React on touch-down, not on release.
 - **[P]** Volume keys do not change the volume here. Play the tone at the volume chosen in 10.2 through the built-in speaker, regardless of the phone's current volume, then restore it. Never route it to headphones.
-- **[D]** Default sound: 3 kHz, 80 ms. Alternatives: 1 kHz, the standard in many places, and a sweep from 2 to 4 kHz for when the others are not heard.
+- **[D]** Default sound: 1 kHz, 80 ms, the standard in many places. Alternatives: 3 kHz, a sweep from 2 to 4 kHz for when the others are not heard, and a classic clapper (0.6.3).
 - **[P]** Save every clap in the app with take name and frozen timecode, and list it in the sound report.
 - **[P]** Do not rotate the screen while the timecode is frozen.
 

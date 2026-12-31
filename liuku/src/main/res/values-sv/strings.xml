@@ -141,6 +141,7 @@
     <string name="slate_sound">Digital klappa: klappljud</string>
     <string name="sound_sweep">2–4 kHz</string>
     <string name="sound_1k">1 kHz</string>
+    <string name="sound_clapper">Klappa</string>
     <string name="sound_3k">3 kHz</string>
     <string name="time_left">Inspelningstid kvar</string>
     <string name="mixer_on">Mixer ansluten</string>

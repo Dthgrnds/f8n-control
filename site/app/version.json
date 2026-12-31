@@ -1,9 +1,9 @@
 {
-  "versionCode": 19,
-  "version": "0.6.2",
+  "versionCode": 20,
+  "version": "0.6.3",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "The app asks before it looks for updates.",
-    "sv": "Appen frågar innan den söker efter uppdateringar."
+    "en": "1 kHz is the usual slate sound, and there is a classic clapper. The app asks before it looks for updates.",
+    "sv": "1 kHz är nu det vanliga klappljudet, och det finns en klassisk klappa. Appen frågar innan den söker efter uppdateringar."
   }
 }
