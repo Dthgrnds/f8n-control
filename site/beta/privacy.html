@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liuku beta privacy</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../demo/liuku.png">
+<style>
+/* Tilvik: paper, ink, brass. The pattern is the company's own tile: 4 x 4 hexagons, a T in each. */
+:root{--paper:#f3f1ec;--ink:#0a0a0a;--soft:#444;--brass:#c8a87a;--rule:#d8d4cc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;color:var(--ink);font:16px/1.5 system-ui,sans-serif;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 312%22 width=%22360%22 height=%22312%22%3E%3Cdefs%3E%3Cpath id=%22t%22 d=%22M-19-14H19M0-14V20%22/%3E%3CclipPath id=%22l%22%3E%3Cpath d=%22M300 0h60v312h-60z%22/%3E%3C/clipPath%3E%3CclipPath id=%22r%22%3E%3Cpath d=%22M0 0h60v312H0z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg opacity=%22.045%22 fill=%22none%22 stroke=%22%230a0a0a%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath stroke-width=%223%22 d=%22M0 65v-52l45-26l45 26M360 65v-52l45-26l45 26M90 65v-52l45-26l45 26M180 65v-52l45-26l45 26M270 65v-52l45-26l45 26M-45 143v-52l45-26l45 26M315 143v-52l45-26l45 26M45 143v-52l45-26l45 26M135 143v-52l45-26l45 26M225 143v-52l45-26l45 26M0 221v-52l45-26l45 26M360 221v-52l45-26l45 26M90 221v-52l45-26l45 26M180 221v-52l45-26l45 26M270 221v-52l45-26l45 26M-45 299v-52l45-26l45 26M315 299v-52l45-26l45 26M45 299v-52l45-26l45 26M135 299v-52l45-26l45 26M225 299v-52l45-26l45 26M-90 377v-52l45-26l45 26M0 377v-52l45-26l45 26M90 377v-52l45-26l45 26M180 377v-52l45-26l45 26M270 377v-52l45-26l45 26M360 377v-52l45-26l45 26%22/%3E%3Cg stroke-width=%226%22%3E%3Cuse href=%22%23t%22 transform=%22translate(45 39)rotate(0)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(135 39)rotate(120)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(225 39)rotate(240)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(315 39)rotate(0)%22/%3E%3Cg clip-path=%22url(%23l)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(360 117)rotate(180)%22/%3E%3C/g%3E%3Cg clip-path=%22url(%23r)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(0 117)rotate(60)%22/%3E%3C/g%3E%3Cuse href=%22%23t%22 transform=%22translate(90 117)rotate(180)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(180 117)rotate(300)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(270 117)rotate(60)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(45 195)rotate(240)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(135 195)rotate(0)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(225 195)rotate(120)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(315 195)rotate(240)%22/%3E%3Cg clip-path=%22url(%23l)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(360 273)rotate(240)%22/%3E%3C/g%3E%3Cg clip-path=%22url(%23r)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(0 273)rotate(180)%22/%3E%3C/g%3E%3Cuse href=%22%23t%22 transform=%22translate(90 273)rotate(300)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(180 273)rotate(0)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(270 273)rotate(120)%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0/240px 208px}
+header{display:flex;align-items:center;gap:14px;margin:0 clamp(16px,3vw,32px);padding:16px 0 12px;border-bottom:2px solid var(--ink)}
+header div{flex:none;width:47px;text-align:center;font:600 10px/1 system-ui;letter-spacing:.16em;text-indent:.16em;color:#666}
+header svg{display:block;color:var(--ink);margin:0 0 6px;width:47px;height:54px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+h1{flex:1;margin:0 0 16px;font:700 34px/1 system-ui;letter-spacing:-2px}
+button,select{min-height:46px;font:600 16px system-ui;color:var(--ink);background-color:#fff;border:1.5px solid var(--ink);border-radius:10px;cursor:pointer}
+button{padding:0 16px}header button{margin-bottom:16px}button:hover,select:hover{background-color:var(--paper)}button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+#views{display:grid;grid-template-columns:minmax(0,1fr)}#views.both{grid-template-columns:repeat(2,minmax(0,1fr))}.both section+section{border-left:1px solid var(--rule)}section[hidden]{display:none}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;max-width:850px;margin:20px auto 4px;padding:0 16px}
+select{flex:0 0 190px;appearance:none;padding:0 40px 0 14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
+.pick p{flex:1 1 260px;margin:0;color:var(--soft)}.both .pick{align-items:flex-start}.both .pick p{min-height:6em}
+iframe{border:0;width:100%;height:1500px;display:block}
+@media(max-width:780px){#views.both{grid-template-columns:minmax(0,1fr)}.both section+section{border-left:0;border-top:2px solid var(--ink)}.both .pick p{min-height:0}}
+/* The download, on the beta page only */
+#get{max-width:850px;margin:22px auto 10px;padding:0 16px}
+#get h2{margin:0 0 6px;font:700 28px/1.15 system-ui;letter-spacing:-.6px}#get h3{margin:0 0 6px;font:700 17px/1.3 system-ui}#get p{margin:0 0 12px}
+.top{display:flex;gap:28px;align-items:center}.top>div:first-child{flex:1}
+.dl{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 26px 0 22px;border-radius:28px;background:var(--ink);color:#fff;font:700 18px system-ui;text-decoration:none}.dl:hover{background:#2b2b2b}
+.dl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#get .fine{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.qr{flex:none;width:150px;text-align:center;font-size:14px;line-height:1.35;color:var(--soft)}.qr svg{display:block;width:150px;height:150px;margin-bottom:6px;padding:10px;background:#fff;border:1.5px solid var(--ink);border-radius:10px}
+.warn{margin:18px 0;padding:14px 18px;background:#fff;border:2px solid var(--ink);border-radius:10px}#get .warn p{margin:0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.cols ol,.cols ul{margin:0 0 12px;padding-left:22px}.cols li{margin-bottom:6px}
+#try{max-width:850px;margin:14px auto 0;padding:16px 16px 0}#try h2{margin:0;padding-top:16px;border-top:2px solid var(--ink);font:700 28px/1.15 system-ui;letter-spacing:-.6px}
+@media(max-width:780px){.qr{display:none}.cols{grid-template-columns:minmax(0,1fr)}.dl{display:flex}}
+.rec{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 32px;margin:14px 0 4px;font-size:14px;line-height:1.45;color:var(--soft)}.rec p,#get .rec p{margin:0 0 2px;max-width:none;font-size:14px}.rec ul{margin:0 0 10px;padding-left:18px}.rec .zoom ul{columns:3 125px;column-gap:20px}.rec .zoom ul:nth-of-type(-n+2){columns:auto}.rec li{margin:0;break-inside:avoid}@media(max-width:560px){.rec{grid-template-columns:1fr}}
+#get p a{color:inherit;text-underline-offset:3px}
+#name,#other{max-width:850px;margin:36px auto 40px;padding:0 16px}#name h2,#other h2{margin:0 0 8px;padding-top:16px;border-top:2px solid var(--ink);font:700 24px/1.2 system-ui;letter-spacing:-.5px}#name p,#other p{margin:0 0 10px;max-width:66ch}
+#other a,.also a{color:inherit;text-underline-offset:3px}.also{max-width:850px;margin:14px auto 0;padding:0 16px}
+#get .lead{font-size:18px;max-width:62ch}
+main{max-width:850px;margin:28px auto 56px;padding:0 16px}main h1{margin:0 0 12px;font:700 36px/1.1 system-ui;letter-spacing:-1px}main h2{margin:28px 0 8px;font:700 22px/1.2 system-ui;letter-spacing:-.4px}main p,main li{max-width:66ch}main p{margin:0 0 10px}main li{margin:0 0 8px}main a,.back{color:inherit;text-underline-offset:3px}.back{font-weight:600;display:inline-flex;align-items:center;min-height:46px}
+</style></head><body>
+<header><div><svg viewBox="-47 -54 94 108" aria-hidden="true"><path stroke-width="3" d="M0-52 45-26v52L0 52l-45-26v-52z"/><path stroke-width="6" d="M-19-14H19M0-14V20"/></svg>TILVIK</div><h1>liuku</h1><a class="back" href="index.html">Back to Liuku</a></header>
+<main><h1>Privacy</h1>
+<p><b>Short version:</b> no account, no ads, no tracking. What you enter stays on your phone.</p>
+<h2>What stays on your phone</h2>
+<p>Takes, notes, marked disturbances, slate text, claps, drift reports, a technical log, your settings and the recorder you connected to.</p>
+<p>We cannot see any of it. It is not included in Android's cloud backup, and it is deleted when you uninstall the app.</p>
+<h2>What leaves your phone</h2>
+<ul><li><b>Updates:</b> the app asks if you want to check for updates. If you say yes, it reads one small file on our website that says which version is newest. It sends only the name of the app. Older versions (Liuku 0.6.1, Samtaka 0.5.1) check once a day by themselves. You can turn that off in the app.</li>
+<li><b>Things you share:</b> a report or log leaves the phone only when you share it. Some of them contain your phone model.</li></ul>
+<h2 id="permissions">Permissions</h2>
+<ul><li><b>Nearby devices (Android 12 and later):</b> to find your recorder and connect to it over Bluetooth.</li>
+<li><b>Location (Android 8 to 11):</b> these versions require it to find Bluetooth devices. The app never reads your position.</li>
+<li><b>Internet:</b> only to check for updates.</li></ul>
+<p id="remove">You can take back Nearby devices or Location in Android's settings: Apps, Liuku, Permissions. The app then cannot connect to the recorder.</p>
+<h2>This website</h2>
+<p>We use no cookies and no analytics. Cloudflare delivers the pages and the update file. To do that, it processes your IP address and basic technical data. Cloudflare may show us totals, such as the number of requests. The legal basis is our legitimate interest in running a working and secure site. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a></p>
+<h2>Feedback</h2>
+<p>Feedback is given on our <a href="https://discord.gg/vY9xqfrtb">Discord</a>. Discord needs an account and has its own privacy policy. Do not post anything there that you want to keep private.</p>
+<h2>Your rights</h2>
+<p>You can ask what we hold about you, have it corrected or deleted, and object to how we use it. Write to <a href="mailto:hello@liuku.app">hello@liuku.app</a>. Email passes through Cloudflare to our inbox at Proton. We delete it when your question is settled, and after 12 months at the latest. You can also complain to your data protection authority, in Sweden the Swedish Authority for Privacy Protection (IMY).</p>
+<h2>Who we are</h2>
+<p>Tilvik is a one-person project in Sweden. It is not a registered company yet.</p>
+<p>Last updated: 31 December 2026</p>
+</main></body></html>

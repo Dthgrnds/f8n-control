@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+*.jks
+*.keystore
+# Bluetooth captures can contain device addresses and project names
+captures/
+*.btsnoop
+btsnoop_hci*.log
+bugreport*.zip
+chat/
+# The APK for the web site: tools/make-update.sh
+site/*/*.apk

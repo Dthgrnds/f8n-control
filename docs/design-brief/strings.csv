@@ -1,0 +1,206 @@
+﻿id,english,swedish
+app_name,Liuku,Liuku
+disturbances,Disturbances,Störningar
+notes,Notes,Anteckningar
+appearance,Appearance,Utseende
+settings,Settings,Inställningar
+settings_locked,"Settings, locked while recording","Inställningar, låsta under inspelning"
+slate,Digital slate,Digital klappa
+back,BACK,BACK
+clap,CLAP,CLAP
+run_on,RUN,KÖR
+ok,OK,OK
+unplug,Pull out the cable. Tap to open the slate anyway.,Dra ut kabeln. Tryck för att öppna klappan ändå.
+slate_text,Slate text,Text på klappan
+slate_text_help,"Scene, take and frame rate come from the recorder.","Scen, tagning och bildfrekvens kommer från inspelaren."
+slate_none,No timecode,Ingen tidkod
+slate_rate,Frame rate does not fit,Bildfrekvensen stämmer inte
+slate_syncing,Synchronising,Synkar
+slate_synced,In sync,I synk
+slate_alone,"Runs by itself, %1$d min","Går själv, %1$d min"
+slate_frozen,Frozen,Fryst
+field_scene,Scene,Scen
+field_take,Take,Tagning
+field_roll,Roll,Rulle
+field_production,Production,Produktion
+field_director,Director,Regissör
+field_camera,Camera,Kamera
+field_date,Date,Datum
+field_rate,Frame rate,Bilder/s
+slate_adjust,Fine adjustment,Finjustering
+slate_adjust_help,"Film the phone beside the recorder’s display. If the slate shows too early a time, add; if too late, take away.","Filma telefonen bredvid inspelarens display. Lägg till om klappan visar för tidig tid, dra ifrån om den visar för sen."
+claps,Claps,Klappar
+no_claps,None yet.,Inga än.
+slate_dark,Black slate,Svart klappa
+slate_light,White slate,Vit klappa
+phantom_on,%1$d V is ON,%1$d V är PÅ
+phantom_off,%1$d V is off,%1$d V är av
+phantom_unknown,%1$d V: unknown,%1$d V: okänt
+phantom_change,Let go of the recorder,Släpp inspelaren
+phantom_help,"Phantom power can only be changed in the recorder’s own INPUT menu, and that menu is closed while Liuku is connected. Let go of the recorder, change it there, and connect again.","Fantommatning kan bara ändras i inspelarens egen meny INPUT, och den är stängd medan Liuku är ansluten. Släpp inspelaren, ändra där och anslut igen."
+phantom_not_now,Not during a take.,Inte under en tagning.
+released,The recorder’s menu is free,Inspelarens meny är fri
+released_help,"Set 48 V in the recorder’s INPUT menu. The recorder lets no app change it. Then connect again; faders and settings stay as they are.\n\nIf the recorder is not found, turn on its Bluetooth control again: MENU, SYSTEM, Bluetooth.","Ställ in 48 V i inspelarens meny INPUT. Inspelaren låter ingen app ändra det. Anslut sedan igen; reglar och inställningar ligger kvar.\n\nOm inspelaren inte hittas, slå på dess Bluetooth-styrning igen: MENU, SYSTEM, Bluetooth."
+connect_again,Connect again,Anslut igen
+take_n,Take %1$s,Tagning %1$s
+without_source,%1$d without source,%1$d utan källa
+mark_now,Mark now,Markera nu
+last_minute,Last 60 s,Senaste 60 s
+whole_take,Whole take,Hela tagningen
+timeline,"Timeline. Tap for a point, drag for a range.","Tidslinje. Tryck för en punkt, dra för ett avsnitt."
+timeline_help,Tap the timeline for a point. Drag for a range.,Tryck på tidslinjen för en punkt. Dra för ett avsnitt.
+no_take,No take yet. Disturbances can be marked once the recorder is recording.,Ingen tagning än. Störningar kan markeras när inspelaren spelar in.
+plane,Aircraft,Flygplan
+car,Traffic,Trafik
+cloth,Clothing rustle,Klädprassel
+bang,Bang,Smäll
+talk,Talking,Prat
+wind,Wind,Vind
+choose_channels,Choose channels,Välj kanaler
+description,Description,Beskrivning
+remove,Remove,Ta bort
+change,Change,Ändra
+earlier_take,Earlier take,Tidigare tagning
+later_take,Later take,Senare tagning
+note_hint,Note for this take,Anteckning för tagningen
+note_count,"%1$d characters. Kept in the app, not in the recorder.","%1$d tecken. Sparas i appen, inte i inspelaren."
+share_report,Share sound report,Dela ljudrapport
+no_takes,No takes yet.,Inga tagningar än.
+disturbance_count,Disturbances: %1$d,Störningar: %1$d
+clap_at,Clap %1$s,Klapp %1$s
+simulated,SIMULATED,SIMULERAD
+recording,REC,REC
+paused,REC paused,REC pausad
+stopped,Stopped,Stoppad
+playing,Playing,Spelar upp
+unknown,Unknown,Okänt
+scene_take,%1$s  Take %2$s,%1$s  Tagning %2$s
+circle,Circle,Cirkel
+ng,NG,NG
+room_tone,Room tone,Rumston
+false_take,False take,Feltagning
+hold_seconds,Hold %1$s s,Håll %1$s s
+rec,Record,Spela in
+stop,Stop,Stopp
+rec_button,REC,REC
+stop_button,STOP,STOPP
+hold_for,hold for %1$ss,håll i %1$s s
+rec_confirming,Confirming connection…,Bekräftar kontakt…
+rec_not_confirmed,REC not confirmed,REC ej bekräftad
+no_contact,No contact. The recorder may still be recording.,Ingen kontakt. Inspelaren kan fortfarande spela in.
+rec_inactive,No contact: REC and STOP do not work,Ingen kontakt: REC och STOPP fungerar inte
+take_only,Take %1$s,Tagning %1$s
+stop_not_confirmed,STOP not confirmed,STOPP ej bekräftad
+connect_title,Connect to the recorder,Anslut till inspelaren
+connect_help,"On an F8n Pro: MENU, SYSTEM, Bluetooth, F8 Control, Yes.\nOn an F6 with a BTA-1: MENU, SYSTEM, Bluetooth, F6 Control, Connect.\n\nClose other apps that control the recorder.","På F8n Pro: MENU, SYSTEM, Bluetooth, F8 Control, Yes.\nPå F6 med BTA-1: MENU, SYSTEM, Bluetooth, F6 Control, Connect.\n\nStäng andra appar som styr inspelaren."
+location_off,Turn on Location in the phone. This version of Android needs it to find Bluetooth devices. Liuku never reads your position.,Slå på Plats i telefonen. Den här Android-versionen behöver det för att hitta Bluetooth-enheter. Liuku läser aldrig din position.
+find,Find recorder,Sök inspelare
+simulate,Try without a recorder,Prova utan inspelare
+finding,Searching…,Söker…
+finding_known,The recorder you used last is connected as soon as it is found.,Inspelaren du använde senast ansluts så fort den hittas.
+cancel,Cancel,Avbryt
+connecting,Connecting…,Ansluter…
+connecting_help,Reading all settings takes about 15 seconds.,Det tar ungefär 15 sekunder att läsa alla inställningar.
+bluetooth_off,Bluetooth is off. Turn it on in the phone.,Bluetooth är av. Slå på det i telefonen.
+no_permission,Liuku may not use Bluetooth. Allow “Nearby devices” (before Android 12: “Location”) for Liuku in Android’s settings.,Liuku får inte använda Bluetooth. Tillåt ”Enheter i närheten” (före Android 12: ”Plats”) för Liuku i Androids inställningar.
+scan_failed,The search did not start. Wait half a minute and try again.,Sökningen startade inte. Vänta en halv minut och försök igen.
+connect_failed,Could not connect. Check the recorder and try again.,Det gick inte att ansluta. Kontrollera inspelaren och försök igen.
+reconnecting,Trying to reconnect: %1$s left,Försöker ansluta igen: %1$s kvar
+reconnect_help,"Turn on F8 Control (F6 Control on an F6) again in the recorder’s menu: SYSTEM, Bluetooth. Liuku then reconnects by itself.","Slå på F8 Control (F6 Control på en F6) igen i inspelarens meny: SYSTEM, Bluetooth. Liuku ansluter sedan själv."
+connection,Connection,Anslutning
+connected_note,Liuku is connected to the recorder,Liuku är ansluten till inspelaren
+disconnect,Disconnect,Koppla från
+to_recorder,Connect a real recorder,Anslut en riktig inspelare
+share_log,Share Bluetooth log,Dela Bluetoothlogg
+empty,Empty,Tom
+not_armed,Not armed,Ej armerad
+none_armed,No channel is armed,Ingen kanal är armerad
+hidden_signal,Signal on hidden channel %1$s,Signal på dold kanal %1$s
+channel,Channel %1$d,Kanal %1$d
+fader,Fader,Regel
+pan,Pan,Panorering
+trim,Trim,Trim
+arm,Arm,Armera
+pfl,PFL,PFL
+rename,Change name of channel %1$d,Byt namn på kanal %1$d
+save,Save,Spara
+name_rules,"%1$d of %2$d characters. The recorder takes no å, ä or ö.","%1$d av %2$d tecken. Inspelaren klarar inte å, ä och ö."
+name_not_confirmed,The recorder has not confirmed the name,Inspelaren har inte bekräftat namnet
+muted,MUTE,MUTE
+close,Close,Stäng
+theme_black,Black,Svart
+theme_white,White,Vit
+theme_red,Red,Röd
+view_row,1 x 8,1 x 8
+view_grid,2 x 4,2 x 4
+view_armed,Armed,Armerade
+view_outputs,Outputs,Utgångar
+stop_hold,How long to hold STOP,Hur länge STOPP hålls in
+instant,Instant,Direkt
+seconds,%1$s s,%1$s s
+slate_sound,Digital slate: sound of the clap,Digital klappa: klappljud
+sound_sweep,2–4 kHz,2–4 kHz
+sound_1k,1 kHz,1 kHz
+sound_3k,3 kHz,3 kHz
+time_left,Recording time left,Inspelningstid kvar
+mixer_on,Mixer connected,Mixer ansluten
+mixer_off,Mixer not connected,Mixer ej ansluten
+link_good,Bluetooth good,Bluetooth bra
+link_weak,Bluetooth weak,Bluetooth svag
+link_critical,Bluetooth critical,Bluetooth kritisk
+link_lost,Bluetooth lost,Bluetooth bruten
+recorder_power,Recorder power,Inspelarens ström
+phone_battery,Phone battery,Telefonens batteri
+sim_title,Simulated faults,Simulerade fel
+sim_weak,Weak signal,Svag signal
+sim_critical,Very weak signal,Mycket svag signal
+sim_lost,Link lost,Bruten länk
+sim_slow,Slow answer,Långsamt svar
+sim_ignore,REC is ignored,REC ignoreras
+sim_low,Low battery and card,Lågt batteri och kort
+sim_dc,External power,Extern ström
+sim_mixer,Mixer connected,Mixer ansluten
+drift,Drift without the recorder,Avdrift utan inspelaren
+drift_none,"When the recorder has been away for at least a minute and comes back, the app tells here how far the two clocks have drifted apart. The longer the time, the more exact the result.","När inspelaren har varit borta i minst en minut och kommer tillbaka visas här hur mycket de två klockorna har glidit isär. Ju längre tid, desto säkrare resultat."
+drift_measuring,Measuring the drift. It takes about 12 seconds.,Mäter avdriften. Det tar cirka 12 sekunder.
+drift_changed,"The recorder’s timecode was changed meanwhile, so the drift could not be measured.","Inspelarens tidkod ändrades under tiden, så avdriften kunde inte mätas."
+drift_small,"Less than %1$s ms, too little to measure.","Mindre än %1$s ms, för lite för att mäta."
+drift_ahead,The phone’s clock ran ahead by %1$s ms.,Telefonens klocka gick %1$s ms före.
+drift_behind,The phone’s clock ran behind by %1$s ms.,Telefonens klocka gick %1$s ms efter.
+drift_away,Without contact,Utan kontakt
+drift_ms,Drift,Avdrift
+drift_frames,In frames at %1$s,I bildrutor vid %1$s
+drift_rate,Drift rate,Avdriftens takt
+drift_hour,Per hour,Per timme
+drift_one,One whole frame off after,En hel bildruta fel efter
+drift_estimate,Slate’s own estimate,Klappans egen uppskattning
+drift_enough,was enough,räckte
+drift_too_low,WAS TOO LOW,VAR FÖR LÅG
+drift_advice,"For a drift rate within ±2 ppm, stay away for at least %1$s.","För ett resultat inom ±2 ppm, var borta i minst %1$s."
+drift_note,+ means that the phone runs fast and the slate shows too late a time. ppm is millionths: 1 ppm is 3.6 ms an hour.,"+ betyder att telefonen går för fort och att klappan visar för sen tid. ppm är miljondelar: 1 ppm är 3,6 ms i timmen."
+drift_share,Share drift reports,Dela avdriftsrapporter
+days,%1$d days %2$d h,%1$d dygn %2$d h
+slate_differs,The recorder is set to %1$s,Inspelaren är inställd på %1$s
+rate_help,The recorder tells its frame rate. Set it by hand only if that fails.,Inspelaren talar om sin bildfrekvens. Ställ in den för hand bara om det inte fungerar.
+rate_follow,From recorder,Från inspelaren
+rate_says,"%1$s frames per second, %2$s","%1$s bilder per sekund, %2$s"
+rate_by_you,set by you,vald av dig
+rate_unknown,not known,inte känd
+rate_held,"from the recorder, which is not connected now","från inspelaren, som inte är ansluten nu"
+rate_by_recorder,from the recorder,från inspelaren
+settings_update,"Settings, there is a new version","Inställningar, det finns en ny version"
+updates,Updates,Uppdateringar
+update_question,Check for updates?,Söka efter uppdateringar?
+update_question_text,"Once a day, when you open it, Liuku can read on liuku.app which version is newest. It sends only its own name. You can change this below.","En gång om dagen, när du öppnar den, kan Liuku läsa på liuku.app vilken version som är senast. Den skickar bara sitt eget namn. Du kan ändra det längre ner."
+update_yes,"Yes, once a day","Ja, en gång om dagen"
+update_no,No,Nej
+update_found,Version %1$s is available,Version %1$s finns
+update_get,Download,Ladda ner
+update_help,"The browser downloads it. Open the file, and Android asks before it installs. Your notes stay.","Webbläsaren laddar ner den. Öppna filen, så frågar Android innan den installeras. Dina anteckningar finns kvar."
+update_ask,Check for updates,Sök uppdatering
+update_auto,Check once a day,Sök en gång om dagen
+update_checking,Checking…,Söker…
+update_newest,You have the newest version.,Du har den senaste versionen.
+update_failed,Could not check. Is the phone on the internet?,Det gick inte att söka. Har telefonen internet?
+update_above,A new version is shown at the top.,En ny version visas högst upp.
+update_what,"Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.",Läser bara på liuku.app vilken version som är senast. Inget om dig eller dina inspelningar skickas.

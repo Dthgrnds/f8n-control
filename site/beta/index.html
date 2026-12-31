@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liuku beta</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../demo/liuku.png">
+<style>
+/* Tilvik: paper, ink, brass. The pattern is the company's own tile: 4 x 4 hexagons, a T in each. */
+:root{--paper:#f3f1ec;--ink:#0a0a0a;--soft:#444;--brass:#c8a87a;--rule:#d8d4cc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;color:var(--ink);font:16px/1.5 system-ui,sans-serif;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 312%22 width=%22360%22 height=%22312%22%3E%3Cdefs%3E%3Cpath id=%22t%22 d=%22M-19-14H19M0-14V20%22/%3E%3CclipPath id=%22l%22%3E%3Cpath d=%22M300 0h60v312h-60z%22/%3E%3C/clipPath%3E%3CclipPath id=%22r%22%3E%3Cpath d=%22M0 0h60v312H0z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg opacity=%22.045%22 fill=%22none%22 stroke=%22%230a0a0a%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath stroke-width=%223%22 d=%22M0 65v-52l45-26l45 26M360 65v-52l45-26l45 26M90 65v-52l45-26l45 26M180 65v-52l45-26l45 26M270 65v-52l45-26l45 26M-45 143v-52l45-26l45 26M315 143v-52l45-26l45 26M45 143v-52l45-26l45 26M135 143v-52l45-26l45 26M225 143v-52l45-26l45 26M0 221v-52l45-26l45 26M360 221v-52l45-26l45 26M90 221v-52l45-26l45 26M180 221v-52l45-26l45 26M270 221v-52l45-26l45 26M-45 299v-52l45-26l45 26M315 299v-52l45-26l45 26M45 299v-52l45-26l45 26M135 299v-52l45-26l45 26M225 299v-52l45-26l45 26M-90 377v-52l45-26l45 26M0 377v-52l45-26l45 26M90 377v-52l45-26l45 26M180 377v-52l45-26l45 26M270 377v-52l45-26l45 26M360 377v-52l45-26l45 26%22/%3E%3Cg stroke-width=%226%22%3E%3Cuse href=%22%23t%22 transform=%22translate(45 39)rotate(0)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(135 39)rotate(120)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(225 39)rotate(240)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(315 39)rotate(0)%22/%3E%3Cg clip-path=%22url(%23l)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(360 117)rotate(180)%22/%3E%3C/g%3E%3Cg clip-path=%22url(%23r)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(0 117)rotate(60)%22/%3E%3C/g%3E%3Cuse href=%22%23t%22 transform=%22translate(90 117)rotate(180)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(180 117)rotate(300)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(270 117)rotate(60)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(45 195)rotate(240)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(135 195)rotate(0)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(225 195)rotate(120)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(315 195)rotate(240)%22/%3E%3Cg clip-path=%22url(%23l)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(360 273)rotate(240)%22/%3E%3C/g%3E%3Cg clip-path=%22url(%23r)%22%3E%3Cuse href=%22%23t%22 transform=%22translate(0 273)rotate(180)%22/%3E%3C/g%3E%3Cuse href=%22%23t%22 transform=%22translate(90 273)rotate(300)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(180 273)rotate(0)%22/%3E%3Cuse href=%22%23t%22 transform=%22translate(270 273)rotate(120)%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0/240px 208px}
+header{display:flex;align-items:center;gap:14px;margin:0 clamp(16px,3vw,32px);padding:16px 0 12px;border-bottom:2px solid var(--ink)}
+header div{flex:none;width:47px;text-align:center;font:600 10px/1 system-ui;letter-spacing:.16em;text-indent:.16em;color:#666}
+header svg{display:block;color:var(--ink);margin:0 0 6px;width:47px;height:54px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+h1{flex:1;margin:0 0 16px;font:700 34px/1 system-ui;letter-spacing:-2px}
+button,select{min-height:46px;font:600 16px system-ui;color:var(--ink);background-color:#fff;border:1.5px solid var(--ink);border-radius:10px;cursor:pointer}
+button{padding:0 16px}header button{margin-bottom:16px}button:hover,select:hover{background-color:var(--paper)}button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+#views{display:grid;grid-template-columns:minmax(0,1fr)}#views.both{grid-template-columns:repeat(2,minmax(0,1fr))}.both section+section{border-left:1px solid var(--rule)}section[hidden]{display:none}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;max-width:850px;margin:20px auto 4px;padding:0 16px}
+select{flex:0 0 190px;appearance:none;padding:0 40px 0 14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}
+.pick p{flex:1 1 260px;margin:0;color:var(--soft)}.both .pick{align-items:flex-start}.both .pick p{min-height:6em}
+iframe{border:0;width:100%;height:1500px;display:block}
+@media(max-width:780px){#views.both{grid-template-columns:minmax(0,1fr)}.both section+section{border-left:0;border-top:2px solid var(--ink)}.both .pick p{min-height:0}}
+/* The download, on the beta page only */
+#get{max-width:850px;margin:22px auto 10px;padding:0 16px}
+#get h2{margin:0 0 6px;font:700 28px/1.15 system-ui;letter-spacing:-.6px}#get h3{margin:0 0 6px;font:700 17px/1.3 system-ui}#get p{margin:0 0 12px}
+.top{display:flex;gap:28px;align-items:center}.top>div:first-child{flex:1}
+.dl{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 26px 0 22px;border-radius:28px;background:var(--ink);color:#fff;font:700 18px system-ui;text-decoration:none}.dl:hover{background:#2b2b2b}
+.dl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#get .fine{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.qr{flex:none;width:150px;text-align:center;font-size:14px;line-height:1.35;color:var(--soft)}.qr svg{display:block;width:150px;height:150px;margin-bottom:6px;padding:10px;background:#fff;border:1.5px solid var(--ink);border-radius:10px}
+.warn{margin:18px 0;padding:14px 18px;background:#fff;border:2px solid var(--ink);border-radius:10px}#get .warn p{margin:0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.cols ol,.cols ul{margin:0 0 12px;padding-left:22px}.cols li{margin-bottom:6px}
+#try{max-width:850px;margin:14px auto 0;padding:16px 16px 0}#try h2{margin:0;padding-top:16px;border-top:2px solid var(--ink);font:700 28px/1.15 system-ui;letter-spacing:-.6px}
+@media(max-width:780px){.qr{display:none}.cols{grid-template-columns:minmax(0,1fr)}.dl{display:flex}}
+.rec{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 32px;margin:14px 0 4px;font-size:14px;line-height:1.45;color:var(--soft)}.rec p,#get .rec p{margin:0 0 2px;max-width:none;font-size:14px}.rec ul{margin:0 0 10px;padding-left:18px}.rec .zoom ul{columns:3 125px;column-gap:20px}.rec .zoom ul:nth-of-type(-n+2){columns:auto}.rec li{margin:0;break-inside:avoid}@media(max-width:560px){.rec{grid-template-columns:1fr}}
+#get p a{color:inherit;text-underline-offset:3px}
+#name,#other{max-width:850px;margin:36px auto 40px;padding:0 16px}#name h2,#other h2{margin:0 0 8px;padding-top:16px;border-top:2px solid var(--ink);font:700 24px/1.2 system-ui;letter-spacing:-.5px}#name p,#other p{margin:0 0 10px;max-width:66ch}
+#other a,.also a{color:inherit;text-underline-offset:3px}.also{max-width:850px;margin:14px auto 0;padding:0 16px}
+#get .lead{font-size:18px;max-width:62ch}
+</style></head><body>
+<header><div><svg viewBox="-47 -54 94 108" aria-hidden="true"><path stroke-width="3" d="M0-52 45-26v52L0 52l-45-26v-52z"/><path stroke-width="6" d="M-19-14H19M0-14V20"/></svg>TILVIK</div><h1>liuku</h1><button id="mode" aria-pressed="false">Compare versions</button></header>
+<p class="also">Only need a slate? <a href="https://samtaka.app/beta/"><b>Samtaka</b></a> is a smaller, standalone app with just that.</p>
+<section id="get">
+<div class="top"><div><h2>Test Liuku 0.6.2: use a MIDI mixer with your Zoom F6 or F8 recorder</h2>
+<p class="lead"><b>Liuku connects a MIDI mixer to your Zoom recorder.</b> Plug the mixer into your Android phone with a USB cable, and set the recorder's levels with real faders. The phone talks to the recorder over Bluetooth and shows its meters, timecode and takes.</p>
+<p class="lead">The M-VAVE SMC-Mixer is the one that works today. No mixer? You can use the faders on the phone's screen.</p>
+<div class="rec"><div class="zoom"><p><b>Tested with</b></p><ul><li>Zoom F8n Pro</li></ul>
+<p><b>Being tested now</b></p><ul><li>Zoom F6 with a BTA-1 Bluetooth adapter</li></ul>
+<p><b>Not tested, testers wanted</b></p><ul><li>Zoom F8n</li><li>Zoom F8</li></ul>
+<p><b>Not tested, needs a BTA-1 adapter</b></p><ul><li>Zoom F3</li><li>Zoom H6studio</li><li>Zoom H5studio</li><li>Zoom H6essential</li><li>Zoom H4essential</li><li>Zoom H2essential</li><li>Zoom H8</li><li>Zoom H3-VR</li><li>Zoom R20</li><li>Zoom Q8n-4K</li><li>LiveTrak L12next</li><li>LiveTrak L-20</li><li>LiveTrak L-20R</li></ul></div>
+<div class="gear"><p><b>Tested phones</b></p><ul><li>Google Pixel 8 Pro</li><li>Samsung Galaxy S22 5G</li><li>Samsung Galaxy S9</li></ul>
+<p><b>Tested MIDI controllers</b></p><ul><li>M-VAVE SMC-Mixer</li></ul>
+<p>The plan is that Liuku can learn any USB MIDI controller.</p></div></div>
+<p>Liuku is in development and not on Google Play yet, but you can become a beta tester by joining our <a href="https://discord.gg/vY9xqfrtb" target="_blank" rel="noopener">Discord</a>.</p>
+<p>For Android 8 or later. No recorder? The app can run without one.</p>
+<a class="dl" href="Liuku-0.6.2.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16"/></svg>Download Liuku 0.6.2</a>
+<p class="fine">APK file, 1.1 MB. The app uses the internet for one thing: to see on liuku.app which version is newest. It asks you first, and sends only its own name. <a href="privacy.html">Privacy</a></p></div>
+<div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="QR code for liuku.app/beta"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM20 8h1v1h-1zM23 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM24 9h1v1h-1zM0 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM24 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM0 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM20 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z"/></svg>Scan with your Android phone</div></div>
+<div class="warn"><p><b>Do you have version 0.4.0 or older? Uninstall it first.</b> The app now has its own permanent signing key, and Android will not update across the change. Notes, claps and marks in the phone are lost, so share the sound report before you uninstall. This happens only once.</p></div>
+<div class="warn"><p><b>Do not use this on a job yet.</b> It is a test version. Use a spare card, and check on the recorder itself that it is recording.</p></div>
+<div class="cols"><div><h3>Install</h3><ol>
+<li>Open this page on your Android phone and tap <b>Download Liuku 0.6.2</b>.</li>
+<li>Open the file. If Android asks, allow your browser to install apps. Then go back and tap <b>Install</b>.</li>
+<li>On the F8n Pro, choose <b>MENU, SYSTEM, Bluetooth, F8 Control, Yes</b>. Close other apps that control the recorder.</li>
+<li>On an F6 with a BTA-1 adapter, choose <b>MENU, SYSTEM, Bluetooth, F6 Control, Connect</b> instead.</li>
+<li>Open Liuku, tap <b>Find recorder</b> and choose yours. It takes about 15 seconds.</li></ol>
+<p>Android may warn about an unknown app, because Liuku is not on Google Play. On Android 11 or earlier it also asks for location, which those versions need for finding Bluetooth devices.</p></div>
+<div><h3>Not tried yet, so please test</h3><ul>
+<li>The digital slate together with a camera</li>
+<li>The drift report: turn off Bluetooth on the phone for half an hour or more, turn it on again, and look under the slate's text</li>
+<li>Zoom F6 with a BTA-1 adapter</li>
+<li>Notes, disturbances and the sound report</li>
+<li>L/R, MAIN and SUB levels, pan and trim</li></ul>
+<h3>Does not work yet</h3><ul>
+<li>Circle and False take with a real recorder</li>
+<li>Turning 48 V on or off. The app only shows it</li></ul>
+<p>Tell the person who sent you this link what you find: your phone, your recorder, and what happened.</p></div></div>
+<details class="fine"><summary>Check that the file is ours</summary><p class="fine">SHA-256: <code style="overflow-wrap:anywhere">2351d12d571ade76b6e8f6f9875d7bf9ea36b81f7b4a30784498ade60dc1851d</code></p></details>
+<p class="fine">Liuku is not affiliated with Zoom. The <a href="https://github.com/Dthgrnds/f8n-control" target="_blank" rel="noopener">source code is on GitHub</a>. <a href="privacy.html">Privacy</a></p>
+</section>
+<div id="try"><h2>Try it here first</h2></div>
+<div id="views"><section><div class="pick"><select id="v0" aria-label="Version"></select><p id="n0"></p></div><iframe id="f0" title="Demo"></iframe></section>
+<section id="second" hidden><div class="pick"><select id="v1" aria-label="Version to compare with"></select><p id="n1"></p></div><iframe id="f1" title="Demo to compare with"></iframe></section></div>
+<section id="other"><h2>Only need a slate?</h2><p><a href="https://samtaka.app/beta/">Samtaka</a> is a smaller, standalone app with just the digital slate. It reads the recorder's timecode over Bluetooth, and never changes anything on the recorder.</p>
+<p>The same slate is built into Liuku. The recorder talks to one app at a time, so use Samtaka on a phone of its own when somebody else has the recorder in hand. <a href="https://samtaka.app/beta/"><b>Go to Samtaka</b></a></p></section>
+<section id="name"><h2>The name</h2><p><i>Liuku</i> is Finnish for "slide" or "glide". It is also the start of <i>liukusäädin</i>, a fader.</p>
+<p>Say <b>LEE-oo-koo</b>, with the stress on the first part. Run LEE and oo together.</p></section>
+<script>{
+// Newest first. Files are never changed after they are saved.
+const VERSIONS = [
+  ['liuku-0.6.2', 'Liuku 0.6.2', 'The app asks before it looks for updates. Until you say yes, it never goes online by itself.'],
+  ['liuku-0.6.1', 'Liuku 0.6.1', 'The final app icon, and its lettering in the app. Everything else is as in 0.6.0.'],
+  ['liuku-0.6.0', 'Liuku 0.6.0', 'The app can look for updates, once a day or when you ask. It tells you, and you decide when to install.'],
+  ['liuku-0.5.1', 'Liuku 0.5.1', 'New app icon. Everything else is as in 0.5.0.'],
+  ['liuku-0.5.0', 'Liuku 0.5.0', 'The slate shows its error in frames too, and where the frame rate comes from. When the recorder has been away, a report tells how far the two clocks drifted apart.'],
+  ['liuku-0.4.0', 'Liuku 0.4.0', 'The digital slate, disturbances and notes are now in the app. 48 V is shown on each channel. Earlier takes can be opened and completed, and a sound report can be shared.'],
+  ['liuku-0.3.5', 'Liuku 0.3.5', 'The slate sound is 3 kHz again. 1 kHz is back, and the rise from 2 to 4 kHz is there for when the others are not heard.'],
+  ['liuku-0.3.3', 'Liuku 0.3.3', 'The slate sound now rises from 2 to 4 kHz, which a camera hears better. Track names can be changed, STOP takes half a second or is instant, two rows of channels come first, and the time is written as on the recorder.'],
+  ['liuku-0.2.2', 'Liuku 0.2.2', 'The app now controls a real F8n Pro. Outputs have their own button, REC and STOP sit 15 mm higher, STOP is confirmed like REC, and the outline of a fader rises above the finger.'],
+  ['liuku-0.1.3', 'Liuku 0.1.3', 'After the first test on a phone: REC and STOP sit higher, the bottom row is larger, and REC shows "Confirming connection…" until the recorder answers.'],
+  ['liuku-0.1.2b', 'Liuku 0.1.2b', 'Same app as 0.1.2. The demo now explains every icon, page and value.'],
+  ['liuku-0.1.2', 'Liuku 0.1.2', 'New icon. The demo also opens previews of disturbances, notes, slate settings and the digital slate.'],
+  ['liuku-0.1.1', 'Liuku 0.1.1', 'REC and STOP are written on larger buttons. "hold for 1s" stands inside STOP.'],
+  ['liuku-0.1.0', 'Liuku 0.1.0', 'First version of the main screen. REC and STOP are shapes without text.'],
+]
+const $ = id => document.getElementById(id)
+const show = (i, n) => { $('v' + i).value = n; $('n' + i).textContent = VERSIONS[n][2]; if ($('f' + i).dataset.n !== String(n)) { $('f' + i).dataset.n = n; $('f' + i).style.opacity = 0; $('f' + i).src = '../demo/' + VERSIONS[n][0] + '.html' } }
+// The saved versions are not edited. Here their grey ground is cleared so the pattern shows through, the help button gets
+// its newer label, and the frame is made as tall as its content.
+const OLD = 'What is this?', LABEL = 'Learn what each feature does'
+const HELP = '#help{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px 0 18px;margin-bottom:4px;border:0;border-radius:25px;background:#c8a87a;color:#0a0a0a;box-shadow:0 4px 0 #8f7347,0 8px 14px #0003;transition:transform .08s,box-shadow .08s}#help::before{content:"";flex:none;width:24px;height:24px;background:url(\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%230a0a0a%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M9 9.3a3 3 0 1 1 4.3 2.7c-.9.45-1.3 1-1.3 2M12 17.4v.1%22/%3E%3C/svg%3E\') center/contain no-repeat}#help:hover{background:#d3b68c}#help:active,#help[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 #8f7347}#help[aria-pressed=true]{background:#0a0a0a;color:#fff;font-size:15px;white-space:nowrap}#help[aria-pressed=true]::before{filter:invert(1)}@media(prefers-reduced-motion:reduce){#help{transition:none}}'
+const dress = f => {
+  try {
+    const d = f.contentDocument, m = d.querySelector('main')
+    if (!m) return
+    d.head.append(Object.assign(d.createElement('style'), { textContent: 'html,body{background:none!important}' + HELP }))
+    const help = d.getElementById('help'), label = () => { if (help.textContent === OLD) help.textContent = LABEL }
+    if (help) { label(); new f.contentWindow.MutationObserver(label).observe(help, { childList: true }) }
+    for (const b of d.querySelectorAll('aside b')) if (b.textContent === OLD) b.textContent = LABEL
+    const fit = () => { if (m.offsetHeight) f.style.height = m.offsetHeight + 'px' }
+    f.fit?.disconnect(); f.fit = new ResizeObserver(fit); f.fit.observe(m); fit()
+  } catch {}
+}
+for (const i of [0, 1]) { $('f' + i).onload = e => { dress(e.target); e.target.style.opacity = 1 }; VERSIONS.forEach((v, n) => $('v' + i).add(new Option(v[1], n))); $('v' + i).onchange = e => show(i, +e.target.value) }
+const compare = on => { $('mode').setAttribute('aria-pressed', on); $('second').hidden = !on; $('views').className = on ? 'both' : ''; if (on) show(1, +($('f1').dataset.n ?? 1)) }
+$('mode').onclick = () => { const on = $('second').hidden; compare(on); try { history.replaceState(null, '', on ? '#compare' : '#') } catch {} }
+show(0, 0); compare(location.hash === '#compare')
+}</script></body></html>

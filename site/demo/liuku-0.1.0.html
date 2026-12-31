@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liuku emulator 0.1.0</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#c9ccd0;color:#111;font:16px/1.45 system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:center;padding:16px 8px 32px}
+aside{flex:1 1 280px;max-width:420px;padding:0 8px}h1{font-size:26px;line-height:1.15;margin:0 0 8px}h2{font-size:18px;margin:20px 0 8px}p{margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #111;background:none;color:#111;font:600 15px system-ui;cursor:pointer}.opts button[aria-pressed=true]{background:#111;color:#fff}
+button:focus-visible{outline:3px solid #4c9bff;outline-offset:1px}
+.case{background:#111;border-radius:34px;padding:7px;flex:none;width:374px;height:814px}
+#phone{width:360px;height:800px;border-radius:27px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;font:14px/1.2 Roboto,system-ui,sans-serif;user-select:none;-webkit-user-select:none;position:relative}
+@media(max-width:380px){.case{zoom:.84}}
+#phone button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}#phone button:disabled{cursor:default}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}svg .f{fill:currentColor;stroke:none}
+.status{height:24px;flex:none}
+#icons{display:flex;height:52px;flex:none}#icons button{flex:1;display:grid;place-items:center;position:relative}#icons button.on{background:var(--panel)}#icons .lock{position:absolute;left:calc(50% + 7px);top:29px;background:var(--bg);border-radius:50%}
+#bar{height:60px;flex:none;background:var(--panel);display:flex;align-items:center;gap:12px;padding-left:12px}#bar.rec{background:#d3231a;color:#fff}
+#bar i{width:18px;height:18px;border-radius:50%;background:#fff}#time{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}#info{flex:1;font-size:15px;white-space:nowrap;overflow:hidden}#info b{display:block;font-size:14px}
+#sim{height:100%;padding:0 10px!important;text-align:right;font-size:13px!important;font-variant-numeric:tabular-nums}#sim span{display:inline-block;margin-top:3px;border:1px solid;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:700}
+#work{flex:1;position:relative;overflow:hidden}#area{position:absolute;inset:4px;display:flex;flex-direction:column;gap:4px}#area.lost{opacity:.35}
+.strips{flex:1;display:flex;gap:3px;min-height:0}.strip{flex:1;background:var(--panel);border-radius:6px;padding:3px;display:flex;flex-direction:column;gap:3px;text-align:center;cursor:pointer}
+.no{border-radius:4px;color:#000;font-weight:900;font-size:20px;line-height:1.2}.big .no{font-size:24px}.name{font-size:12px;line-height:13px;height:26px;overflow:hidden}.big .name{font-size:14px;height:17px;line-height:17px;white-space:nowrap}.off .name,.off .pan{color:var(--dim)}.off .no{opacity:.45}
+.pan{font-size:12px}.big .pan{font-size:14px}.fader{flex:1;position:relative;min-height:0}.fader>div{position:absolute}.off .dimmed{opacity:.35}
+.dimmed{inset:0}.dimmed>div{position:absolute}.track{left:36%;top:7px;bottom:7px;width:3px;margin-left:-1.5px;background:var(--line)}.well{right:2px;top:0;bottom:0;width:clamp(6px,20%,14px);background:var(--well)}.well div{position:absolute;bottom:0;left:0;right:0}
+.cap{height:14px;width:min(60%,40px);left:36%;transform:translateX(-50%);border-radius:3px;background:linear-gradient(var(--cap) 6px,var(--bg) 6px 8px,var(--cap) 8px)}
+.tag{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);background:var(--panel);border-radius:4px;padding:2px 4px;font-weight:700;font-size:16px;white-space:nowrap}.big .tag{transform:translate(-50%,-50%);font-size:15px}
+.mk{border:1px solid var(--line)!important;border-radius:4px;color:var(--dim);font-weight:900;font-size:13px;height:20px;display:grid;place-items:center;flex:1}.mk.r{background:var(--armed)!important;border-color:var(--armed)!important;color:#000!important}.mk.p{background:var(--pfl)!important;border-color:var(--pfl)!important;color:#000!important}.mks{display:flex;gap:3px}.strip:not(.big) .mks{flex-direction:column}.strip:not(.big) .mk{flex:none}
+.warn{background:var(--pfl);color:#000;border-radius:6px;padding:4px 8px;font-weight:700}
+.large{flex:1;background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.head{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}.head .no{font-size:30px;padding:0 16px;border-radius:6px}.head span:nth-child(2){flex:1}.head button{width:48px;height:48px;display:grid;place-items:center}
+.lv{display:flex;justify-content:space-between;color:var(--dim)}.lv b{color:var(--ink);font-size:16px}.sl{height:48px;position:relative;touch-action:none;cursor:ew-resize}.sl::before{content:"";position:absolute;inset:8px 0;border:1px solid var(--line);border-radius:8px}.sl div{position:absolute;top:4px;height:40px;width:12px;border-radius:3px;background:var(--cap)}.sl div.t{background:none;border:2px solid var(--ink)}
+.large .mks{gap:16px}.large .mk{height:52px}
+#over{position:absolute;inset:0;background:#c006;display:grid;place-items:center}#over b{position:absolute;bottom:10px;left:10px;right:10px;background:#8e0f0a;color:#fff;border-radius:8px;padding:8px 12px;font-size:16px;text-align:center}
+#shade{position:absolute;inset:0;background:#0009;padding:8px}#panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;max-height:100%;overflow:auto;font-size:15px}#panel h3{margin:0;font-size:18px}.ch{display:flex;gap:8px}
+.ch button{flex:1;min-height:60px;border:1px solid var(--line)!important;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.ch button.on{border:3px solid var(--ink)!important}.ch button:disabled{opacity:.4}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{width:100%}
+#marks{display:flex;gap:6px;padding:3px 6px;flex:none}#marks button{flex:1;height:54px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;position:relative;overflow:hidden}#marks button.on{background:var(--ink);color:var(--bg)}#marks button:disabled{opacity:.4}
+.fill{position:absolute;left:0;bottom:0}#marks .fill{top:0;background:var(--armed);opacity:.55;width:0}
+#zone{flex:none;height:116px;background:#050608;padding:30px;display:flex;align-items:center;justify-content:space-between}#zone p{margin:0;padding:0 12px;flex:1;text-align:center;font-weight:700;color:#a9b0ba}#zone p.y{color:#ffc52e;font-size:18px}
+#rec,#stop{width:56px;height:56px;flex:none;position:relative;overflow:hidden}#rec{border-radius:50%;background:#e5281e!important;color:#fff!important;font-size:21px!important;font-weight:900!important}#rec:disabled{background:none!important;border:3px solid #5e1a16!important;color:#9a5a54!important}
+#stop{border-radius:5px;background:#e9edf2!important;color:#000!important}#stop:disabled{background:none!important;border:3px solid #4a5059!important;color:#8b929c!important}#stop span{position:relative;display:block;font-weight:900;font-size:20px;line-height:1.15}#stop em{position:relative;display:block;font-size:11.5px;font-weight:500;line-height:1.15;white-space:nowrap}#stop .fill{right:0;height:0;background:#d3231a}
+#row{flex:none;height:42px;background:#000;display:flex;justify-content:space-between;padding:4px 6px 0;color:#8b929c}#row>span{display:flex;align-items:center;gap:4px;height:24px;padding:0 5px;border-radius:4px}
+</style></head><body><main>
+<div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div></div></div>
+<aside><h1>Liuku 0.1.0</h1><p>The app's main screen with a simulated recorder. The app itself cannot control a real recorder yet either.</p>
+<p>Tap a channel to change its levels. STOP and False take must be held.</p>
+<h2>Try a fault</h2><div class="opts" id="faults"></div>
+<h2>Differences from the app</h2><p>Upright phone and English only. Vibration and the phone's own battery are left out.</p></aside>
+</main><script>{
+const VERSION = '0.1.0'
+const GLYPHS = {"EAR": ["M6 9.5a5 5 0 0 1 10 0c0 3-3 3.7-3.4 6.3S11.500 20.500 9 20.500 6.300 18.500 6.300 17.500M9 10a2 2 0 0 1 4 0c0 1.200-1.500 1.700-1.500 3M18.300 4.500l2.700-1.500M19 9h3.500M18.300 13.500l2.700 1.500", ""], "PEN": ["M18 10V7l-4-4H4v18h7M7 9h6M7 13h4M13.500 20.500l.8-3 6-6 2.200 2.200-6 6z", ""], "HALF": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18", "M12 3a9 9 0 0 1 0 18z"], "GEAR": ["M12 5.800a6.200 6.200 0 1 0 0 12.400a6.200 6.200 0 0 0 0-12.400M12 9.700a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600M12 2.500v3.300M12 18.200v3.300M2.500 12h3.300M18.200 12h3.300M5.300 5.300l2.300 2.300M16.400 16.400l2.300 2.300M18.700 5.300l-2.300 2.300M7.600 16.400l-2.300 2.300", ""], "SLATE": ["M3 10.500h18V20.500H3zM3 10.500l-.8-3.700L19.700 2.500l.9 3.700L3 10.500M7.300 5.600l2.300 3.200M12.800 4.200l2.300 3.200", ""], "LOCK": ["M8.300 11V8a3.700 3.700 0 0 1 7.400 0v3", "M5.500 11h13v9.500h-13z"], "BLUETOOTH": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200", ""], "BLUETOOTH_OFF": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200M3 3l18 18", ""], "MIXER": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5", ""], "MIXER_OFF": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5M2.500 2.500l19 19", ""], "BATTERY": ["M2.500 8h16.500v8.500H2.500zM21.500 10.700v3", ""], "PHONE": ["M7 2.500h10v19H7zM10.800 18.300h2.400", ""], "CLOCK": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5.300l3.500 2", ""], "CIRCLE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "CROSS": ["M5 5l14 14M19 5L5 19", ""], "QUIET": ["M2 12h4l1.500-2.500 2.500 5 2.500-5 2.500 5 1.500-2.500H22", ""], "FALSE_TAKE": ["M3 6h6l2 2.500h10V19.500H3zM9.300 11.500l5.400 5.400M14.700 11.500l-5.400 5.400", ""], "ROW": ["M3 5v14M5.600 5v14M8.200 5v14M10.800 5v14M13.400 5v14M16 5v14M18.600 5v14M21.200 5v14", ""], "GRID": ["M4 4v6.500M9.300 4v6.500M14.700 4v6.500M20 4v6.500M4 13.500V20M9.300 13.500V20M14.700 13.500V20M20 13.500V20", ""], "ARMED": ["M4 5v14M20 5v14M9.500 17V7h3.300a2.700 2.700 0 0 1 0 5.500H9.500M12.500 12.500l3 4.500", ""], "OUTPUTS": ["M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11", ""], "BLACK": ["", "M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"], "WHITE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "MOON": ["M19 14.500A8 8 0 1 1 10.500 4.200a6.500 6.500 0 0 0 8.500 10.300z", ""]}
+// bg panel line ink dim armed pfl onMark well cap low mid high
+const PALETTES = {"BLACK": ["#000000", "#15181D", "#3A414C", "#F3F5F8", "#9AA3AF", "#F0483E", "#F2C21A", "#000000", "#000000", "#DDE2E9", "#35B558", "#F2C21A", "#F0483E"], "WHITE": ["#ffffff", "#F1F3F5", "#B4BBC5", "#0C0F13", "#545D69", "#D9291E", "#F2C21A", "#000000", "#D3D8DE", "#2A313B", "#23963F", "#E0A800", "#D9291E"], "RED": ["#000000", "#160202", "#4A0C0A", "#E5261C", "#9C1B15", "#E5261C", "#E5261C", "#000000", "#000000", "#B81F17", "#7A1410", "#B81F17", "#FF3B2E"]}
+const RAINBOW = ['#E24B4A','#EF7F1A','#E8C020','#639922','#17B0A8','#378ADD','#6A5FD0','#D4537E']
+const $ = id => document.getElementById(id), now = () => performance.now()
+const glyph = (n, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[n][1] ? `<path class="f" d="${GLYPHS[n][1]}"/>` : ''}${GLYPHS[n][0] ? `<path d="${GLYPHS[n][0]}"/>` : ''}</svg>`
+const two = v => String(v).padStart(2, '0')
+
+// --- Simulated recorder. Answers after 180 ms, like SimulatedDriver.kt ---
+const rec = { rolling: false, elapsed: 0, scene: '12A', take: 3, circled: false, note: [], outputs: [97, 97, 97], startedAt: 0,
+  ch: ['Boom','Lav Anna','Lav Erik','Lav Mia','Plant','Amb L','Amb R',''].map((name, i) => ({ n: i + 1, name, fader: [97,85,82,88,73,73,73,1][i], pan: [100,100,100,100,100,40,160,100][i], trim: 30, armed: i < 5, pfl: false, meter: 0 })) }
+const fault = { weak: false, critical: false, lost: false, ignore: false, low: false, dc: false, mixer: true }
+const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, 180) }
+// --- Phone ---
+const ui = { theme: 'BLACK', layout: 'ROW', stopHold: 1000, panel: null, open: null, recAt: null, armed: [1,2,3,4,5], hint: 0 }
+const seen = {}; let link = 'GOOD', betterAt = null
+const lost = () => fault.lost, recording = () => !lost() && rec.rolling, canRec = () => !lost() && !rec.rolling
+const ORDER = ['GOOD', 'WEAK', 'CRITICAL', 'LOST']
+function watchLink(t) {
+  const real = fault.lost ? 'LOST' : fault.critical ? 'CRITICAL' : fault.weak ? 'WEAK' : 'GOOD'
+  if (ORDER.indexOf(real) >= ORDER.indexOf(link) || link === 'LOST') { link = real; betterAt = null }
+  else if (betterAt === null) betterAt = t
+  else if (t - betterAt >= 3000) { link = real; betterAt = null } // improves slowly, as in the app
+}
+const faderText = v => v <= 0 ? 'Mute' : v === 97 ? '0.0 dB' : v < 97 ? (-48 + (v - 1) * .5).toFixed(1) + ' dB' : `+${v - 97}.0 dB`
+const outText = v => v === 0 ? 'Mute' : (v >= 97 ? '+' : '') + (-48 + (v - 1) * .5).toFixed(1) + ' dB'
+const panText = v => v < 100 ? 'L' + (100 - v) : v > 100 ? 'R' + (v - 100) : 'C'
+const colour = n => ui.theme === 'RED' ? 'var(--ink)' : RAINBOW[n - 1]
+
+const actions = {
+  panel: p => { if (!(p === 'SETTINGS' && recording())) ui.panel = ui.panel === p ? null : p },
+  shade: () => ui.panel = null, theme: t => ui.theme = t,
+  layout: l => { ui.layout = l; ui.open = null }, hold: ms => ui.stopHold = +ms,
+  open: n => ui.open = +n, close: () => ui.open = null,
+  arm: n => { if (!recording()) send(() => { if (!rec.rolling) { const c = rec.ch[n - 1]; c.armed = !c.armed } }) },
+  pfl: n => send(() => rec.ch.forEach(c => c.pfl = c.n === +n && !c.pfl)),
+  rec: () => { if (canRec()) { ui.recAt = now(); send(() => { if (!fault.ignore && !rec.rolling) Object.assign(rec, { rolling: true, startedAt: now(), elapsed: 0, take: rec.take + 1, circled: false, note: [] }) }) } },
+  circle: () => { const on = !rec.circled; send(() => rec.circled = on) },
+  note: m => send(() => rec.note = rec.note.includes(m) ? rec.note.filter(x => x !== m) : [...rec.note, m]),
+  fault: f => { fault[f] = !fault[f]; if (f === 'weak' && fault.weak) fault.critical = false; if (f === 'critical' && fault.critical) fault.weak = false },
+}
+const FAULTS = { weak: 'Weak signal', critical: 'Very weak signal', lost: 'Link lost', ignore: 'REC is ignored', low: 'Low battery and card', dc: 'External power', mixer: 'Mixer connected' }
+const faultButtons = () => Object.entries(FAULTS).map(([k, t]) => `<button data-a="fault:${k}" aria-pressed="${fault[k]}" class="${fault[k] ? 'on' : ''}">${t}</button>`).join('')
+
+// --- Drawing. A part is only replaced when its text has changed, so buttons survive a press. ---
+const drawn = {}
+const put = (id, html) => { if (drawn[id] !== html) { drawn[id] = html; $(id).innerHTML = html } }
+function strip(c, big, wide) {
+  const off = !lost() && !c.armed, tag = off ? (seen[c.n] ? 'Not armed' : 'Empty') : ''
+  const armed = !lost() && c.armed, pfl = !lost() && c.pfl
+  return `<div class="strip ${big ? 'big' : ''} ${off ? 'off' : ''}" data-a="open:${c.n}" role="button" tabindex="0" aria-label="Channel ${c.n}">
+<div class="no" style="background:${colour(c.n)}">${c.n}</div><div class="name">${c.name}</div>
+<div class="fader"><div class="dimmed"><div class="track"></div><div class="well" data-m="${c.n}"></div><div class="cap" style="top:calc((100% - 14px)*${1 - c.fader / 121})"></div></div>${tag ? `<div class="tag">${tag}</div>` : ''}</div>
+<div class="pan">${panText(c.pan)}</div><div class="mks"><div class="mk ${armed ? 'r' : ''}">R</div><div class="mk ${pfl ? 'p' : ''}">PFL</div></div></div>`
+}
+const strips = (list, big) => `<div class="strips">${list.map(c => strip(c, big)).join('')}</div>`
+const level = (title, key, v, max, text) => `<div><div class="lv"><span>${title}</span><b>${text(v)}</b></div><div class="sl" data-s="${key}" data-max="${max}" role="slider" tabindex="0" aria-label="${title}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${v}" aria-valuetext="${text(v)}"><div style="left:calc((100% - 12px)*${v / max})"></div>${drag && drag.key === key ? `<div class="t" style="left:calc((100% - 12px)*${drag.v / max})"></div>` : ''}</div></div>`
+function area() {
+  if (ui.layout === 'OUTPUTS') return `<div class="large">${['L/R', 'MAIN', 'SUB'].map((n, i) => level(n, 'out' + i, rec.outputs[i], 121, outText)).join('')}</div>`
+  if (ui.open) {
+    const c = rec.ch[ui.open - 1]
+    return `<div class="large"><div class="head"><span class="no" style="background:${colour(c.n)}">${c.n}</span><span>${c.name || 'Channel ' + c.n}</span><button data-a="close" aria-label="Close">${glyph('CROSS')}</button></div>
+${level('Fader', 'fader', c.fader, 121, faderText)}${level('Pan', 'pan', c.pan, 200, panText)}${level('Trim', 'trim', c.trim, 65, v => `+${v + 10} dB`)}
+<div class="mks"><button class="mk ${!lost() && c.armed ? 'r' : ''}" data-a="arm:${c.n}" ${recording() ? 'disabled' : ''}>R</button><button class="mk ${!lost() && c.pfl ? 'p' : ''}" data-a="pfl:${c.n}">PFL</button></div></div>`
+  }
+  if (ui.layout === 'ROW') return strips(rec.ch, false)
+  if (ui.layout === 'GRID') return strips(rec.ch.slice(0, 4), true) + strips(rec.ch.slice(4), true)
+  const shown = rec.ch.filter(c => ui.armed.includes(c.n)), hidden = lost() ? [] : rec.ch.filter(c => seen[c.n] && !ui.armed.includes(c.n)).map(c => c.n)
+  const size = shown.length <= 5 ? 5 : Math.ceil(shown.length / 2), rows = []
+  for (let i = 0; i < shown.length; i += size) rows.push(strips(shown.slice(i, i + size), true))
+  return (hidden.length ? `<div class="warn">Signal on hidden channel ${hidden.join(', ')}</div>` : '') + (rows.join('') || '<div style="margin:auto;font-size:18px">No channel is armed</div>')
+}
+function panel() {
+  const choice = (a, on, g, t, ok = true) => `<button data-a="${a}" class="${on ? 'on' : ''}" ${ok ? '' : 'disabled'}>${g ? glyph(g) : ''}${t}</button>`
+  if (ui.panel === 'APPEARANCE') return `<div class="ch">${[['BLACK', 'Black', 'BLACK'], ['WHITE', 'White', 'WHITE'], ['RED', 'Red', 'MOON']].map(([k, t, g]) => choice('theme:' + k, ui.theme === k, g, t)).join('')}</div>
+<div class="ch">${[['ROW', '1 x 8'], ['GRID', '2 x 4'], ['ARMED', 'Armed'], ['OUTPUTS', 'Outputs']].map(([k, t]) => choice('layout:' + k, ui.layout === k, k, t, !recording() || k === 'OUTPUTS' || k === ui.layout || (ui.layout === 'OUTPUTS' && k === ui.channels))).join('')}</div>`
+  if (ui.panel === 'SETTINGS') return `<h3>How long to hold STOP</h3><div class="ch">${[500, 1000, 2000].map(m => choice('hold:' + m, ui.stopHold === m, '', `<b style="font-size:20px">${m / 1000} s</b>`)).join('')}</div>`
+  if (ui.panel === 'SIMULATOR') return `<h3>Simulated faults</h3><div class="ch two">${faultButtons()}</div>`
+  return `<h3>${{ EAR: 'Disturbances', PEN: 'Notes', SLATE: 'Digital slate' }[ui.panel]}</h3>This part is not built yet.`
+}
+const alertLevel = (v, ...limits) => limits.filter(l => v <= l).length
+function item(g, text, lvl, blink, own) {
+  const inv = lvl === 4 && blink
+  return `<span style="color:${own || (inv ? '#000' : lvl >= 3 ? '#ff4438' : lvl >= 1 ? '#f1f3f6' : '#8b929c')};${inv ? 'background:#ff4438;' : ''}${lvl >= 2 ? 'font-weight:900' : ''}">${glyph(g, 19)}${text}</span>`
+}
+let hold = null, drag = null
+function draw() {
+  const t = now(), blink = Math.floor(t / 500) % 2 === 0, l = lost(), on = recording()
+  watchLink(t)
+  if (rec.rolling) rec.elapsed = Math.floor((t - rec.startedAt) / 1000)
+  rec.ch.forEach(c => { c.meter = c.n === 8 ? 0 : Math.max(0, Math.min(127, Math.round(52 + 38 * Math.sin(t / 1000 * 2.1 + c.n * 1.7) + 14 * Math.sin(t / 1000 * 9 + c.n)))); if (c.meter >= 25) c.at = t; seen[c.n] = c.at && t - c.at <= 3000 })
+  if (ui.layout !== 'OUTPUTS') ui.channels = ui.layout
+  if (on && ui.panel === 'SETTINGS') ui.panel = null
+  if (rec.rolling || l) ui.recAt = null
+  if (!l && !on) ui.armed = rec.ch.filter(c => c.armed).map(c => c.n)
+  const late = ui.recAt !== null && t - ui.recAt >= 1500
+  ;['bg','panel','line','ink','dim','armed','pfl','on','well','cap','low','mid','high'].forEach((k, i) => $('phone').style.setProperty('--' + k, PALETTES[ui.theme][i]))
+  put('icons', [['EAR', 'Disturbances', 'EAR'], ['PEN', 'Notes', 'PEN'], ['APPEARANCE', 'Appearance', 'HALF'], ['SETTINGS', 'Settings', 'GEAR'], ['SLATE', 'Digital slate', 'SLATE']].map(([p, t, g]) => { const k = p === 'SETTINGS' && on
+    return `<button data-a="panel:${p}" aria-label="${t}" class="${ui.panel === p ? 'on' : ''}" ${k ? 'disabled' : ''}><span style="opacity:${k ? .35 : 1}">${glyph(g, 30)}</span>${k ? `<span class="lock">${glyph('LOCK', 17)}</span>` : ''}</button>` }).join(''))
+  $('bar').className = on ? 'rec' : ''
+  put('bar', `${on ? '<i></i>' : ''}<span id="time"></span><span id="info"><b>${l ? 'Unknown' : on ? 'REC' : 'Stopped'}</b>12A&nbsp; Take ${rec.take}</span><button id="sim" data-a="panel:SIMULATOR"><div id="tc"></div><span>SIMULATED</span></button>`)
+  $('time').textContent = l ? '--:--' : `${two(Math.floor(rec.elapsed / 60))}:${two(rec.elapsed % 60)}`
+  const f = Math.floor(t / 40), s = Math.floor(f / 25)
+  $('tc').textContent = l ? '--:--:--:--' : `${two(10 + Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 25)}`
+  $('area').className = l ? 'lost' : ''
+  put('area', area())
+  for (const w of $('area').querySelectorAll('[data-m]')) { const v = l ? 0 : rec.ch[w.dataset.m - 1].meter / 127
+    w.innerHTML = v ? [[0, .7, 'low'], [.7, .92, 'mid'], [.92, 1, 'high']].map(([a, b, c]) => v > a ? `<div style="background:var(--${c});bottom:${a * 100}%;height:calc(${(Math.min(v, b) - a) * 100}% - 1px)"></div>` : '').join('') : '' }
+  put('top', (l ? `<div id="over"><span style="opacity:.45">${glyph('BLUETOOTH_OFF', 190)}</span><b>No contact. The recorder may still be recording.</b></div>` : '') + (ui.panel ? `<div id="shade" data-a="shade"><div id="panel" data-a="">${panel()}</div></div>` : ''))
+  const mark = (a, g, text, sel) => `<button data-a="${a}" class="${sel ? 'on' : ''}" aria-pressed="${sel}" ${l ? 'disabled' : ''}>${glyph(g, 22)}${text}</button>`
+  put('marks', mark('circle', 'CIRCLE', 'Circle', rec.circled) + mark('note:NG', 'CROSS', 'NG', rec.note.includes('NG')) + mark('note:ROOM', 'QUIET', 'Room tone', rec.note.includes('ROOM')) +
+    `<button data-h="false" ${canRec() ? '' : 'disabled'}>${glyph('FALSE_TAKE', 22)}${t < ui.hint ? 'Hold 3 s' : 'False take'}<div class="fill"></div></button>`)
+  put('zone', `<button id="rec" data-a="rec" aria-label="Record" ${canRec() ? '' : 'disabled'}></button><p class="${late ? 'y' : ''}">${l ? 'No contact: REC and STOP do not work' : late ? 'REC not confirmed' : on ? `Hold ${ui.stopHold / 1000} s` : ''}</p>
+<button id="stop" data-h="stop" aria-label="Stop, hold for ${ui.stopHold / 1000} seconds" ${on ? '' : 'disabled'}><div class="fill"></div></button>`)
+  if (hold) {
+    const p = Math.min(1, (t - hold.at) / hold.ms)
+    if (p >= 1) { const what = hold.what; hold = null; if (what === 'stop') { if (on) send(() => rec.rolling = false) } else if (canRec()) send(() => { if (!rec.rolling) Object.assign(rec, { take: Math.max(1, rec.take - 1), circled: false, note: [], elapsed: 0 }) }) }
+  }
+  const p = hold ? Math.min(1, (t - hold.at) / hold.ms) * 100 : 0
+  document.querySelector('#stop .fill').style.height = (hold && hold.what === 'stop' ? p : 0) + '%'
+  document.querySelector('#marks .fill').style.width = (hold && hold.what === 'false' ? p : 0) + '%'
+  const min = fault.low ? 4 : 754, bat = fault.low ? 9 : 82, col = { GOOD: '#4c9bff', WEAK: '#ffb02e', CRITICAL: '#ff4438', LOST: '#ff4438' }[link], inv = link === 'CRITICAL' && blink
+  put('row', item('CLOCK', l ? '–' : min >= 60 ? `${Math.floor(min / 60)}:${two(min % 60)} h` : min + ' min', l ? 0 : alertLevel(min, 60, 30, 15, 5), blink) + item(fault.mixer ? 'MIXER' : 'MIXER_OFF', '', fault.mixer ? 1 : 3, blink) +
+    `<span style="color:${inv ? '#000' : col};${inv ? 'background:' + col : ''}">${glyph(l ? 'BLUETOOTH_OFF' : 'BLUETOOTH', 21)}</span>` + item('BATTERY', l ? '–' : fault.dc ? '11.8 V' : bat + ' %', l ? 0 : fault.dc ? 1 : alertLevel(bat, 50, 25, 10, 5), blink) + item('PHONE', '64 %', 0, blink))
+  put('faults', faultButtons())
+}
+const run = el => { const [a, v] = el.dataset.a.split(':'); if (actions[a]) actions[a](v); draw() }
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) run(el) })
+function setLevel(key, v) {
+  if (key.startsWith('out')) send(() => rec.outputs[key[3]] = v)
+  else { const c = rec.ch[ui.open - 1]; send(() => c[key] = v) }
+}
+const levelNow = key => key.startsWith('out') ? rec.outputs[key[3]] : rec.ch[ui.open - 1][key]
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('[data-h]'), s = e.target.closest('[data-s]')
+  if (h && !h.disabled) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'stop' ? ui.stopHold : 3000 }
+  if (s && !lost()) { const v = levelNow(s.dataset.s); drag = { key: s.dataset.s, max: +s.dataset.max, w: s.clientWidth, x: e.clientX, from: v, v } }
+})
+document.addEventListener('pointermove', e => {
+  if (hold) { const b = document.querySelector(`[data-h=${hold.what}]`).getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) hold = null }
+  if (drag) { drag.v = Math.round(Math.max(0, Math.min(drag.max, drag.from + (e.clientX - drag.x) / drag.w * drag.max))); setLevel(drag.key, drag.v) }
+})
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { if (hold && hold.what === 'false') ui.hint = now() + 1500; hold = null; drag = null })
+document.addEventListener('keydown', e => {
+  const s = e.target.closest('[data-s]'), h = e.target.closest('[data-h]')
+  if (s && /^Arrow/.test(e.key) && !lost()) { e.preventDefault(); const k = s.dataset.s; setLevel(k, Math.max(0, Math.min(+s.dataset.max, levelNow(k) + (/Right|Up/.test(e.key) ? 1 : -1)))); setTimeout(() => document.querySelector(`[data-s=${k}]`)?.focus(), 220) }
+  if (/^(Enter| )$/.test(e.key)) {
+    if (h && !h.disabled && !e.repeat) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'stop' ? ui.stopHold : 3000 }
+    if (e.target.matches('.strip')) { e.preventDefault(); run(e.target) }
+  }
+})
+document.addEventListener('keyup', () => hold = null)
+function loop() { draw(); requestAnimationFrame(loop) }
+loop()
+}</script></body></html>

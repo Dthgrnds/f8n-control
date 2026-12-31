@@ -1,0 +1,125 @@
+# Liuku: decisions and progress
+
+The specification is [SPEC.md](SPEC.md). This file holds what was decided after it.
+
+## Decided by the product owner, 2026-12-30
+
+- **Mixer faders (5.4):** pulling down lowers the level at once, in proportion. Pushing up does nothing until the
+  fader meets the recorder's level. This replaces "no effect until it passes".
+- **Outputs:** L/R, MAIN and SUB have their own view on the phone. Mixer faders 1-8 are always channels 1-8.
+- **Slate (section 11):** use the timecode clock of Samtaka, the slate side project, with its estimated error in ms. It is in
+  `core/src/main/kotlin/slate/core/TcClock.kt` in the folder `F8n slate app`, with its tests.
+- **REC and STOP (4.1):** the names are written on the buttons, and "hold for 1s" stands inside STOP in italics while
+  recording. The buttons are 72 dp instead of 56 to make room; the dead space is still 30 dp.
+- **The name is Liuku everywhere**, for now. The early version in `app` had a preliminary name. It gets no new
+  features and stays until everything in it has moved: Bluetooth control, the USB mixer with all its functions,
+  button test, Bluetooth log and demo.
+- **Demo** (called the emulator until 0.3.3): every version is saved as a fixed file in `site/demo`, so versions can be compared.
+
+- **After the first test on a phone (Pixel 8 Pro, 0.1.3):** REC and STOP sit higher, and more so on tall phones. The
+  information row is larger and a little higher. When REC is pressed, "Confirming connection…" is shown if the recorder
+  has not answered within 100 ms; a white ring shows the press at once. A second tap while waiting sends nothing.
+  The red theme is good enough for now. Landscape works.
+
+- **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
+  "Confirming connection…", and "STOP not confirmed" after 3 s.
+
+- **2026-12-31:**
+  - **Slate sound (11):** 3 kHz is the default. 1 kHz stays, as it is the standard in many places. A sweep from 2 to 4 kHz is the
+    option for when the others are not heard; it was the default in 0.3.3, but sounded too odd. The wood clap is gone.
+    A phone's speaker is weak below about 800 Hz, camera microphones are made for speech, and noise lies mostly lower.
+    Echoes can cancel one tone, but seldom a whole sweep. This is a judgement: nobody has measured phone to camera.
+  - **STOP (4.1):** 0.5 s is the default; instant, 1 s and 2 s can be chosen. STOP on the mixer is always instant.
+  - **Channel view (10.1):** 2 x 4 is the default upright and 1 x 8 sideways. Each direction remembers its own choice.
+  - **Mixer:** M sets the fader to 0 and back, as the recorder has no mute. The light of the square button blinks while the
+    fader is out of step.
+  - **Logo:** "liuku" as written on the demo page. (Since 0.6.1: the lettering from the app icon, as outlines.)
+  - **Bluetooth warnings** stay at -70 and -80 dBm, as a margin against false alarms.
+  - The emulator is called the demo. Address: liuku.app/demo.
+
+- **2026-12-31, version 0.4.0** (built while the product owner was away; to be tried and judged):
+  - **Phantom power (replaces "not in the app" in 10.2):** shown, not changed. The F8n Pro reports 48 V for each input, but
+    silently ignores a change sent over Bluetooth, and its INPUT menu is closed while an app is connected. So a channel
+    with 48 V has a red mark, and the large view offers "Let go of the recorder" and then "Connect again".
+  - **Square buttons on the mixer:** lit = 48 V on, blinking = fader out of step. Each has one colour, which cannot be
+    changed from outside, so red and green are not possible. A press opens that channel large on the phone.
+  - **Take log (6, 7):** marks, notes, disturbances, waveform and claps are kept in the phone, one file for each take, tied
+    to the take's name. NG and Room tone therefore work with a real recorder. Notes are not sent to the recorder: its note
+    belongs to the next take. The sound report is a CSV table.
+  - **Slate (11):** as in the demo, with black or white, fine adjustment in steps of 5 ms and a list of claps under the slate's
+    text. The phone's delay in playing sound is measured. Volume and length are left out until they are missed.
+  - **Zoom F6 with BTA-1:** same app, recognised by the name it reports. See PROTOCOL.md. Not tried on an F6 by us.
+
+- **2026-12-31, version 0.5.0** (the user: "all relevant functions should be on both apps"):
+  - **Slate functions go in both Liuku and Samtaka** from now on.
+  - **From Samtaka:** the error also in frames, always rounded up; the frame rate in a frame of film with a sign for its source
+    (chain, broken chain, person); the rate can be set by hand; the logo with version in the settings and on the slate.
+  - **Drift report:** when the recorder has been away for at least a minute, the old clock is compared with a new one after
+    about 12 s. It stands under the slate's text: time without contact, ms, frames, ppm, per hour. The last 50 are kept and can be
+    shared. It works across "Let go of the recorder" and a closed app, but not across a restart of the phone or a change of
+    recorder. Nothing simulated is saved. The frame rate is asked for every 8 s also outside the slate, to measure the radio delay.
+  - **After lost contact** the slate runs on the old clock until the new one is ready (3 s), then changes to it. Before, the old clock went on and was corrected.
+  - **Signing:** Liuku and Samtaka each have a permanent private key. Versions before 0.5.0 must be uninstalled first.
+
+- **2026-12-31, version 0.6.2:** the app asks before it looks for updates by itself, in both apps. The question is in the settings, never over REC.
+- **2026-12-31, version 0.6.0:** the app can look for updates, once a day when it is opened or when asked, in both Liuku and Samtaka.
+  - It reads `version.json` on its own web site and sends only the app's name. It is the only use of the internet.
+  - It never downloads or installs by itself: a silent change in the middle of a shoot is a risk. The browser downloads, Android asks.
+  - A newer version gives a blue dot on the gear and a box at the top of the settings. Never during a take or on the slate.
+  - If the app comes to Google Play, this must be removed there.
+
+## The real recorder
+
+`F8nDriver` in `core` speaks the protocol; `BleWire` and `Connection` in `liuku` hold the Bluetooth link.
+
+- REC, STOP, arming and PFL are shown only when the recorder reports them. Levels are the exception: no answer to a
+  changed level is documented, so it counts as set as soon as data has arrived after it was sent (at least 60 ms). The real recorder repeats nothing either.
+- The recorder does not reliably announce a stop, so a counter that stands still for 2.2 s counts as stopped.
+- **First test on the F8n Pro (2026-12-31, version 0.2.0):** connecting, REC, STOP, following the recorder's own keys,
+  arming seen from the recorder, and PFL work. It showed three faults, corrected in 0.2.1:
+  - A drag could send level 0 first, which mutes the channel. It now always starts from the present level.
+  - The solid fader stood still until the finger did, as each new value restarted the wait. Each value now counts by itself.
+  - A paused take was shown as stopped. It is now "REC paused", and STOP works.
+- The outline that follows the finger is twice as tall, so it shows above the finger.
+- **Second test (2026-12-31, version 0.2.1):** faders follow without dropouts, meters move, a paused take can be stopped, and
+  reconnecting works. Changed in 0.2.2:
+  - Outputs were hard to find under Appearance. They have a button of their own in the icon row.
+  - Circle made the recorder show "Error !", so it is off with a real recorder.
+  - Contact counts as lost after 3 s instead of 5. On a weak link the app also asks for the state every 2 s, as data can
+    arrive although the recorder no longer hears the phone.
+- NG and Room tone are kept in the app: the recorder's note belongs to the *next* take. False take is off, as no command is known; it is started on the recorder.
+- The USB mixer: faders, arrows and transport tried on hardware. Play, M, and STOP from the mixer are not confirmed.
+
+Still to try on hardware: which of MAIN and SUB moves, pan and trim, arming 1-8 from the phone, and a new walk test.
+
+## Proposals made while building
+
+- The outputs view is a fourth choice in the appearance panel.
+- Levels are changed in the large channel view, never by touching a strip on the main screen.
+- During a take the channel view is locked, but the outputs can be opened and closed.
+- A panel covers only the channels, so REC and STOP can always be reached.
+- Landscape: channels to the left; icons, marks, REC and STOP to the right.
+
+## Progress (section 14)
+
+| Step | State |
+|---|---|
+| 1. Recorder interface, simulated recorder | Done |
+| 2. Main screen on simulated data | Done, except the badge on the ear and showing a hidden channel when its fader moves |
+| 3-4. Bluetooth, REC, STOP, levels, arming, PFL, Circle | Tried on a real F8n Pro, except the output levels, pan and trim. Circle is refused by the recorder |
+| 5. USB mixer | Built. Faders and arrows tried |
+| 6-8. Slate, notes, disturbances | Built in 0.4.0. Not tried on hardware |
+| Drift report | Built in 0.5.0. Simulation only |
+| Zoom F6 | Built in 0.4.0 from measurements by others. Never tried on an F6 by us |
+
+The icon is `art/Liuku.svg` (0.6.1), with Samtaka's as a family. The rules for icons are in `art/Tilvik-Ikonregler.pdf`: black #070707 and white,
+a 0.4 mm grid, one hexagon. The name in the app is the lettering from the icon. Liuku and Samtaka share a Discord icon, which must be redone when either changes.
+
+## Choices first made in the demo
+
+Disturbances (7), notes (7.5) and the digital slate (11) were previews in the demo from 0.1.2, and are in the app from 0.4.0:
+
+- The timeline and the notes cover only the channels, so STOP and the marks stay in reach.
+- The ear shows how many disturbances have no source.
+- The slate shows the estimated error in ms, from the clock in Samtaka (`demo/clock.js` is a copy).
+- Touching the text on the slate opens a form for production, roll, director and camera.

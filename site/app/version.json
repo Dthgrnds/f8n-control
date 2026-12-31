@@ -1,0 +1,9 @@
+{
+  "versionCode": 19,
+  "version": "0.6.2",
+  "url": "https://liuku.app/beta/",
+  "news": {
+    "en": "The app asks before it looks for updates.",
+    "sv": "Appen frågar innan den söker efter uppdateringar."
+  }
+}

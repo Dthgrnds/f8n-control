@@ -1,0 +1,256 @@
+package app.liuku
+
+import android.content.SharedPreferences
+import androidx.compose.runtime.*
+import app.liuku.core.*
+import io.github.f8ncontrol.core.Smc
+import io.github.f8ncontrol.core.SurfaceEvent
+
+enum class Layout { ROW, GRID, ARMED, OUTPUTS }
+/** Before the slate, a picture shows that the cable can be pulled out. */
+enum class Slating { NONE, UNPLUG, OPEN }
+/** The recorder fills in the rest of the slate. */
+enum class SlateField { PRODUCTION, ROLL, DIRECTOR, CAMERA }
+enum class Panel { DISTURBANCES, NOTES, APPEARANCE, SETTINGS, SLATE, SIMULATOR, PHANTOM }
+
+/** Everything the screens read. [tick] drives it, so tests can run it on their own clock. */
+class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store: TakeStore? = null, private val buzz: () -> Unit = {}) {
+    var session by mutableStateOf(Session(first)); private set
+    val driver get() = session.driver
+    /** Not null until there is a recorder, real or simulated. */
+    var setup by mutableStateOf<Setup?>(null)
+    var links: Links? = null
+    var updates: Updates? = null
+    /** When contact was lost, for the countdown. */
+    var lostAt by mutableStateOf<Long?>(null)
+    var now by mutableLongStateOf(0L); private set
+    val simulator get() = driver as? SimulatedDriver
+
+    var view by mutableStateOf(View()); private set
+    /** Alternates twice a second: one full blink per second, never faster. */
+    var blink by mutableStateOf(false); private set
+    var theme by mutableStateOf(Theme.entries[prefs.getInt("theme", 0)]); private set
+    /** Held sideways. Each direction remembers its own view of the channels. */
+    var sideways by mutableStateOf(false)
+    private var uprightLayout by mutableStateOf(Layout.entries[prefs.getInt("layoutUpright", Layout.GRID.ordinal)])
+    private var sidewaysLayout by mutableStateOf(Layout.entries[prefs.getInt("layoutSideways", Layout.ROW.ordinal)])
+    private val channelLayout get() = if (sideways) sidewaysLayout else uprightLayout
+    private var outputs by mutableStateOf(false)
+    val layout get() = if (outputs) Layout.OUTPUTS else channelLayout
+    var stopHold by mutableIntStateOf(prefs.getInt("stopHold", Tuning.STOP_HOLD_DEFAULT)); private set
+    var clapSound by mutableStateOf(ClapSound.entries.find { it.name == prefs.getString("slateSound", null) } ?: ClapSound.DEFAULT); private set
+    /** Plays the slate's sound. */
+    var play: (ClapSound) -> Unit = {}
+    var panel by mutableStateOf<Panel?>(null); private set
+    /** Channel shown in the large view. */
+    var open by mutableStateOf<Int?>(null)
+    /** Channel whose name is being changed. */
+    var renaming by mutableStateOf<Int?>(null)
+    var mixer by mutableStateOf(first.simulated)
+    /** The mixer was there and is gone, which is worth a warning; never having had one is not. */
+    var mixerGone by mutableStateOf(false); private set
+    private var plugged = false
+    /** Sends lights to the mixer. */
+    var midi: (ByteArray) -> Unit = {}
+    private val surface = Surface { midi(it) }
+    var ghosts by mutableStateOf(surface.ghosts); private set
+    private var clock = 0L
+
+    // --- Takes: disturbances, notes and marks ---
+    private val realTakes = TakeLog(store)
+    /** Nothing simulated is ever saved among the real takes. */
+    private var simulatedTakes = TakeLog()
+    private val log get() = if (driver.simulated) simulatedTakes else realTakes
+    var takes by mutableStateOf(emptyList<Take>()); private set
+    /** An earlier take chosen for its notes and disturbances; null follows the recorder. */
+    private var chosen by mutableStateOf<Long?>(null)
+    private var latest by mutableStateOf<Long?>(null)
+    val takeId get() = chosen ?: latest
+    val take get() = takes.find { it.id == takeId }
+    /** The take the marks beside REC belong to. */
+    val latestTake get() = takes.find { it.id == latest }
+    /** The shown take is being recorded now. */
+    val rolling get() = taking && takeId == latest && takeId != null
+    private var taking by mutableStateOf(false)
+    /** Which disturbance is unfolded, and for which one channels are being chosen. */
+    var unfolded by mutableStateOf<Int?>(null)
+    var picking by mutableStateOf<Int?>(null)
+    var wholeTake by mutableStateOf(false)
+    private fun fresh() { takes = log.takes; latest = log.forNotes(view); taking = log.open }
+    /** There may be no take yet, only the name the recorder shows. */
+    private fun ensure(): Long? = chosen ?: log.ensure(view).also { fresh() }
+    val canNote get() = takeId != null || view.recorder.take != null || view.recorder.scene != null
+    fun browse(step: Int) {
+        val i = takes.indexOfFirst { it.id == takeId } + step
+        chosen = takes.getOrNull(i)?.id?.takeIf { it != latest } ?: if (step > 0) null else chosen
+        unfolded = null; picking = null
+    }
+    fun choose(take: Long) { chosen = take.takeIf { it != latest }; unfolded = null; picking = null }
+    fun mark(k: NoteMark) {
+        log.toggle(log.ensure(view), k); fresh()
+        if (Feature.NOTE in view.features) session.mark(k)
+    }
+    fun write(text: String) { log.edit(ensure()) { it.copy(text = text.take(2000)) }; fresh() }
+    fun disturb(from: Double, to: Double = from) { log.disturb(ensure(), from, to)?.let { unfolded = it }; fresh() }
+    /** A little back in time, as it takes a moment to react. */
+    fun disturbNow() { take?.let { if (rolling) disturb((it.length - Tuning.REACTION_S).coerceAtLeast(0.0)) } }
+    fun change(disturbance: Int, f: (Disturbance) -> Disturbance) {
+        log.change(takeId, disturbance, f); fresh()
+        if (picking == null && take?.disturbances?.find { it.id == disturbance }?.done == true && unfolded == disturbance) unfolded = null
+    }
+    /** Typing must not fold the line away under the finger. */
+    fun describe(disturbance: Int, text: String) { log.change(takeId, disturbance) { it.copy(text = text.take(300)) }; fresh() }
+    fun remove(disturbance: Int) { log.remove(takeId, disturbance); unfolded = null; picking = null; fresh() }
+    fun closePicker() { val d = picking; picking = null; if (take?.disturbances?.find { it.id == d }?.done == true) unfolded = null }
+    fun falseTake() { if (!view.canFalseTake) return; log.edit(log.ensure(view)) { it.copy(falseTake = true) }; session.falseTake(); fresh() }
+    fun report(source: (Source) -> String) = Report.csv(log.takes, { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() }, source)
+
+    // --- Slate ---
+    val slate = Slate()
+    /** The phone's steady clock in ms, finer than [tick]. */
+    var time: () -> Double = { clock.toDouble() }
+    /** How long after a press the sound leaves the speaker, in ms. */
+    var soundDelay: () -> Double = { 0.0 }
+    var slating by mutableStateOf(Slating.NONE); private set
+    var slateText by mutableStateOf(false)
+    /** The timecode stands still after a clap. */
+    var frozen by mutableStateOf(false); private set
+    var slateDark by mutableStateOf(prefs.getBoolean("slateDark", true)); private set
+    var slateCalibration by mutableIntStateOf(prefs.getInt("slateCalibration", 0)); private set
+    val slateFields = mutableStateMapOf<SlateField, String>().apply { SlateField.entries.forEach { put(it, prefs.getString("slate${it.name}", "").orEmpty()) } }
+    val claps = mutableStateListOf<Clap>().apply { prefs.getString("claps", "").orEmpty().lines().mapNotNullTo(this) { Clap.of(it) } }
+    private var askedAt = 0L
+    /** The slate's frame rate when set by hand; null follows the recorder. */
+    var slateRate by mutableStateOf(Rate.entries.getOrNull(prefs.getInt("slateRate", -1))); private set
+    fun chooseSlateRate(r: Rate?) { slateRate = r; slate.manual = r; prefs.edit().putInt("slateRate", r?.ordinal ?: -1).apply() }
+    /** How far the phone's clock drifted each time the recorder was away. Newest first. */
+    val drifts = mutableStateListOf<DriftReport>().apply { prefs.getString("drifts", "").orEmpty().lines().mapNotNullTo(this) { DriftReport.of(it) } }
+    /** Counts the phone's starts. Its steady clock begins again at each. */
+    var boot = 0
+    private var savedAt = 0L
+    init {
+        slate.calibrationMs = slateCalibration; slate.manual = slateRate; first.timing = slate
+        slate.onDrift = { d, estimate ->
+            val r = DriftReport(java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")), d, estimate)
+            drifts.add(0, r); while (drifts.size > 50) drifts.removeAt(drifts.lastIndex)
+            // Nothing simulated is ever saved.
+            if (!driver.simulated) prefs.edit().putString("drifts", drifts.joinToString("\n") { it.line() }).apply()
+        }
+    }
+    /** Keeps the slate's clock, so that it goes on, and its drift can be measured, if Android closes the app. */
+    private fun saveClock() {
+        val a = slate.anchor() ?: return
+        prefs.edit().putString("slateClock", listOf(boot, prefs.getString("recorder", "none"), a.rate.name, a.at, a.target, a.spread, a.delay, a.delayMeasured).joinToString(" ")).apply()
+    }
+    private fun restoreClock() {
+        val p = prefs.getString("slateClock", null)?.split(' ')?.takeIf { it.size == 8 } ?: return
+        val a = runCatching { Anchor(Rate.valueOf(p[2]), p[3].toDouble(), p[4].toDouble(), p[5].toDouble(), p[6].toDouble(), p[7].toBoolean()) }.getOrNull() ?: return
+        if (p[0] == boot.toString() && p[1] == prefs.getString("recorder", "none") && time() - a.at in 0.0..7 * 86_400_000.0) slate.resume(a)
+    }
+    /** Another recorder has another clock, so there is nothing to compare with. */
+    fun otherRecorder() { slate.reset(); frozen = false; prefs.edit().remove("slateClock").apply() }
+
+    fun today() = java.time.LocalDate.now().toString()
+    /** A cable is in the phone: the mixer's, or a charger's. */
+    private val cable get() = plugged || wired
+    fun openSlate() { panel = null; renaming = null; slateText = false; slating = if (cable || simulator != null && mixer) Slating.UNPLUG else Slating.OPEN }
+    fun skipUnplug() { slating = Slating.OPEN }
+    fun closeSlate() { slating = Slating.NONE; slateText = false; slate.release(); frozen = false }
+    fun clap() {
+        if (slating != Slating.OPEN || slateText) return
+        if (slate.press(time(), soundDelay())) {
+            play(clapSound)
+            val s = slate.shown(time()); val r = view.recorder
+            if (view.recording && log.open) { log.edit(log.current) { it.copy(claps = it.claps + s.timecode) }; fresh() }
+            claps += Clap(today(), s.timecode, r.scene.orEmpty(), r.take?.toString().orEmpty(), s.error ?: "–")
+            while (claps.size > 200) claps.removeAt(0)
+            prefs.edit().putString("claps", claps.joinToString("\n") { it.line() }).apply()
+        }
+        frozen = slate.frozen != null
+    }
+    fun setSlateField(f: SlateField, text: String) { slateFields[f] = text; prefs.edit().putString("slate${f.name}", text).apply() }
+    fun chooseSlateDark(dark: Boolean) { slateDark = dark; prefs.edit().putBoolean("slateDark", dark).apply() }
+    fun calibrateSlate(step: Int) { slateCalibration = (slateCalibration + step).coerceIn(-500, 500); slate.calibrationMs = slateCalibration; prefs.edit().putInt("slateCalibration", slateCalibration).apply() }
+
+    fun plug(on: Boolean) { val gone = plugged && !on; mixerGone = gone && slating == Slating.NONE; plugged = on; mixer = on || simulator != null && !gone; surface.plug(on); ghosts = surface.ghosts }
+    fun surface(e: SurfaceEvent) {
+        if (setup != null) return
+        // The square button shows its channel in the large view, where phantom power is.
+        if (e is SurfaceEvent.Button && e.note in Smc.SELECT until Smc.SELECT + 8) show(e.note - Smc.SELECT + 1) else surface.event(e, session, clock)
+    }
+    private fun show(channel: Int) {
+        if (slating != Slating.NONE) return
+        if (channel > view.recorder.channels.size) return
+        val same = open == channel && !outputs
+        panel = null; renaming = null; outputs = false; open = if (same) null else channel
+    }
+    /** Channels in the Armed view. Kept during a take and while the link is down, so nothing moves. */
+    var armed by mutableStateOf(emptyList<Int>()); private set
+
+    var phonePercent by mutableStateOf<Int?>(null); private set
+    var charging by mutableStateOf(false); private set
+    private var wired = false
+    private var bestWhileCharging = 0
+    /** Plugged in, but still losing charge. */
+    val drainingOnCharger get() = charging && (phonePercent ?: 0) < bestWhileCharging
+
+    fun use(next: RecorderDriver) {
+        if (next === driver) return
+        chosen = null; unfolded = null; picking = null; if (next.simulated) simulatedTakes = TakeLog()
+        driver.timing = null; if (!driver.simulated) saveClock(); slate.reset(); frozen = false; next.timing = slate
+        session = Session(next); if (!next.simulated) restoreClock(); view = View(); open = null; renaming = null; panel = null; armed = emptyList(); mixer = plugged || next.simulated; surface.plug(plugged)
+    }
+
+    fun tick(now: Long) {
+        this.now = now / 1000 * 1000; clock = now
+        val before = view
+        val next = session.poll(now)
+        view = next
+        surface.poll(session, now); ghosts = surface.ghosts
+        if (setup == null) {
+            val open = log.open
+            log.update(now, next); fresh()
+            // A new take begins: what is marked from now on belongs to it.
+            if (log.open && !open) { chosen = null; unfolded = null; picking = null }
+        }
+        blink = now / 500 % 2 == 0L
+        if (slating == Slating.UNPLUG && !cable && !(simulator != null && mixer)) slating = Slating.OPEN
+        // The answers show how long the radio takes. Now and then is enough while nobody looks.
+        if (now - askedAt >= if (slating != Slating.NONE || slate.measuring) 1000 else 8000) { askedAt = now; driver.askTiming() }
+        if (!driver.simulated && !next.lost && now - savedAt >= 10_000) { savedAt = now; saveClock() }
+        if (!next.lost && (!next.recording || armed.isEmpty())) armed = next.recorder.channels.filter { it.armed == true }.map { it.number }
+        if (!next.canRename) renaming = null
+        if (next.recording && panel == Panel.SETTINGS) panel = null
+        val transport = !before.lost && !next.lost && before.recording != next.recording
+        if (transport || (before.link != Link.LOST && next.link > before.link && next.link >= Link.CRITICAL)) buzz()
+    }
+
+    /** [wired]: charging through a cable, not on a wireless pad. */
+    fun phone(percent: Int?, plugged: Boolean, wired: Boolean = plugged) {
+        this.wired = wired
+        bestWhileCharging = if (!plugged || !charging) percent ?: 0 else maxOf(bestWhileCharging, percent ?: 0)
+        phonePercent = percent; charging = plugged
+    }
+
+    fun toggle(p: Panel) {
+        if (p == Panel.SETTINGS && view.recording) return
+        if (panel == p) closePanel() else { panel = p; picking = null }
+    }
+    fun closePanel() { panel = null; picking = null; chosen = null }
+
+    fun choose(t: Theme) { theme = t; prefs.edit().putInt("theme", t.ordinal).apply() }
+    /** Channels never move during a take; looking at the outputs and back is fine. */
+    fun mayChoose(l: Layout) = !view.recording || l == Layout.OUTPUTS || l == channelLayout
+    fun toggleOutputs() { closePanel(); choose(if (layout == Layout.OUTPUTS) channelLayout else Layout.OUTPUTS) }
+    fun choose(l: Layout) {
+        if (!mayChoose(l)) return
+        outputs = l == Layout.OUTPUTS; open = null; renaming = null
+        if (outputs) return
+        if (sideways) sidewaysLayout = l else uprightLayout = l
+        prefs.edit().putInt(if (sideways) "layoutSideways" else "layoutUpright", l.ordinal).apply()
+    }
+    fun chooseStopHold(ms: Int) { stopHold = ms; prefs.edit().putInt("stopHold", ms).apply() }
+    /** The choice is heard at once. Never during a take: it would end up in the recording. */
+    fun choose(s: ClapSound) { if (view.recording) return; clapSound = s; prefs.edit().putString("slateSound", s.name).apply(); play(s) }
+    fun held() = buzz()
+}

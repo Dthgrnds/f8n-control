@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#eae6dd"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#eef1f5"/><stop offset="1" stop-color="#a4adbc"/></linearGradient><linearGradient id="meter" x2="0" y2="1"><stop stop-color="#e9f500"/><stop offset=".35" stop-color="#92ed00"/><stop offset="1" stop-color="#22c900"/></linearGradient></defs>
+<rect x="12" y="12" width="1000" height="1000" rx="220" fill="url(#bg)" stroke="#fff" stroke-width="10"/>
+<text x="512" y="268" text-anchor="middle" font-family="Arial, sans-serif" font-size="146" font-weight="900" font-style="italic" letter-spacing="-8" fill="#0b1420">Field<tspan fill="#005dc8">Fader</tspan></text>
+<g stroke="#005dc8" stroke-width="14" stroke-linecap="round"><path d="M125 330H320 M704 330H899 M356 323v14 M386 317v26 M416 310v40 M446 300v60 M476 290v80 M512 276v108 M548 290v80 M578 300v60 M608 310v40 M638 317v26 M668 323v14"/></g>
+<ellipse cx="512" cy="885" rx="420" ry="22" fill="#111827" opacity=".12"/>
+<g fill="#101824" stroke="#080f19" stroke-width="12"><rect x="248" y="398" width="145" height="92" rx="24"/><rect x="631" y="398" width="145" height="92" rx="24"/></g>
+<g fill="url(#metal)"><rect x="261" y="444" width="119" height="24" rx="4"/><rect x="644" y="444" width="119" height="24" rx="4"/></g>
+<rect x="75" y="465" width="874" height="408" rx="78" fill="#0a111c"/><rect x="96" y="486" width="832" height="366" rx="60" fill="url(#metal)"/><rect x="132" y="510" width="760" height="318" rx="39" fill="#182230"/>
+<rect x="169" y="550" width="360" height="238" rx="20" fill="#080f18" stroke="#9ca8bb" stroke-width="7"/>
+<g fill="#18232d"> <path d="M190 578h28v186h-28z M230 578h28v186h-28z M270 578h28v186h-28z M310 578h28v186h-28z M350 578h28v186h-28z M390 578h28v186h-28z M430 578h28v186h-28z M470 578h28v186h-28z"/></g>
+<g fill="url(#meter)"><path d="M190 660h28v104h-28z M230 638h28v126h-28z M270 672h28v92h-28z M310 645h28v119h-28z M350 635h28v129h-28z M390 615h28v149h-28z M430 644h28v120h-28z M470 605h28v159h-28z"/></g>
+<g fill="#101925" stroke="#667487" stroke-width="4"><rect x="552" y="565" width="75" height="64" rx="12"/><rect x="646" y="565" width="75" height="64" rx="12"/><rect x="552" y="650" width="75" height="64" rx="12"/><rect x="646" y="650" width="75" height="64" rx="12"/></g>
+<g fill="#fff"><path d="M579 580l27 17-27 17z"/><rect x="670" y="583" width="27" height="27" rx="3"/><path d="M568 682l19-14v28z M588 682l19-14v28z M660 668l19 14-19 14z M680 668l19 14-19 14z"/></g>
+<g fill="#222d3c" stroke="#070e18" stroke-width="12"><circle cx="809" cy="592" r="53"/><circle cx="809" cy="731" r="53"/></g><g stroke="#e9edf4" stroke-width="7" stroke-linecap="round"><path d="M809 550v25 M809 689v25"/></g><circle cx="636" cy="775" r="45" fill="#080f18"/><circle cx="636" cy="775" r="35" fill="#ff3325"/>
+</svg>

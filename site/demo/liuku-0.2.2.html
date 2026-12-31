@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liuku emulator 0.2.2</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#c9ccd0;color:#111;font:16px/1.45 system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:center;padding:16px 8px 32px}
+aside{flex:1 1 280px;max-width:420px;padding:0 8px}h1{font-size:26px;line-height:1.15;margin:0 0 8px}h2{font-size:18px;margin:20px 0 8px}p{margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #111;background:none;color:#111;font:600 15px system-ui;cursor:pointer}.opts button[aria-pressed=true]{background:#111;color:#fff}
+button:focus-visible{outline:3px solid #4c9bff;outline-offset:1px}
+.case{background:#111;border-radius:34px;padding:7px;flex:none;width:374px;height:814px}
+#phone{width:360px;height:800px;border-radius:27px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;font:14px/1.2 Roboto,system-ui,sans-serif;user-select:none;-webkit-user-select:none;position:relative}
+@media(max-width:380px){.case{zoom:.84}}
+#phone button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}#phone button:disabled{cursor:default}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}svg .f{fill:currentColor;stroke:none}
+.status{height:24px;flex:none}
+#icons{display:flex;height:52px;flex:none}#icons button{flex:1;display:grid;place-items:center;position:relative}#icons button.on{background:var(--panel)}#icons .lock{position:absolute;left:calc(50% + 7px);top:29px;background:var(--bg);border-radius:50%}
+#bar{height:60px;flex:none;background:var(--panel);display:flex;align-items:center;gap:12px;padding-left:12px}#bar.rec{background:#d3231a;color:#fff}
+#bar i{width:18px;height:18px;border-radius:50%;background:#fff}#time{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}#info{flex:1;font-size:15px;white-space:nowrap;overflow:hidden}#info b{display:block;font-size:14px}
+#sim{height:100%;padding:0 10px!important;text-align:right;font-size:13px!important;font-variant-numeric:tabular-nums}#sim span{display:inline-block;margin-top:3px;border:1px solid;border-radius:4px;padding:1px 4px;font-size:11px;font-weight:700}
+#work{flex:1;position:relative;overflow:hidden}#area{position:absolute;inset:4px;display:flex;flex-direction:column;gap:4px}#area.lost{opacity:.35}
+.strips{flex:1;display:flex;gap:3px;min-height:0}.strip{flex:1;background:var(--panel);border-radius:6px;padding:3px;display:flex;flex-direction:column;gap:3px;text-align:center;cursor:pointer}
+.no{border-radius:4px;color:#000;font-weight:900;font-size:20px;line-height:1.2}.big .no{font-size:24px}.name{font-size:12px;line-height:13px;height:26px;overflow:hidden}.big .name{font-size:14px;height:17px;line-height:17px;white-space:nowrap}.off .name,.off .pan{color:var(--dim)}.off .no{opacity:.45}
+.pan{font-size:12px}.big .pan{font-size:14px}.fader{flex:1;position:relative;min-height:0}.fader>div{position:absolute}.off .dimmed{opacity:.35}
+.dimmed{inset:0}.dimmed>div{position:absolute}.track{left:36%;top:7px;bottom:7px;width:3px;margin-left:-1.5px;background:var(--line)}.well{right:2px;top:0;bottom:0;width:clamp(6px,20%,14px);background:var(--well)}.well div{position:absolute;bottom:0;left:0;right:0}
+.cap{height:14px;width:min(60%,40px);left:36%;transform:translateX(-50%);border-radius:3px;background:linear-gradient(var(--cap) 6px,var(--bg) 6px 8px,var(--cap) 8px)}
+.tag{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);background:var(--panel);border-radius:4px;padding:2px 4px;font-weight:700;font-size:16px;white-space:nowrap}.big .tag{transform:translate(-50%,-50%);font-size:15px}
+.mk{border:1px solid var(--line)!important;border-radius:4px;color:var(--dim);font-weight:900;font-size:13px;height:20px;display:grid;place-items:center;flex:1}.mk.r{background:var(--armed)!important;border-color:var(--armed)!important;color:#000!important}.mk.p{background:var(--pfl)!important;border-color:var(--pfl)!important;color:#000!important}.mks{display:flex;gap:3px}.strip:not(.big) .mks{flex-direction:column}.strip:not(.big) .mk{flex:none}
+.warn{background:var(--pfl);color:#000;border-radius:6px;padding:4px 8px;font-weight:700}
+.large{flex:1;background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.head{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}.head .no{font-size:30px;padding:0 16px;border-radius:6px}.head span:nth-child(2){flex:1}.head button{width:48px;height:48px;display:grid;place-items:center}
+.lv{display:flex;justify-content:space-between;color:var(--dim)}.lv b{color:var(--ink);font-size:16px}.sl{height:48px;position:relative;touch-action:none;cursor:ew-resize}.sl::before{content:"";position:absolute;inset:8px 0;border:1px solid var(--line);border-radius:8px}.sl div{position:absolute;top:4px;height:40px;width:12px;border-radius:3px;background:var(--cap)}.sl div.t{background:none;border:3px solid var(--ink);top:-36px;height:80px;z-index:1}
+.large .mks{gap:16px}.large .mk{height:52px}
+#over{position:absolute;inset:0;background:#c006;display:grid;place-items:center}#over b{position:absolute;bottom:10px;left:10px;right:10px;background:#8e0f0a;color:#fff;border-radius:8px;padding:8px 12px;font-size:16px;text-align:center}
+#shade{position:absolute;inset:0;background:#0009;padding:8px}#panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;max-height:100%;overflow:auto;font-size:15px}#panel h3{margin:0;font-size:18px}.ch{display:flex;gap:8px}
+.ch button{flex:1;min-height:60px;border:1px solid var(--line)!important;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.ch button.on{border:3px solid var(--ink)!important}.ch button:disabled{opacity:.4}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{width:100%}
+#marks{display:flex;gap:6px;padding:3px 6px;flex:none}#marks button{flex:1;height:54px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;position:relative;overflow:hidden}#marks button.on{background:var(--ink);color:var(--bg)}#marks button:disabled{opacity:.4}
+.fill{position:absolute;left:0;bottom:0}#marks .fill{top:0;background:var(--armed);opacity:.55;width:0}
+#zone{flex:none;height:248px;background:#050608;padding:30px 30px 146px;display:flex;align-items:center;justify-content:space-between}#zone p{margin:0;padding:0 12px;flex:1;text-align:center;font-weight:700;color:#a9b0ba}#zone p.y{color:#ffc52e;font-size:18px}#zone p.w{color:#fff;font-size:18px}#rec.wait{box-shadow:inset 0 0 0 5px #fff}#stop.wait{box-shadow:inset 0 0 0 5px #d3231a}
+#rec,#stop{width:72px;height:72px;flex:none;position:relative;overflow:hidden}#rec{border-radius:50%;background:#e5281e!important;color:#fff!important;font-size:21px!important;font-weight:900!important}#rec:disabled{background:none!important;border:3px solid #5e1a16!important;color:#9a5a54!important}
+#stop{border-radius:5px;background:#e9edf2!important;color:#000!important}#stop:disabled{background:none!important;border:3px solid #4a5059!important;color:#8b929c!important}#stop span{position:relative;display:block;font-weight:900;font-size:20px;line-height:1.15}#stop em{position:relative;display:block;font-size:11.5px;font-weight:500;line-height:1.15;white-space:nowrap}#stop .fill{right:0;height:0;background:#ff8a80}
+#row{flex:none;height:64px;background:#000;display:flex;justify-content:space-between;padding:6px 4px 0;font-size:17px;color:#8b929c}#row>span{display:flex;align-items:center;gap:4px;height:32px;padding:0 5px;border-radius:4px}
+.sheet{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:8px}.sheet header{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}.sheet header>span:first-child{flex:1}.sheet header button{height:44px;min-width:44px;display:grid;place-items:center}
+.tagp{font-size:11px;font-weight:700;border:1px solid;border-radius:4px;padding:1px 4px;color:var(--dim)}
+.btn{border:1px solid var(--line)!important;border-radius:8px;background:var(--panel)!important;min-height:44px;padding:0 10px!important;font-weight:700!important;font-size:14px!important}.btn.on{background:var(--ink)!important;color:var(--bg)!important}.btn:disabled{opacity:.4}
+#line{width:100%;height:112px;flex:none;touch-action:none;cursor:crosshair;display:block;border-radius:6px;background:var(--panel)}.tools{display:flex;gap:6px}.tools .now{flex:1}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}.d{background:var(--panel);border-radius:8px;padding:2px 4px}.d>div{display:flex;align-items:center;gap:1px}.d time,.d .when{width:50px;flex:none;font-size:12px;font-variant-numeric:tabular-nums}.d button{height:44px;flex:1;display:grid;place-items:center;border-radius:6px!important}.d button.on{background:var(--ink)!important;color:var(--bg)!important}.d .go{flex:0 0 38px}
+.d .one{flex:1;display:flex!important;align-items:center;justify-content:flex-start;gap:8px}.chips{display:flex;gap:3px}.chips i{font:900 12px/18px Roboto,system-ui;width:18px;height:18px;border-radius:4px;color:#000;text-align:center}
+.sheet input,.sheet textarea,#full input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:16px Roboto,system-ui,sans-serif;padding:8px 10px;user-select:text;-webkit-user-select:text}.sheet textarea{height:76px;resize:none;flex:none}.d input{flex:1;height:40px;margin:0 4px 4px 0}
+.pickback{position:absolute;inset:0;background:#000b;display:grid;place-items:center}.pick{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;width:336px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;touch-action:none}.pick button{height:72px;border:3px solid var(--line)!important;border-radius:10px;font-weight:900!important;font-size:24px!important;line-height:1.1}.pick button small{display:block;font-size:11px;font-weight:700}.pick button:disabled{opacity:.45}.pick .ok{grid-column:1/-1;height:52px;background:var(--ink)!important;color:var(--bg)!important;font-size:19px!important}
+.take{background:var(--panel);border-radius:8px;padding:8px 10px;display:grid;gap:3px}.take b{display:flex;align-items:center;gap:8px;font-size:15px}.take span{color:var(--dim)}
+#icons .badge{position:absolute;left:calc(50% + 6px);top:4px;min-width:18px;height:18px;border-radius:9px;background:var(--armed);color:#000;font:900 12px/18px Roboto,system-ui;padding:0 4px}
+#panel.set{gap:7px;padding:10px 14px}.set .ch button{min-height:48px}#panel small{color:var(--dim);font-size:12px}
+#full{position:absolute;inset:0;z-index:2}#full:empty{display:none}
+.unplug{height:100%;width:100%;background:var(--bg)!important;display:grid;place-items:center}.unplug svg{stroke-width:3}.cable{animation:pull 2.6s infinite}.done{animation:done 2.6s infinite}@keyframes pull{0%,20%{transform:translateY(0)}60%,100%{transform:translateY(46px)}}@keyframes done{0%,60%{opacity:0}72%,100%{opacity:1}}
+.slate{--i:#fff;--b:#000;height:100%;background:var(--b);color:var(--i);display:grid;grid-template-columns:30px 1fr 30px}.slate.inv{--i:#000;--b:#fff}.zeb{background:repeating-linear-gradient(135deg,var(--i) 0 22px,var(--b) 22px 44px)}
+.mid{display:flex;flex-direction:column;padding:0 6px}.bk{height:72px;flex:none;display:grid;place-items:center}.bk button{width:64px;height:48px;border:1px solid!important;border-radius:8px;opacity:.65;font-weight:700!important}
+.flds{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px 6px;text-align:left;width:100%}.flds span{font-size:12px;opacity:.7;display:block}.flds b{font-size:14px;letter-spacing:-.2px;font-weight:900;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flds .l b{font-size:28px}
+.body2{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}#stc{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.5px;white-space:nowrap}
+.st{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:700}.st .e{background:#39c463;color:#000;border-radius:7px;padding:3px 8px;font-size:20px;font-weight:900}.st .r{background:#d3231a;color:#fff;border-radius:6px;padding:4px 8px;font-size:17px;font-weight:900;margin-left:auto}
+.clap{height:190px;margin:8px 0;flex:none;border:2px solid!important;border-radius:14px;font-size:34px!important;font-weight:900!important}.clap span{opacity:.65}
+.edit{position:absolute;inset:0;background:var(--bg);color:var(--ink);padding:14px;display:grid;gap:7px;align-content:start;overflow:auto}.edit label{font-size:13px;color:var(--dim)}
+.dev{flex:none;width:374px;display:grid;gap:10px;align-content:start}#help{min-height:48px;border-radius:10px;border:2px solid #111;background:#fff;color:#111;font:700 17px system-ui;cursor:pointer}#help[aria-pressed=true]{background:#0a56d8;border-color:#0a56d8;color:#fff}
+#ask{position:absolute;inset:0;z-index:3;cursor:help}#ask[hidden]{display:none}#ring{position:absolute;border:3px solid #4c9bff;border-radius:8px;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;pointer-events:none}
+#tip{position:absolute;left:10px;right:10px;background:#fff;color:#111;border-radius:12px;padding:12px 14px;box-shadow:0 0 0 2px #0a56d8,0 6px 24px #000a;font:15px/1.4 system-ui,sans-serif;cursor:auto}#tip b{display:block;font-size:17px;margin-bottom:3px}#phone #tip button{margin-top:10px;min-height:44px;padding:0 14px;border-radius:8px;background:#0a56d8;color:#fff;font-weight:700}
+#legend details{border-top:1px solid #8a8f96;padding:0}#legend summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#legend summary::before{content:"+";width:22px;font-size:20px}#legend details[open] summary::before{content:"–"}#legend p{padding:0 0 10px 22px}
+@media(max-width:380px){.dev{width:314px}}
+@media(prefers-reduced-motion:reduce){.cable{animation:none;transform:translateY(46px)}.done{animation:none}}
+</style></head><body><main>
+<div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
+<aside><h1>Liuku 0.2.2</h1><p>The app's main screen with a simulated recorder. The app itself cannot control a real recorder yet either.</p>
+<p>Press <b>What is this?</b> and tap anything on the phone to have it explained. Press it again to use the phone as normal.</p>
+<p><b>Previews, not in the app yet:</b> disturbances, notes, the digital slate and its settings. They follow the specification, so they can be tried before they are built. Takes 1 to 3 are samples.</p>
+<p>On the slate, the space bar works as the phone's volume key.</p>
+<h2 id="lt"></h2><p id="lp"></p><div id="legend"></div>
+<h2>Try a fault</h2><div class="opts" id="faults"></div><p id="fh" role="status" style="margin-top:8px"></p>
+<h2>Differences from the app</h2><p>Upright phone and English only. Vibration and the phone's own battery are left out. Nothing is saved when the page closes.</p></aside>
+<script>
+// The same clock as core/src/main/kotlin/slate/core (Rate.kt, TcClock.kt, SimRecorder.kt). Change both.
+// `node web/test.js` checks that they agree.
+const RATES = [
+  ['23.976', 24, 1001 / 24], ['24', 24, 1000 / 24], ['25', 25, 40], ['29.97 ND', 30, 1001 / 30],
+  ['29.97 DF', 30, 1001 / 30, true], ['30 ND', 30, 1000 / 30], ['30 DF', 30, 1000 / 30, true],
+].map(([label, nominal, ms, drop = false]) => ({
+  label, nominal, ms, drop, perDay: drop ? 2589408 : 86400 * nominal,
+  index(h, m, s, f) {
+    const minutes = h * 60 + m, n = (minutes * 60 + s) * nominal + f
+    return drop ? n - 2 * (minutes - Math.floor(minutes / 10)) : n
+  },
+  text(index) {
+    let n = ((index % this.perDay) + this.perDay) % this.perDay
+    if (drop) { const rest = n % 17982; n += 18 * Math.floor(n / 17982) + (rest >= 2 ? 2 * Math.floor((rest - 2) / 1798) : 0) }
+    const s = Math.floor(n / nominal), two = v => String(v).padStart(2, '0')
+    return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}${drop ? ';' : ':'}${two(n % nominal)}`
+  },
+}))
+
+class TcClock {
+  constructor(rate) {
+    Object.assign(this, { rate, samples: [], trips: [], pingAt: null, target: 0, spread: 0, shown: 0, shownAt: 0,
+      lockedAt: null, early: 0, lastSampleAt: null, jumps: 0, calibrationMs: 0 })
+  }
+  get locked() { return this.lockedAt !== null }
+  settled(now) { return this.locked && now - this.lockedAt >= 3000 }
+  ping(now) { this.pingAt = now }
+  pong(now) {
+    if (this.pingAt === null) return
+    this.trips.push({ at: now, offset: now - this.pingAt }); this.pingAt = null
+    while (now - this.trips[0].at > 60000) this.trips.shift()
+  }
+  sample(at, index) {
+    let offset = at - index * this.rate.ms
+    if (this.locked) {
+      const day = this.rate.perDay * this.rate.ms
+      while (offset - this.shown > day / 2) offset -= day
+      while (offset - this.shown < -day / 2) offset += day
+    }
+    this.lastSampleAt = at
+    this.samples.push({ at, offset })
+    while (at - this.samples[0].at > 10000) this.samples.shift()
+    if (this.locked) {
+      const previous = this.target + this.delay()
+      this.early = offset < previous - 150 ? this.early + 1 : 0
+      const recent = this.samples.filter(s => at - s.at <= 1500)
+      const late = at - this.samples[0].at > 1500 && recent.length >= 5 && recent.every(s => s.offset > previous + 150)
+      if (this.early >= 3 || late) {
+        this.samples = late ? recent : this.samples.slice(-3)
+        this.lockedAt = null; this.early = 0; this.jumps++
+      } else if (this.early > 0) return
+    }
+    const lowest = this.samples.map(s => s.offset).sort((a, b) => a - b)
+    this.target = lowest[0] - this.delay()
+    this.spread = lowest.length < 4 ? this.rate.ms : lowest[3] - lowest[0]
+    if (this.lockedAt === null) this.lockedAt = at
+    else if (this.settled(at)) return
+    this.shown = this.target; this.shownAt = at
+  }
+  delay() { return this.trips.length ? Math.min(...this.trips.map(t => t.offset)) / 2 : 15 }
+  exact(now) { return now - this.shown + this.calibrationMs }
+  index(now) {
+    const step = Math.max(0, now - this.shownAt) * 0.005
+    this.shown += Math.min(step, Math.max(-step, this.target - this.shown))
+    this.shownAt = now
+    return Math.floor(this.exact(now) / this.rate.ms)
+  }
+  error(now) {
+    if (!this.locked) return null
+    const e = { radio: this.delay(), measured: this.trips.length > 0, spread: this.spread,
+      drift: Math.max(0, now - this.lastSampleAt) * 30e-6, correcting: Math.abs(this.target - this.shown) }
+    e.total = e.radio + e.spread + e.drift + e.correcting
+    return e
+  }
+}
+
+/** A recorder and a radio link with known faults. */
+class SimRecorder {
+  constructor(rate, startIndex) { Object.assign(this, { rate, minDelay: 8, jitter: 25, loss: 0.05, ppm: 8, base: startIndex * rate.ms, start: null, nextSend: 0, air: [] }) }
+  truthMs(now) { return this.base + now * (1 + this.ppm * 1e-6) }
+  truth(now) { return ((Math.floor(this.truthMs(now) / this.rate.ms) % this.rate.perDay) + this.rate.perDay) % this.rate.perDay }
+  jam(ms) { this.base += ms }
+  /** Changes the drift without making the timecode jump. */
+  drift(now, ppm) { this.base += now * (this.ppm - ppm) * 1e-6; this.ppm = ppm }
+  delay() {
+    let d = this.minDelay + this.jitter * Math.random() * Math.random()
+    while (Math.random() < this.loss) d += 30
+    return d
+  }
+  arrivals(now) {
+    while (this.nextSend <= now) {
+      this.air.push([Math.max(this.nextSend + this.delay(), this.air.length ? this.air[this.air.length - 1][0] : 0), this.truth(this.nextSend)])
+      this.nextSend += 60 + Math.random() * 30
+    }
+    const here = this.air.filter(a => a[0] <= now)
+    this.air = this.air.filter(a => a[0] > now)
+    return here
+  }
+}
+if (typeof module !== 'undefined') module.exports = { RATES, TcClock, SimRecorder }
+</script>
+<script>{
+const VERSION = '0.2.2'
+const GLYPHS = {"EAR": ["M6 9.5a5 5 0 0 1 10 0c0 3-3 3.7-3.4 6.3S11.500 20.500 9 20.500 6.300 18.500 6.300 17.500M9 10a2 2 0 0 1 4 0c0 1.200-1.500 1.700-1.500 3M18.300 4.500l2.700-1.500M19 9h3.500M18.300 13.500l2.700 1.500", ""], "PEN": ["M18 10V7l-4-4H4v18h7M7 9h6M7 13h4M13.500 20.500l.8-3 6-6 2.200 2.200-6 6z", ""], "HALF": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18", "M12 3a9 9 0 0 1 0 18z"], "GEAR": ["M12 5.800a6.200 6.200 0 1 0 0 12.400a6.200 6.200 0 0 0 0-12.400M12 9.700a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600M12 2.500v3.300M12 18.200v3.300M2.500 12h3.300M18.200 12h3.300M5.300 5.300l2.300 2.300M16.400 16.400l2.300 2.300M18.700 5.300l-2.300 2.300M7.600 16.400l-2.300 2.300", ""], "SLATE": ["M3 10.500h18V20.500H3zM3 10.500l-.8-3.700L19.700 2.500l.9 3.700L3 10.500M7.300 5.600l2.300 3.200M12.800 4.200l2.300 3.200", ""], "LOCK": ["M8.300 11V8a3.700 3.700 0 0 1 7.400 0v3", "M5.500 11h13v9.500h-13z"], "BLUETOOTH": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200", ""], "BLUETOOTH_OFF": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200M3 3l18 18", ""], "MIXER": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5", ""], "MIXER_OFF": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5M2.500 2.500l19 19", ""], "BATTERY": ["M2.500 8h16.500v8.500H2.500zM21.500 10.700v3", ""], "PHONE": ["M7 2.500h10v19H7zM10.800 18.300h2.400", ""], "CLOCK": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5.300l3.500 2", ""], "CIRCLE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "CROSS": ["M5 5l14 14M19 5L5 19", ""], "QUIET": ["M2 12h4l1.500-2.500 2.500 5 2.500-5 2.500 5 1.500-2.500H22", ""], "FALSE_TAKE": ["M3 6h6l2 2.500h10V19.500H3zM9.300 11.500l5.400 5.400M14.700 11.500l-5.400 5.400", ""], "ROW": ["M3 5v14M5.600 5v14M8.200 5v14M10.800 5v14M13.400 5v14M16 5v14M18.600 5v14M21.200 5v14", ""], "GRID": ["M4 4v6.500M9.300 4v6.500M14.700 4v6.500M20 4v6.500M4 13.500V20M9.300 13.500V20M14.700 13.500V20M20 13.500V20", ""], "ARMED": ["M4 5v14M20 5v14M9.500 17V7h3.300a2.700 2.700 0 0 1 0 5.500H9.500M12.500 12.500l3 4.500", ""], "OUTPUTS": ["M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11", ""], "BLACK": ["", "M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"], "WHITE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "MOON": ["M19 14.500A8 8 0 1 1 10.500 4.200a6.500 6.500 0 0 0 8.500 10.300z", ""]}
+// bg panel line ink dim armed pfl onMark well cap low mid high
+Object.assign(GLYPHS, { // only used by the previews
+  PLANE: ['M12 3v18M12 9l9 5M12 9l-9 5M12 18l3 2.500M12 18l-3 2.500', ''], CAR: ['M3 16v-4l2.500-5h13l2.500 5v4zM3 12h18M7 16v2.500M17 16v2.500', ''],
+  CLOTH: ['M8 4L3 7.500l2 4 2-1V20h10v-9.500l2 1 2-4L16 4c-1 2.500-7 2.500-8 0z', ''], BANG: ['M12 2.500l2 5.500 5.500-2.500-2.500 5.500 5 2-5.500 2 1.500 5.500-5-3-5 3 1.500-5.500L4 13l4-2-3-5.500L10.500 8z', ''],
+  TALK: ['M4 5h16v10.500h-8L7 20v-4.500H4zM8 9h8M8 12h5', ''], WIND: ['M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7', ''], ARROW: ['M9 5l7 7-7 7', ''], BIN: ['M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', ''],
+  SINE: ['M2 12c3-9 6-9 10 0s7 9 10 0', ''], SINE3: ['M2 12c1-8 2.500-8 3.500 0s2.500 8 3.500 0 2.500-8 3.500 0 2.500 8 3.500 0 2.500-8 3.500 0', ''], WOOD: ['M3 17h18v3.500H3zM3 13.500L20 6l1.500 3.200-17 7.300', ''],
+  VOL1: ['M4 9.500h4l5-4.500v14l-5-4.500H4z', ''], VOL2: ['M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6', ''], VOL3: GLYPHS.OUTPUTS,
+  LEN1: ['M4 6v12M4 12h4M8 6v12', ''], LEN2: ['M4 6v12M4 12h9M13 6v12', ''], LEN3: ['M4 6v12M4 12h16M20 6v12', ''], INK1: ['M4 4h16v16H4z', 'M4 4h16v16H4z'], INK0: ['M4 4h16v16H4z', ''], PLUG: ['M12 2.500v6M9 5.500l3-3 3 3M8 11h8v4.500a4 4 0 0 1-8 0zM12 19.500v2', ''],
+})
+const PALETTES = {"BLACK": ["#000000", "#15181D", "#3A414C", "#F3F5F8", "#9AA3AF", "#F0483E", "#F2C21A", "#000000", "#000000", "#DDE2E9", "#35B558", "#F2C21A", "#F0483E"], "WHITE": ["#ffffff", "#F1F3F5", "#B4BBC5", "#0C0F13", "#545D69", "#D9291E", "#F2C21A", "#000000", "#D3D8DE", "#2A313B", "#23963F", "#E0A800", "#D9291E"], "RED": ["#000000", "#160202", "#4A0C0A", "#E5261C", "#9C1B15", "#E5261C", "#E5261C", "#000000", "#000000", "#B81F17", "#7A1410", "#B81F17", "#FF3B2E"]}
+const RAINBOW = ['#E24B4A','#EF7F1A','#E8C020','#639922','#17B0A8','#378ADD','#6A5FD0','#D4537E']
+const $ = id => document.getElementById(id), now = () => performance.now()
+const glyph = (n, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${GLYPHS[n][1] ? `<path class="f" d="${GLYPHS[n][1]}"/>` : ''}${GLYPHS[n][0] ? `<path d="${GLYPHS[n][0]}"/>` : ''}</svg>`
+const two = v => String(v).padStart(2, '0')
+
+// --- Simulated recorder. Answers after 180 ms, like SimulatedDriver.kt ---
+const rec = { rolling: false, elapsed: 0, scene: '12A', take: 3, outputs: [97, 97, 97], startedAt: 0,
+  ch: ['Boom','Lav Anna','Lav Erik','Lav Mia','Plant','Amb L','Amb R',''].map((name, i) => ({ n: i + 1, name, fader: [97,85,82,88,73,73,73,1][i], pan: [100,100,100,100,100,40,160,100][i], trim: 30, armed: i < 5, pfl: false, meter: 0 })) }
+// Everything the app keeps about a take. Takes 1 to 3 are samples.
+const wave = (len, seed) => Array.from({ length: len * 10 }, (_, i) => Math.max(.04, .42 + .3 * Math.sin(i / 7 + seed) * Math.sin(i / 23 + seed) + .16 * Math.sin(i * 1.9 + seed)))
+const newTake = (n, more) => ({ n, circled: false, note: [], text: '', dist: [], wave: [], len: 0, claps: [], moved: false, ...more })
+let ids = 10
+const takes = [
+  newTake(1, { note: ['NG'], text: 'Late entrance', wave: wave(31, 1), len: 31 }),
+  newTake(2, { circled: true, wave: wave(74, 2), len: 74, claps: ['09:52:11:08'], dist: [{ id: 1, from: 20, to: 33, src: 'PLANE', ch: [1, 5], text: '' }] }),
+  newTake(3, { wave: wave(48, 3), len: 48, dist: [{ id: 2, from: 12, to: 19, src: 'CLOTH', ch: [2], text: '' }, { id: 3, from: 16, to: 27, src: null, ch: [], text: '' }] }),
+]
+let cur = takes[2]
+const SOURCES = { PLANE: 'Aircraft', CAR: 'Traffic', CLOTH: 'Clothing rustle', BANG: 'Bang', TALK: 'Talking', WIND: 'Wind' }
+const fault = { weak: false, critical: false, lost: false, slow: false, ignore: false, ignoreStop: false, low: false, dc: false, mixer: true }
+const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, fault.slow ? 1000 : 180) }
+// --- Phone ---
+const ui = { theme: 'BLACK', layout: 'ROW', stopHold: 1000, panel: null, open: null, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, volume: 1, length: 1, dark: true,
+  fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
+const seen = {}; let link = 'GOOD', betterAt = null
+const lost = () => fault.lost, recording = () => !lost() && rec.rolling, canRec = () => !lost() && !rec.rolling
+const ORDER = ['GOOD', 'WEAK', 'CRITICAL', 'LOST']
+function watchLink(t) {
+  const real = fault.lost ? 'LOST' : fault.critical ? 'CRITICAL' : fault.weak ? 'WEAK' : 'GOOD'
+  if (ORDER.indexOf(real) >= ORDER.indexOf(link) || link === 'LOST') { link = real; betterAt = null }
+  else if (betterAt === null) betterAt = t
+  else if (t - betterAt >= 3000) { link = real; betterAt = null } // improves slowly, as in the app
+}
+const faderText = v => v <= 0 ? 'Mute' : v === 97 ? '0.0 dB' : v < 97 ? (-48 + (v - 1) * .5).toFixed(1) + ' dB' : `+${v - 97}.0 dB`
+const outText = v => v === 0 ? 'Mute' : (v >= 97 ? '+' : '') + (-48 + (v - 1) * .5).toFixed(1) + ' dB'
+const panText = v => v < 100 ? 'L' + (100 - v) : v > 100 ? 'R' + (v - 100) : 'C'
+const colour = n => ui.theme === 'RED' ? 'var(--ink)' : RAINBOW[n - 1]
+
+const actions = {
+  panel: p => {
+    if (p === 'SLATE') { ui.panel = null; ui.frozen = null; ui.full = fault.mixer ? 'unplug' : 'slate'; return }
+    if (!(p === 'SETTINGS' && recording())) ui.panel = ui.panel === p ? null : p
+    ui.pick = null
+  },
+  slate: () => ui.full = 'slate', back: () => { ui.full = null; ui.frozen = null }, edit: () => ui.full = 'edit',
+  clap: () => clap(), whole: v => ui.whole = v === '1', now: () => addMark(Math.max(0, cur.len - 2)),
+  src: v => { const [id, k] = v.split('-'), d = mark(id); d.src = d.src === k ? null : k; if (d.src && d.ch.length) ui.expand = null },
+  pick: id => ui.pick = +id, picked: () => { const d = mark(ui.pick); if (d.src && d.ch.length) ui.expand = null; ui.pick = null }, expand: id => ui.expand = ui.expand === +id ? null : +id,
+  del: id => { cur.dist = cur.dist.filter(d => d.id !== +id); ui.expand = null },
+  tone: v => { ui.tone = +v; beep() }, volume: v => { ui.volume = +v; beep() }, length: v => { ui.length = +v; beep() }, dark: v => ui.dark = v === '1',
+  shade: () => ui.panel = null, theme: t => ui.theme = t,
+  layout: l => { ui.layout = l; ui.open = null }, outputs: () => { ui.panel = ui.pick = ui.open = null; ui.layout = ui.layout === 'OUTPUTS' ? ui.channels || 'ROW' : 'OUTPUTS' }, hold: ms => ui.stopHold = +ms,
+  open: n => ui.open = +n, close: () => ui.open = null,
+  arm: n => { if (!recording()) send(() => { if (!rec.rolling) { const c = rec.ch[n - 1]; c.armed = !c.armed } }) },
+  pfl: n => send(() => rec.ch.forEach(c => c.pfl = c.n === +n && !c.pfl)),
+  rec: () => { if (canRec() && !(ui.recAt !== null && now() - ui.recAt < 1500)) { ui.recAt = now(); send(() => { if (!fault.ignore && !rec.rolling) { cur = newTake(rec.take + 1); takes.push(cur); Object.assign(rec, { rolling: true, startedAt: now(), elapsed: 0, take: cur.n }) } }) } },
+  circle: () => { const k = cur, on = !k.circled; send(() => k.circled = on) },
+  note: m => { const k = cur; send(() => k.note = k.note.includes(m) ? k.note.filter(x => x !== m) : [...k.note, m]) },
+  fault: f => { fault[f] = !fault[f]; $('fh').textContent = fault[f] || f === 'mixer' ? FAULT_HELP[f] : ''; if (f === 'mixer') { if (ui.full) ui.plug = !fault.mixer; if (fault.mixer) ui.plug = false; if (ui.full === 'unplug') ui.full = 'slate' } if (f === 'weak' && fault.weak) fault.critical = false; if (f === 'critical' && fault.critical) fault.weak = false },
+}
+const FAULTS = { weak: 'Weak signal', critical: 'Very weak signal', lost: 'Link lost', slow: 'Slow answer', ignore: 'REC is ignored', ignoreStop: 'STOP is ignored', low: 'Low battery and card', dc: 'External power', mixer: 'Mixer connected' }
+const faultButtons = () => Object.entries(FAULTS).map(([k, t]) => `<button data-a="fault:${k}" aria-pressed="${fault[k]}" class="${fault[k] ? 'on' : ''}">${t}</button>`).join('')
+
+// --- Drawing. A part is only replaced when its text has changed, so buttons survive a press. ---
+const drawn = {}
+const put = (id, html) => { if (drawn[id] !== html) { drawn[id] = html; $(id).innerHTML = html } }
+function strip(c, big, wide) {
+  const off = !lost() && !c.armed, tag = off ? (seen[c.n] ? 'Not armed' : 'Empty') : ''
+  const armed = !lost() && c.armed, pfl = !lost() && c.pfl
+  return `<div class="strip ${big ? 'big' : ''} ${off ? 'off' : ''}" data-a="open:${c.n}" role="button" tabindex="0" aria-label="Channel ${c.n}">
+<div class="no" style="background:${colour(c.n)}">${c.n}</div><div class="name">${c.name}</div>
+<div class="fader"><div class="dimmed"><div class="track"></div><div class="well" data-m="${c.n}"></div><div class="cap" style="top:calc((100% - 14px)*${1 - c.fader / 121})"></div></div>${tag ? `<div class="tag">${tag}</div>` : ''}</div>
+<div class="pan">${panText(c.pan)}</div><div class="mks"><div class="mk ${armed ? 'r' : ''}">R</div><div class="mk ${pfl ? 'p' : ''}">PFL</div></div></div>`
+}
+const strips = (list, big) => `<div class="strips">${list.map(c => strip(c, big)).join('')}</div>`
+const level = (title, key, v, max, text) => `<div><div class="lv"><span>${title}</span><b>${text(v)}</b></div><div class="sl" data-s="${key}" data-max="${max}" role="slider" tabindex="0" aria-label="${title}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${v}" aria-valuetext="${text(v)}"><div style="left:calc((100% - 12px)*${v / max})"></div>${drag && drag.key === key ? `<div class="t" style="left:calc((100% - 12px)*${drag.v / max})"></div>` : ''}</div></div>`
+function area() {
+  if (ui.layout === 'OUTPUTS') return `<div class="large"><div class="head"><span>Outputs</span><button data-a="outputs" aria-label="Close">${glyph('CROSS')}</button></div>${['L/R', 'MAIN', 'SUB'].map((n, i) => level(n, 'out' + i, rec.outputs[i], 121, outText)).join('')}</div>`
+  if (ui.open) {
+    const c = rec.ch[ui.open - 1]
+    return `<div class="large"><div class="head"><span class="no" style="background:${colour(c.n)}">${c.n}</span><span>${c.name || 'Channel ' + c.n}</span><button data-a="close" aria-label="Close">${glyph('CROSS')}</button></div>
+${level('Fader', 'fader', c.fader, 121, faderText)}${level('Pan', 'pan', c.pan, 200, panText)}${level('Trim', 'trim', c.trim, 65, v => `+${v + 10} dB`)}
+<div class="mks"><button class="mk ${!lost() && c.armed ? 'r' : ''}" data-a="arm:${c.n}" ${recording() ? 'disabled' : ''}>R</button><button class="mk ${!lost() && c.pfl ? 'p' : ''}" data-a="pfl:${c.n}">PFL</button></div></div>`
+  }
+  if (ui.layout === 'ROW') return strips(rec.ch, false)
+  if (ui.layout === 'GRID') return strips(rec.ch.slice(0, 4), true) + strips(rec.ch.slice(4), true)
+  const shown = rec.ch.filter(c => ui.armed.includes(c.n)), hidden = lost() ? [] : rec.ch.filter(c => seen[c.n] && !ui.armed.includes(c.n)).map(c => c.n)
+  const size = shown.length <= 5 ? 5 : Math.ceil(shown.length / 2), rows = []
+  for (let i = 0; i < shown.length; i += size) rows.push(strips(shown.slice(i, i + size), true))
+  return (hidden.length ? `<div class="warn">Signal on hidden channel ${hidden.join(', ')}</div>` : '') + (rows.join('') || '<div style="margin:auto;font-size:18px">No channel is armed</div>')
+}
+function panel() {
+  const choice = (a, on, g, t, ok = true) => `<button data-a="${a}" class="${on ? 'on' : ''}" ${ok ? '' : 'disabled'}>${g ? glyph(g) : ''}${t}</button>`
+  if (ui.panel === 'APPEARANCE') return `<div class="ch">${[['BLACK', 'Black', 'BLACK'], ['WHITE', 'White', 'WHITE'], ['RED', 'Red', 'MOON']].map(([k, t, g]) => choice('theme:' + k, ui.theme === k, g, t)).join('')}</div>
+<div class="ch">${[['ROW', '1 x 8'], ['GRID', '2 x 4'], ['ARMED', 'Armed']].map(([k, t]) => choice('layout:' + k, ui.layout === k, k, t, !recording() || k === 'OUTPUTS' || k === ui.layout || (ui.layout === 'OUTPUTS' && k === ui.channels))).join('')}</div>`
+  if (ui.panel === 'SETTINGS') return `<h3>How long to hold STOP</h3><div class="ch">${[500, 1000, 2000].map(m => choice('hold:' + m, ui.stopHold === m, '', `<b style="font-size:20px">${m / 1000} s</b>`)).join('')}</div>
+<h3>Digital slate <span class="tagp">Preview</span></h3>${[['tone', ui.tone, [['SINE', '1 kHz'], ['SINE3', '3 kHz'], ['WOOD', 'Wood clap']]], ['volume', ui.volume, [['VOL1', 'Low volume'], ['VOL2', 'Medium volume'], ['VOL3', 'High volume']]], ['length', ui.length, [['LEN1', 'Short'], ['LEN2', 'Medium'], ['LEN3', 'Long']]]]
+  .map(([k, v, list]) => `<div class="ch">${list.map(([g, t], i) => `<button data-a="${k}:${i}" class="${v === i ? 'on' : ''}" aria-label="${t}">${glyph(g, 30)}</button>`).join('')}</div>`).join('')}
+<div class="ch"><button data-a="dark:1" class="${ui.dark ? 'on' : ''}" aria-label="White text on black" style="background:#000;color:#fff"><b style="font-size:20px">12:34</b></button><button data-a="dark:0" class="${ui.dark ? '' : 'on'}" aria-label="Black text on white" style="background:#fff;color:#000"><b style="font-size:20px">12:34</b></button></div>`
+  if (ui.panel === 'SIMULATOR') return `<h3>Simulated faults</h3><div class="ch two">${faultButtons()}</div>`
+  return ''
+}
+const alertLevel = (v, ...limits) => limits.filter(l => v <= l).length
+function item(g, text, lvl, blink, own) {
+  const inv = lvl === 4 && blink
+  return `<span style="color:${own || (inv ? '#000' : lvl >= 3 ? '#ff4438' : lvl >= 1 ? '#f1f3f6' : '#8b929c')};${inv ? 'background:#ff4438;' : ''}${lvl >= 2 ? 'font-weight:900' : ''}">${glyph(g, 22)}${text}</span>`
+}
+let hold = null, drag = null, draft = null
+// --- Explanations. [selector, name, text]; the text may depend on the present state. ---
+const HELP = [
+  // Icon row
+  ['#icons [data-a="panel:EAR"]', 'Ear: disturbances', 'Opens the timeline, where you mark noises such as a plane or rustling clothes. The number shows how many still have no source chosen.'],
+  ['#icons [data-a="panel:PEN"]', 'Pen: notes', 'Opens the note for this take, and the list of earlier takes.'],
+  ['#icons [data-a="panel:APPEARANCE"]', 'Half circle: appearance', 'Choose a black, white or red screen, and how the channels are shown.'],
+  ['#icons [data-a="panel:SETTINGS"]', 'Gear: settings', () => 'How long STOP is held, and the sound and colours of the slate.' + (recording() ? ' Locked now: a test tone would end up in the recording.' : ' Locked while recording, as a test tone would end up in the recording.')],
+  ['#icons [data-a="panel:SLATE"]', 'Clapperboard: digital slate', 'Turns the phone into a slate with running timecode, to hold in front of the camera.'],
+  // Recording bar
+  ['#time', 'Length of the take', 'Counts while the recorder is recording. A running counter is the proof that sound is being saved.'],
+  ['#info', 'State, scene and take', () => lost() ? 'Unknown: without contact, the app does not guess what the recorder is doing.' : 'Whether the recorder is recording, and which scene and take. It says REC only when the recorder has confirmed it, not when you press the button.'],
+  ['#sim', 'Timecode', 'The clock shared by sound and camera: hours, minutes, seconds, frames. SIMULATED means that no real recorder is connected. Tap it to try faults.'],
+  ['#bar', 'Recording bar', 'Turns red when the recorder has confirmed that it is recording.'],
+  // Channels
+  ['.strip .no', 'Channel number', 'One of the recorder\'s eight inputs, usually one microphone. Each channel always has the same colour and place.'],
+  ['.strip .name', 'Channel name', 'What is connected, for example a boom (microphone on a pole) or a lav (small microphone hidden in clothes). The names come from the recorder.'],
+  ['.strip .tag', '"Empty" or "Not armed"', 'The channel is not being recorded. "Empty": there is no signal. "Not armed": there is signal, so you may have forgotten to arm it.'],
+  ['.strip .fader', 'Fader and level meter', 'The handle shows the channel\'s level setting. The bar shows how loud it is right now: green is normal, yellow is loud, red is close to too loud.'],
+  ['.strip .pan', 'Pan', 'Where the sound lies between left and right. C is the centre, L60 is to the left, R60 to the right.'],
+  ['.strip .mk:first-child', 'R: armed', 'Filled red: this channel is recorded. Only an outline: it is not. Tap the channel to change it. Locked during a take.'],
+  ['.strip .mk', 'PFL: listen', 'Filled yellow: you hear only this channel in the headphones. It does not affect the recording. Tap the channel to change it.'],
+  ['.strip', 'Channel', 'Tap to open the channel large and change its levels.'],
+  ['.warn', 'Signal on a hidden channel', 'This view shows only armed channels. A channel that is not shown has sound, and it is not being recorded.'],
+  ['[data-s=fader]', 'Fader', 'The channel\'s level. 0 dB is the normal position. Drag sideways. The solid handle is what the recorder has confirmed, the outline is where your finger is.'],
+  ['[data-s=pan]', 'Pan', 'Places the channel between left and right.'],
+  ['[data-s=trim]', 'Trim', 'Sensitivity of the input, before the fader. Set it before the take.'],
+  ['[data-s=out0]', 'L/R', 'Level of the recorder\'s stereo mix.'], ['[data-s=out1]', 'MAIN', 'Level of the recorder\'s MAIN output, often sent to the camera.'], ['[data-s=out2]', 'SUB', 'Level of the recorder\'s second output.'],
+  ['.large [data-a^="arm:"]', 'R: arm', 'Chooses whether the channel is recorded. Locked during a take.'], ['.large [data-a^="pfl:"]', 'PFL: listen', 'Listen to only this channel in the headphones. The recording is not affected.'],
+  ['[data-a=close]', 'Close', 'Back to all channels.'], ['#area [data-a=outputs]', 'Close', 'Back to all channels.'], ['#icons [data-a=outputs]', 'Outputs', 'The recorder\'s output levels: L/R, MAIN and SUB. Tap again to go back.'],
+  ['#over', 'No contact', 'The phone has lost the recorder. The levels under the red are old. The recorder normally goes on by itself, but the app cannot know.'],
+  // Marks
+  ['#marks button:nth-child(1)', 'Circle', 'Marks the take as a good one. Tap again to undo. Does not work with a real recorder yet.'],
+  ['#marks button:nth-child(2)', 'NG: no good', 'Writes NG in the take\'s note. Tap again to undo. Does not work with a real recorder yet.'],
+  ['#marks button:nth-child(3)', 'Room tone', 'Marks the take as the sound of the empty room, which is needed in editing. Tap again to undo. Does not work with a real recorder yet.'],
+  ['#marks button:nth-child(4)', 'False take', 'For a take that should not count. Hold for 3 seconds, so that it is not done by mistake. Works only when stopped. It is not yet known whether the real recorder can do this over Bluetooth.'],
+  // Transport
+  ['#rec', 'REC', 'Starts a recording with one tap. A white ring shows that you have pressed it. The bar at the top turns red when the recorder has confirmed it.'],
+  ['#stop', 'STOP', () => `Hold for ${ui.stopHold / 1000} s to stop. Letting go early cancels, so a stray touch cannot end a take. A red ring shows that STOP is sent and not yet confirmed. Dark when nothing is being recorded.`],
+  ['#zone p', 'Messages about REC and STOP', '"Confirming connection…" means that REC or STOP is sent, and the recorder has not answered yet. "REC not confirmed" appears after 1.5 seconds without an answer, "STOP not confirmed" after 3. Then look at the recorder.'],
+  ['#zone', 'Empty on purpose', 'Touches here do nothing, so a slipping thumb cannot start or stop a recording.'],
+  // Information row
+  ['#row > :nth-child(1)', 'Recording time left', 'How long the memory card will last. The warning grows at 60, 30, 15 and 5 minutes: brighter, bold, red, blinking.'],
+  ['#row > :nth-child(2)', 'Fader mixer', () => ui.plug ? 'You unplugged the mixer to use the slate. Plug it in again.' : fault.mixer ? 'The USB mixer with real faders is connected.' : 'The USB mixer is not connected.'],
+  ['#row > :nth-child(3)', 'Bluetooth contact', 'Blue is good, amber is weak, blinking red is about to be lost, crossed out is lost.'],
+  ['#row > :nth-child(4)', 'Recorder\'s power', 'Battery left in the recorder, or volts on external power. The warning grows at 50, 25, 10 and 5 %.'],
+  ['#row > :nth-child(5)', 'Phone\'s battery', 'Battery left in this phone. The warning grows at 50, 25, 15 and 10 %.'],
+  // Appearance
+  ['[data-a="theme:BLACK"]', 'Black', 'For normal use.'], ['[data-a="theme:WHITE"]', 'White', 'Easier to read in sunlight.'], ['[data-a="theme:RED"]', 'Red', 'For darkness. Red light disturbs your night vision least.'],
+  ['[data-a="layout:ROW"]', '1 x 8', 'All channels in one row, like the faders on the mixer.'], ['[data-a="layout:GRID"]', '2 x 4', 'Two rows, like the knobs on the recorder.'],
+  ['[data-a="layout:ARMED"]', 'Armed', 'Only the channels that are recorded, enlarged.'],
+  // Settings
+  ['[data-a^="hold:"]', 'How long to hold STOP', 'Longer is safer, shorter is quicker.'],
+  ['[data-a="tone:0"]', 'Slate tone: 1 kHz', 'The usual tone. Tap to hear it.'], ['[data-a="tone:1"]', 'Slate tone: 3 kHz', 'A higher tone, which carries better from a small speaker.'], ['[data-a="tone:2"]', 'Slate tone: wood clap', 'A knock, like a real clapperboard.'],
+  ['[data-a^="volume:"]', 'Slate volume', 'Low, medium or high. Tap to hear it.'], ['[data-a^="length:"]', 'Length of the tone', 'Short, medium or long: 40, 80 or 200 thousandths of a second.'], ['[data-a^="dark:"]', 'Slate colours', 'White text on black, or black text on white.'],
+  // Disturbances
+  ['#line', 'Timeline', 'The sound level through the take. Tap to mark a moment, drag to mark a longer stretch. The lines below are the disturbances, in the colours of their channels.'],
+  ['[data-a=now]', 'Mark now', 'Marks a moment 2 seconds back, as it takes time to react. Works while recording.'],
+  ['[data-a="whole:0"]', 'Last 60 s', 'Shows the last minute.'], ['[data-a="whole:1"]', 'Whole take', 'Shows the take from the start.'],
+  ...Object.entries({ PLANE: 'Aircraft', CAR: 'Traffic', CLOTH: 'Clothing rustle', BANG: 'Bang', TALK: 'Talking', WIND: 'Wind' }).map(([k, t]) => [`[data-a^="src:"][data-a$="-${k}"]`, 'Source: ' + t.toLowerCase(), 'What made the noise. Tap to choose, tap again to remove.']),
+  ['[data-a^="pick:"]', 'Choose channels', 'Opens the picker, where you choose which microphones were disturbed.'], ['[data-a^="del:"]', 'Remove', 'Removes this disturbance.'],
+  ['[data-t^="dist:"]', 'Description', 'Free text about the disturbance.'], ['[data-a^="expand:"]', 'Finished disturbance', 'Source and channels are chosen, so it takes only one line. Tap to change it.'], ['.d .when', 'When', 'Time from the start of the take.'],
+  ['[data-ch]', 'Channel', 'Tap the disturbed channels, or drag across several. Channels that are not recorded cannot be chosen.'], ['.pick .ok', 'OK', 'Closes the picker. Your choices are already saved. A tap outside does the same.'],
+  // Notes
+  ['[data-t=note]', 'Note for this take', 'Write anything about the take.'], ['#count', 'Characters', 'The recorder can store 40 characters, including marks such as NG. The rest stays in the app.'],
+  ['.take', 'Earlier take', 'Length, note, disturbances and claps. Circle: good take. Cross: no good. Short wave: room tone. Folder: false take.'],
+  ['.tagp', 'Preview', 'This part can be tried here, but is not in the Android app yet.'], ['.sheet header button', 'Close', 'Back to the channels.'],
+  // Slate
+  ['.unplug', 'Unplug the cable', 'The mixer\'s cable may be pulled out: the recorder goes on as before. The slate then opens by itself. Tap the picture to open it with the cable still in.'],
+  ['.bk button', 'BACK', 'Leaves the slate. Small, so that it is not pressed by mistake.'], ['.bk', 'Empty on purpose', 'Touches beside BACK do nothing.'], ['.zeb', 'Stripes', 'Hold the phone here. Touches on the stripes do nothing.'],
+  ['.flds', 'Slate text', 'Scene, take and frame rate come from the recorder. Tap to change the rest.'], ['#stc', 'Timecode', 'The recorder\'s clock, kept running by the phone. The camera films it, so that picture and sound can be matched.'],
+  ['.st .e', 'Estimated error', 'How far the shown timecode may be from the recorder\'s. At 25 frames per second one frame is 40 ms. Green: under half a frame. Yellow: under one. Red: more.'],
+  ['#sst', 'Clock', '"In sync": follows the recorder. "Runs by itself": no contact, the phone keeps the time. "Frozen": stopped by a clap.'], ['.st .r', 'REC', 'The recorder has confirmed that it is recording.'],
+  ['.clap', 'CLAP', 'Plays a tone, flashes the screen and freezes the timecode, all at once. That moment is both seen and heard. Press again to run on. The volume keys do the same.'],
+  ['[data-t^="field:"]', 'Slate text', 'Shown on the slate until you change it.'], ['.edit .btn', 'OK', 'Back to the slate. What you wrote is already saved.'],
+  // Simulated faults on the phone
+  ['[data-a^="fault:"]', 'Simulated fault', 'Only for trying out how the app reacts.'],
+]
+const FAULT_HELP = {
+  weak: 'Look at the Bluetooth symbol at the bottom: it turns amber. It turns blue again a few seconds after the signal has improved.', critical: 'The Bluetooth symbol blinks red: move closer before contact is lost.',
+  ignoreStop: 'Record, then hold STOP. The bar stays red, and after 3 seconds it says "STOP not confirmed". Look at the recorder and try again.',
+  lost: 'The channels turn red and all values are removed, so that nothing old looks live. REC and STOP do not work.', slow: 'Now press REC. A white ring and "Confirming connection…" are shown until the recorder answers, here after 1 second.', ignore: 'Now press REC. The screen does not turn red, and after 1.5 seconds it says "REC not confirmed".',
+  low: 'Look at the bottom row: 4 minutes left blinks, and 9 % battery is red.', dc: 'The recorder shows volts instead of percent, as percent can mislead on external power.', mixer: 'The mixer symbol at the bottom is crossed out when the mixer is not connected. On the unplug picture, this opens the slate.',
+}
+const PAGES = {
+  main: ['Main screen', 'Shows whether the recorder is recording and how all channels are doing. The menus are at the top, the buttons where the thumb is, and information at the bottom.'],
+  open: ['One channel', 'Change a channel\'s levels here. The channels on the main screen are only for looking at, so that a stray touch cannot change a level.'],
+  OUTPUTS: ['Outputs', 'The recorder\'s three output levels. Tap the cross or the loudspeaker to go back to the channels.'],
+  EAR: ['Disturbances', 'Mark where a noise happened right away. Say what it was and which microphones it hit later, when there is time.'],
+  pick: ['Channel picker', 'Which microphones were disturbed? The buttons lie as on the recorder: 1 to 4 above, 5 to 8 below.'],
+  PEN: ['Notes', 'The note for this take, and all earlier takes.'], APPEARANCE: ['Appearance', 'Upper row: colours. Lower row: how channels are shown. It changes at once, also during a take.'],
+  SETTINGS: ['Settings', 'Rows from the top: how long to hold STOP, then for the slate: tone, volume, length and colours.'], SIMULATOR: ['Simulated faults', 'Only for trying the app. It will not be in the finished one.'],
+  unplug: ['Unplug picture', 'Shows that the cable may be pulled out before you carry the phone to the camera.'], slate: ['Digital slate', 'Hold it in front of the camera at the start of a take and press CLAP.'], edit: ['Slate text', 'What stands on the slate besides scene, take and frame rate.'],
+}
+let asking = false, asked = null
+const helpText = h => typeof h[2] === 'function' ? h[2]() : h[2]
+const page = () => ui.full || (ui.panel === 'EAR' && ui.pick ? 'pick' : ui.panel) || (ui.layout === 'OUTPUTS' ? 'OUTPUTS' : ui.open ? 'open' : 'main')
+const ROOTS = { edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', APPEARANCE: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', OUTPUTS: '#area', main: '#phone' }
+function legend() { // every part that can be seen on this page
+  const at = page(), root = document.querySelector(ROOTS[at]), said = new Set(); if (!root) return
+  $('lt').textContent = PAGES[at][0]; $('lp').textContent = PAGES[at][1]
+  put('legend', HELP.filter(h => root.querySelector(h[0]) && !(at === 'main' && h[0].startsWith('.tagp')) && !said.has(h[1] + helpText(h)) && said.add(h[1] + helpText(h))).map(h => `<details><summary>${esc(h[1])}</summary><p>${esc(helpText(h))}</p></details>`).join(''))
+}
+function explain(el) {
+  let h
+  while (el && el.id !== 'phone' && !(h = HELP.find(x => el.matches(x[0])))) el = el.parentElement
+  if (!h) { $('ask').innerHTML = ''; asked = null; return }
+  const b = $('phone').getBoundingClientRect(), z = b.width / 360, r = el.getBoundingClientRect(), x = (r.left - b.left) / z, y = (r.top - b.top) / z, w = r.width / z, t = r.height / z
+  const go = el.closest('[data-a]'), can = go && go.dataset.a && !go.disabled && !go.matches('.pickback, #shade')
+  asked = can ? go.dataset.a : null
+  $('ask').innerHTML = `<div id="ring" style="left:${x - 2}px;top:${y - 2}px;width:${w + 4}px;height:${t + 4}px"></div><div id="tip" role="status" style="${y + t / 2 < 400 ? `top:${Math.min(y + t + 10, 560)}px` : `bottom:${Math.min(800 - y + 10, 560)}px`}"><b>${esc(h[1])}</b>${esc(helpText(h))}${can ? `<br><button id="go">${/^(panel|open|pick|expand|edit|slate)/.test(asked) ? 'Open it' : 'Press it'}</button>` : ''}</div>`
+}
+const ask = on => { asking = on; $('help').setAttribute('aria-pressed', on); $('help').textContent = on ? 'Explaining. Tap anything, or here to stop' : 'What is this?'; $('ask').hidden = !on; $('ask').innerHTML = '' }
+$('help').addEventListener('click', () => ask(!asking))
+$('ask').addEventListener('pointerdown', e => e.stopPropagation())
+$('ask').addEventListener('click', e => {
+  e.stopPropagation()
+  if (e.target.id === 'go') { const [a, v] = asked.split(':'); $('ask').innerHTML = ''; if (actions[a]) actions[a](v); draw(); return }
+  if (e.target.closest('#tip')) return
+  $('ask').style.pointerEvents = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); $('ask').style.pointerEvents = ''
+  explain(el)
+})
+// --- Previews: disturbances, notes, slate ---
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), time = t => `${two(Math.floor(t / 60))}:${two(Math.floor(t % 60))}`
+const mark = id => cur.dist.find(d => d.id === +id)
+const preview = '<span class="tagp">Preview</span>', closeButton = p => `<button data-a="panel:${p}" aria-label="Close">${glyph('CROSS')}</button>`
+function addMark(from, to = from) { const d = { id: ids++, from, to, src: null, ch: [], text: '' }; cur.dist.push(d); ui.expand = d.id }
+const chips = d => `<span class="chips">${[...d.ch].sort().map(n => `<i style="background:${colour(n)}">${n}</i>`).join('')}</span>`
+const when = d => time(d.from) + (d.to - d.from >= 1 ? '–' + time(d.to) : '')
+function disturbances() {
+  const left = cur.dist.filter(d => !d.src).length
+  const row = d => d.src && d.ch.length && ui.expand !== d.id
+    ? `<div class="d"><div><button class="one" data-a="expand:${d.id}" aria-label="Change"><span class="when">${when(d).replace('–', '–<br>')}</span>${glyph(d.src)}${chips(d)}<span>${esc(d.text)}</span></button></div></div>`
+    : `<div class="d"><div><span class="when">${when(d).replace('–', '–<br>')}</span>${Object.entries(SOURCES).map(([k, t]) => `<button data-a="src:${d.id}-${k}" class="${d.src === k ? 'on' : ''}" aria-label="${t}">${glyph(k)}</button>`).join('')}<button class="go" data-a="pick:${d.id}" aria-label="Choose channels">${glyph('ARROW')}</button></div>
+<div>${chips(d)}<input data-t="dist:${d.id}" aria-label="Description" placeholder="Description" style="margin-left:4px"><button class="go" data-a="del:${d.id}" aria-label="Remove">${glyph('BIN', 20)}</button></div></div>`
+  return `<div class="sheet"><header><span>Take ${cur.n}${left ? `, ${left} without source` : ''}</span>${preview}${closeButton('EAR')}</header><canvas id="line" role="img" aria-label="Timeline. Tap for a point, drag for a range."></canvas>
+<div class="tools"><button class="btn now" data-a="now" ${rec.rolling ? '' : 'disabled'}>Mark now</button><button class="btn ${ui.whole ? '' : 'on'}" data-a="whole:0">Last 60 s</button><button class="btn ${ui.whole ? 'on' : ''}" data-a="whole:1">Whole take</button></div>
+<div class="list">${[...cur.dist].sort((a, b) => b.id - a.id).map(row).join('') || '<p style="margin:auto;color:var(--dim)">Tap the timeline for a point. Drag for a range.</p>'}</div></div>${ui.pick && mark(ui.pick) ? picker(mark(ui.pick)) : ''}`
+}
+const picker = d => `<div class="pickback" data-a="picked"><div class="pick" data-a="">${rec.ch.map(c => `<button data-ch="${c.n}" aria-pressed="${d.ch.includes(c.n)}" ${c.armed ? '' : 'disabled'} style="${d.ch.includes(c.n) ? `background:${colour(c.n)};color:#000` : ''}">${c.n}<small>${c.armed ? '' : seen[c.n] ? 'Not armed' : 'Empty'}</small></button>`).join('')}<button class="ok" data-a="picked">OK</button></div></div>`
+const recorderNote = k => [...k.note, k.text.trim()].filter(Boolean).join(', ')
+function notes() {
+  const old = [...takes].reverse().filter(k => k !== cur)
+  return `<div class="sheet"><header><span>Take ${cur.n}</span>${preview}${closeButton('PEN')}</header><textarea data-t="note" aria-label="Note for this take" placeholder="Note for this take"></textarea><div id="count" style="color:var(--dim)"></div>
+<div class="list">${old.map(k => `<div class="take"><b>12A Take ${k.n}${k.circled ? glyph('CIRCLE', 18) : ''}${k.note.includes('NG') ? glyph('CROSS', 18) : ''}${k.note.includes('ROOM TONE') ? glyph('QUIET', 18) : ''}${k.moved ? glyph('FALSE_TAKE', 18) + 'False take' : ''}</b>${recorderNote(k) ? `<div>${esc(recorderNote(k))}</div>` : ''}<span>${time(k.len)}${k.dist.length ? `, ${k.dist.length} disturbance${k.dist.length > 1 ? 's' : ''}` : ''}${k.claps.length ? `, clap ${k.claps.join(', ')}` : ''}</span></div>`).join('')}</div></div>`
+}
+const span = () => draft ? draft.span : ui.whole ? [0, Math.max(10, cur.len)] : [Math.max(0, cur.len - 60), Math.max(60, cur.len)]
+function timeline() {
+  const c = $('line'); if (!c) return
+  const w = c.clientWidth, h = c.clientHeight, r = devicePixelRatio || 1, p = PALETTES[ui.theme]
+  if (c.width !== Math.round(w * r)) { c.width = Math.round(w * r); c.height = h * r }
+  const g = c.getContext('2d'), [a, b] = span(), x = t => (t - a) / (b - a) * w, top = 62
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = p[4]
+  for (let i = 0; i < w; i += 2) { const from = Math.floor((a + i / w * (b - a)) * 10), v = Math.max(0, ...cur.wave.slice(from, from + Math.max(1, Math.ceil((b - a) * 20 / w)))); g.fillRect(i, top / 2 - v * top / 2, 1.4, v * top) }
+  g.font = '11px system-ui'; g.fillText(time(a), 3, h - 3); g.textAlign = 'right'; g.fillText(time(b), w - 3, h - 3); g.textAlign = 'left'
+  const lanes = [], all = [...cur.dist].sort((m, n) => m.from - n.from); if (draft) all.push({ from: Math.min(draft.from, draft.to), to: Math.max(draft.from, draft.to), ch: [], draft: true })
+  for (const d of all) {
+    let n = lanes.findIndex(end => end < d.from); if (n < 0) n = lanes.length
+    lanes[n] = Math.max(d.to, d.from + (b - a) * .02)
+    const x0 = x(d.from), wide = Math.max(6, x(d.to) - x0), y = top + 4 + Math.min(n, 3) * 9, colours = d.ch.length ? [...d.ch].sort().map(c => ui.theme === 'RED' ? p[3] : RAINBOW[c - 1]) : [p[3]]
+    if (x0 + wide < 0 || x0 > w) continue
+    colours.forEach((k, i) => { g.fillStyle = k; g.fillRect(x0, y + i * 6 / colours.length, wide, 6 / colours.length) }) // below the waveform, never over it
+  }
+}
+// The slate runs on the clock from Samtaka, fed by simulated messages, so the error in ms is a real estimate.
+const rate = RATES[2], source = new SimRecorder(rate, rate.index(10, 0, 0, 0)), clock = new TcClock(rate)
+source.nextSend = now(); let pingAt = 0, pongAt = null
+function slateClock(t) {
+  Object.assign(source, fault.critical ? { jitter: 160, loss: .55 } : fault.weak ? { jitter: 80, loss: .25 } : { jitter: 25, loss: .05 })
+  for (const [at, i] of source.arrivals(t)) if (!fault.lost) clock.sample(at, i)
+  if (fault.lost) { pongAt = null; return }
+  if (pongAt && pongAt <= t) { clock.pong(pongAt); pongAt = null }
+  if (!pongAt && t > pingAt) { clock.ping(t); pongAt = t + source.delay() + source.delay(); pingAt = t + 1000 }
+}
+let audio
+function beep() {
+  try {
+    audio ||= new AudioContext(); audio.resume()
+    const t = audio.currentTime, len = [.04, .08, .2][ui.length], g = audio.createGain(); g.connect(audio.destination); g.gain.setValueAtTime([.12, .4, 1][ui.volume], t)
+    if (ui.tone === 2) { // a knock: short noise that dies away
+      const b = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / d.length * 7)
+      const n = audio.createBufferSource(); n.buffer = b; const f = audio.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; n.connect(f).connect(g); n.start(t)
+    } else { const o = audio.createOscillator(); o.frequency.value = [1000, 3000][ui.tone]; o.connect(g); o.start(t); o.stop(t + len) }
+  } catch {}
+}
+function clap() {
+  const t = now(); if (t - ui.clapAt < 800) return // a bounce must not start it again
+  ui.clapAt = t
+  if (ui.frozen) { ui.frozen = null; return }
+  if (!clock.locked) return
+  ui.frozen = rate.text(clock.index(t)); ui.flash = t + 80; cur.claps.push(ui.frozen); beep()
+}
+const UNPLUG = `<button class="unplug" data-a="slate" aria-label="Unplug the cable. Tap to open the slate anyway."><svg width="240" height="330" viewBox="0 0 120 165"><path d="M35 8h50a7 7 0 0 1 7 7v80a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7zM54 95h12"/><g class="cable"><path d="M55 104h10v9H55z" class="f"/><path d="M52 113h16v12H52zM60 125v40"/></g><g class="done" style="color:#39c463"><path d="M44 55l12 12 21-25"/></g></svg></button>`
+function full() {
+  if (!ui.full) return ''
+  if (ui.full === 'unplug') return UNPLUG
+  const f = (name, value, big) => `<div class="${big ? 'l' : ''}"><span>${name}</span><b>${esc(value || '–')}</b></div>`, d = new Date()
+  return `<div class="slate ${ui.dark ? '' : 'inv'}" id="slate"><div class="zeb"></div><div class="mid"><div class="bk"><button data-a="back">BACK</button></div>
+<div class="body2"><button class="flds" data-a="edit" aria-label="Change the slate text">${f('Scene', rec.scene, 1)}${f('Take', String(rec.take), 1)}${f('Roll', ui.fields.Roll, 1)}${f('Production', ui.fields.Production)}${f('Director', ui.fields.Director)}${f('Camera', ui.fields.Camera)}${f('Date', `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`)}${f('Frame rate', rate.label)}</button>
+<div id="stc"></div><div class="st"><span class="e" id="serr"></span><span id="sst"></span>${recording() ? '<span class="r">REC</span>' : ''}${lost() ? glyph('BLUETOOTH_OFF') : ''}</div></div>
+<button class="clap" data-c="1"><span>${ui.frozen ? 'RUN' : 'CLAP'}</span></button></div><div class="zeb"></div></div>${ui.full === 'edit' ? `<div class="edit"><h3 style="margin:0">Slate text ${preview}</h3><span>Scene, take and frame rate come from the recorder.</span>${Object.keys(ui.fields).map(k => `<label>${k}<input data-t="field:${k}" aria-label="${k}"></label>`).join('')}<button class="btn" data-a="slate">OK</button></div>` : ''}`
+}
+function drawPreviews(t) {
+  slateClock(t)
+  put('full', full())
+  if ($('slate')) {
+    const e = clock.error(t), age = t - (clock.lastSampleAt ?? t)
+    $('stc').textContent = ui.frozen || (clock.locked ? rate.text(clock.index(t)) : '--:--:--:--')
+    $('slate').className = 'slate' + ((t < ui.flash) === ui.dark ? ' inv' : '')
+    $('serr').textContent = e ? `±${Math.ceil(e.total)} ms` : '– ms'; $('serr').style.background = !e || e.total > rate.ms ? '#ff4a3d' : e.total > rate.ms / 2 ? '#ffc02e' : '#39c463'
+    $('sst').textContent = ui.frozen ? 'Frozen' : age > 2000 ? 'Runs by itself' : 'In sync'
+  }
+  timeline()
+  for (const el of $('phone').querySelectorAll('[data-t]')) if (el !== document.activeElement) { const v = textOf(el.dataset.t); if (el.value !== v) el.value = v }
+  if ($('count')) { const n = recorderNote(cur).length; $('count').textContent = `${n} of 40 characters` + (n > 40 ? '. The rest stays in the app.' : '') }
+}
+const textOf = k => { const [a, b] = k.split(':'); return a === 'note' ? cur.text : a === 'field' ? ui.fields[b] : mark(b)?.text ?? '' }
+document.addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; const [a, b] = k.split(':'), v = e.target.value; if (a === 'note') cur.text = v; else if (a === 'field') ui.fields[b] = v; else if (mark(b)) mark(b).text = v })
+function draw() {
+  const t = now(), blink = Math.floor(t / 500) % 2 === 0, l = lost(), on = recording()
+  watchLink(t)
+  if (rec.rolling) {
+    rec.elapsed = Math.floor((t - rec.startedAt) / 1000); cur.len = (t - rec.startedAt) / 1000
+    // Built from the meters. A lost link leaves a gap.
+    while (cur.wave.length < cur.len * 10) cur.wave.push(l ? 0 : Math.max(.04, ...rec.ch.filter(c => c.armed).map(c => c.meter / 127)))
+  }
+  rec.ch.forEach(c => { c.meter = c.n === 8 ? 0 : Math.max(0, Math.min(127, Math.round(52 + 38 * Math.sin(t / 1000 * 2.1 + c.n * 1.7) + 14 * Math.sin(t / 1000 * 9 + c.n)))); if (c.meter >= 25) c.at = t; seen[c.n] = c.at && t - c.at <= 3000 })
+  if (ui.layout !== 'OUTPUTS') ui.channels = ui.layout
+  if (on && ui.panel === 'SETTINGS') ui.panel = null
+  if (rec.rolling || l) ui.recAt = null
+  if (!rec.rolling || l) ui.stopAt = null
+  if (!l && !on) ui.armed = rec.ch.filter(c => c.armed).map(c => c.n)
+  const waited = ui.recAt === null ? -1 : t - ui.recAt, late = waited >= 1500, held = ui.stopAt === null ? -1 : t - ui.stopAt, stopLate = held >= 3000, waiting = waited >= 100 && !late || held >= 100 && !stopLate
+  ;['bg','panel','line','ink','dim','armed','pfl','on','well','cap','low','mid','high'].forEach((k, i) => $('phone').style.setProperty('--' + k, PALETTES[ui.theme][i]))
+  put('icons', [['EAR', 'Disturbances', 'EAR'], ['PEN', 'Notes', 'PEN'], ['APPEARANCE', 'Appearance', 'HALF'], ['OUTPUTS', 'Outputs', 'OUTPUTS'], ['SETTINGS', 'Settings', 'GEAR'], ['SLATE', 'Digital slate', 'SLATE']].map(([p, t, g]) => { const k = p === 'SETTINGS' && on
+    return `<button data-a="${p === 'OUTPUTS' ? 'outputs' : 'panel:' + p}" aria-label="${t}" class="${ui.panel === p || ui.layout === p ? 'on' : ''}" ${k ? 'disabled' : ''}><span style="opacity:${k ? .35 : 1}">${glyph(g, 30)}</span>${k ? `<span class="lock">${glyph('LOCK', 17)}</span>` : ''}${p === 'EAR' && cur.dist.some(d => !d.src) ? `<span class="badge">${cur.dist.filter(d => !d.src).length}</span>` : ''}</button>` }).join(''))
+  $('bar').className = on ? 'rec' : ''
+  put('bar', `${on ? '<i></i>' : ''}<span id="time"></span><span id="info"><b>${l ? 'Unknown' : on ? 'REC' : 'Stopped'}</b>12A&nbsp; Take ${rec.take}</span><button id="sim" data-a="panel:SIMULATOR"><div id="tc"></div><span>SIMULATED</span></button>`)
+  $('time').textContent = l ? '--:--' : `${two(Math.floor(rec.elapsed / 60))}:${two(rec.elapsed % 60)}`
+  const f = Math.floor(t / 40), s = Math.floor(f / 25)
+  $('tc').textContent = l ? '--:--:--:--' : `${two(10 + Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 25)}`
+  $('area').className = l ? 'lost' : ''
+  put('area', area())
+  for (const w of $('area').querySelectorAll('[data-m]')) { const v = l ? 0 : rec.ch[w.dataset.m - 1].meter / 127
+    w.innerHTML = v ? [[0, .7, 'low'], [.7, .92, 'mid'], [.92, 1, 'high']].map(([a, b, c]) => v > a ? `<div style="background:var(--${c});bottom:${a * 100}%;height:calc(${(Math.min(v, b) - a) * 100}% - 1px)"></div>` : '').join('') : '' }
+  put('top', (l ? `<div id="over"><span style="opacity:.45">${glyph('BLUETOOTH_OFF', 190)}</span><b>No contact. The recorder may still be recording.</b></div>` : '') + (ui.panel === 'EAR' ? disturbances() : ui.panel === 'PEN' ? notes() : ui.panel ? `<div id="shade" data-a="shade"><div id="panel" class="${ui.panel === 'SETTINGS' ? 'set' : ''}" data-a="">${panel()}</div></div>` : ''))
+  const button = (a, g, text, sel) => `<button data-a="${a}" class="${sel ? 'on' : ''}" aria-pressed="${sel}" ${l ? 'disabled' : ''}>${glyph(g, 22)}${text}</button>`
+  put('marks', button('circle', 'CIRCLE', 'Circle', cur.circled) + button('note:NG', 'CROSS', 'NG', cur.note.includes('NG')) + button('note:ROOM TONE', 'QUIET', 'Room tone', cur.note.includes('ROOM TONE')) +
+    `<button data-h="false" ${canRec() ? '' : 'disabled'}>${glyph('FALSE_TAKE', 22)}${t < ui.hint ? 'Hold 3 s' : 'False take'}<div class="fill"></div></button>`)
+  put('zone', `<button id="rec" class="${waited >= 0 && !late ? 'wait' : ''}" data-a="rec" aria-label="Record" ${canRec() ? '' : 'disabled'}>REC</button><p class="${late || stopLate ? 'y' : waiting ? 'w' : ''}">${l ? 'No contact: REC and STOP do not work' : waiting ? 'Confirming connection…' : late ? 'REC not confirmed' : stopLate ? 'STOP not confirmed' : ''}</p>
+<button id="stop" class="${held >= 0 && !stopLate ? 'wait' : ''}" data-h="stop" aria-label="Stop, hold for ${ui.stopHold / 1000} seconds" ${on ? '' : 'disabled'}><div class="fill"></div><span>STOP</span>${on ? `<em>hold for ${ui.stopHold / 1000}s</em>` : ''}</button>`)
+  if (hold) {
+    const p = Math.min(1, (t - hold.at) / hold.ms)
+    if (p >= 1) { const what = hold.what; hold = null; if (what === 'stop') { if (on && !(held >= 0 && !stopLate)) { ui.stopAt = t; send(() => { if (!fault.ignoreStop) rec.rolling = false }) } } else if (canRec()) send(() => { if (!rec.rolling) { cur.moved = true; const left = takes.filter(k => !k.moved); if (!left.length) { left.push(newTake(1)); takes.push(left[0]) } cur = left[left.length - 1]; Object.assign(rec, { take: cur.n, elapsed: 0 }) } }) }
+  }
+  const p = hold ? Math.min(1, (t - hold.at) / hold.ms) * 100 : 0
+  document.querySelector('#stop .fill').style.height = (hold && hold.what === 'stop' ? p : 0) + '%'
+  document.querySelector('#marks .fill').style.width = (hold && hold.what === 'false' ? p : 0) + '%'
+  const min = fault.low ? 4 : 754, bat = fault.low ? 9 : 82, col = { GOOD: '#4c9bff', WEAK: '#ffb02e', CRITICAL: '#ff4438', LOST: '#ff4438' }[link], inv = link === 'CRITICAL' && blink
+  put('row', item('CLOCK', l ? '–' : min >= 60 ? `${Math.floor(min / 60)}:${two(min % 60)} h` : min + ' min', l ? 0 : alertLevel(min, 60, 30, 15, 5), blink) + (ui.plug ? item('PLUG', '', 1, blink) : item(fault.mixer ? 'MIXER' : 'MIXER_OFF', '', fault.mixer ? 1 : 3, blink)) +
+    `<span style="color:${inv ? '#000' : col};${inv ? 'background:' + col : ''}">${glyph(l ? 'BLUETOOTH_OFF' : 'BLUETOOTH', 24)}</span>` + item('BATTERY', l ? '–' : fault.dc ? '11.8 V' : bat + ' %', l ? 0 : fault.dc ? 1 : alertLevel(bat, 50, 25, 10, 5), blink) + item('PHONE', '64 %', 0, blink))
+  put('faults', faultButtons())
+  drawPreviews(t)
+  legend()
+}
+const run = el => { const [a, v] = el.dataset.a.split(':'); if (actions[a]) actions[a](v); draw() }
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-ch]'); if (k) { if (e.detail === 0 && !k.disabled) choose(+k.dataset.ch, !mark(ui.pick).ch.includes(+k.dataset.ch)); return }
+  if (e.target.closest('[data-c]')) { if (e.detail === 0) clap(); return }
+  const el = e.target.closest('[data-a]'); if (el && !el.disabled) run(el)
+})
+let picking = null
+const choose = (n, on) => { const d = mark(ui.pick); if (rec.ch[n - 1].armed) d.ch = on ? [...new Set([...d.ch, n])] : d.ch.filter(x => x !== n); draw() }
+function setLevel(key, v) {
+  if (key.startsWith('out')) send(() => rec.outputs[key[3]] = v)
+  else { const c = rec.ch[ui.open - 1]; send(() => c[key] = v) }
+}
+const levelNow = key => key.startsWith('out') ? rec.outputs[key[3]] : rec.ch[ui.open - 1][key]
+document.addEventListener('pointerdown', e => {
+  const k = e.target.closest('[data-ch]')
+  if (e.target.closest('[data-c]')) { clap(); draw(); return } // on touch, not on release
+  if (k && !k.disabled) { picking = { on: !mark(ui.pick).ch.includes(+k.dataset.ch) }; choose(+k.dataset.ch, picking.on); return }
+  if (e.target.id === 'line') { const b = e.target.getBoundingClientRect(), v = span(), at = Math.min(cur.len, v[0] + (e.clientX - b.left) / b.width * (v[1] - v[0])); draft = { from: at, to: at, x: e.clientX, b, span: v }; return }
+  const h = e.target.closest('[data-h]'), s = e.target.closest('[data-s]')
+  if (h && !h.disabled) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'stop' ? ui.stopHold : 3000 }
+  if (s && !lost()) { const v = levelNow(s.dataset.s); drag = { key: s.dataset.s, max: +s.dataset.max, w: s.clientWidth, x: e.clientX, from: v, v } }
+})
+document.addEventListener('pointermove', e => {
+  if (picking) { const k = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-ch]'); if (k && !k.disabled && mark(ui.pick).ch.includes(+k.dataset.ch) !== picking.on) choose(+k.dataset.ch, picking.on) }
+  if (draft && (draft.moved || Math.abs(e.clientX - draft.x) > 6)) { draft.moved = true; draft.to = Math.max(0, Math.min(cur.len, draft.span[0] + (e.clientX - draft.b.left) / draft.b.width * (draft.span[1] - draft.span[0]))) }
+  if (hold) { const b = document.querySelector(`[data-h=${hold.what}]`).getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) hold = null }
+  if (drag) { drag.v = Math.round(Math.max(0, Math.min(drag.max, drag.from + (e.clientX - drag.x) / drag.w * drag.max))); setLevel(drag.key, drag.v) }
+})
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { picking = null; if (draft) { if (n === 'pointerup') addMark(Math.min(draft.from, draft.to), Math.max(draft.from, draft.to)); draft = null } if (hold && hold.what === 'false') ui.hint = now() + 1500; hold = null; drag = null })
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && asking) { ask(false); return }
+  if (e.key === ' ' && !asking && ui.full === 'slate' && !e.target.matches('button')) { e.preventDefault(); if (!e.repeat) clap(); return }
+  const s = e.target.closest('[data-s]'), h = e.target.closest('[data-h]')
+  if (s && /^Arrow/.test(e.key) && !lost()) { e.preventDefault(); const k = s.dataset.s; setLevel(k, Math.max(0, Math.min(+s.dataset.max, levelNow(k) + (/Right|Up/.test(e.key) ? 1 : -1)))); setTimeout(() => document.querySelector(`[data-s=${k}]`)?.focus(), 220) }
+  if (/^(Enter| )$/.test(e.key)) {
+    if (h && !h.disabled && !e.repeat) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'stop' ? ui.stopHold : 3000 }
+    if (e.target.matches('.strip')) { e.preventDefault(); run(e.target) }
+  }
+})
+document.addEventListener('keyup', () => hold = null)
+function loop() { draw(); requestAnimationFrame(loop) }
+loop()
+}</script></body></html>
