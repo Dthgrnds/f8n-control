@@ -24,6 +24,13 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2026-12-31, version 0.7.0:** other MIDI controllers can be taught, in Settings. This replaces "no setting for changing this" in 5.4.
+  - One layout for each controller, kept under its USB name. The SMC-Mixer works as before until its layout is changed.
+  - An unknown controller uses the standard layout (Mackie Control) until something is taught. After that only taught controls work.
+  - Nothing reaches the recorder while teaching, and a take closes the screen. A fader is never accepted as a button.
+  - Taught faders use the same soft takeover. Knobs with ends do nothing until they meet the recorder's value; endless knobs work at once.
+  - Lights are sent as the button's own message. Nothing is ever sent to faders or knobs, so motors do not move.
+  - Not supported: two controllers at once, fader banks, pressure messages, NRPN.
 - **2026-12-31, version 0.6.3:** 1 kHz is the default slate sound, and a classic clapper is the fourth choice, in both apps. This replaces the choice below.
 - **2026-12-31:**
   - **Slate sound (11), until 0.6.2:** 3 kHz is the default. 1 kHz stays, as it is the standard in many places. A sweep from 2 to 4 kHz is the

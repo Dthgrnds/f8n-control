@@ -4,18 +4,18 @@ import android.content.Context
 import android.media.midi.*
 import android.os.Handler
 import android.os.Looper
-import io.github.f8ncontrol.core.SmcParser
-import io.github.f8ncontrol.core.SurfaceEvent
-import io.github.f8ncontrol.core.isSmcMixer
+import io.github.f8ncontrol.core.Midi
+import io.github.f8ncontrol.core.MidiParser
 import io.github.f8ncontrol.core.mixerCandidates
 import java.io.IOException
 
-/** Finds the SMC-Mixer and exchanges MIDI with it. Callbacks arrive on the main thread. */
+/** Finds the SMC-Mixer, or another USB MIDI controller, and exchanges MIDI with it. Callbacks arrive on the main thread. */
 class UsbMixer(
     context: Context,
     private val log: (String) -> Unit,
-    private val onConnected: (Boolean) -> Unit,
-    private val onEvent: (SurfaceEvent) -> Unit,
+    /** The name of the controller, or null when it is gone. */
+    private val onConnected: (String?) -> Unit,
+    private val onEvent: (Midi) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val manager: MidiManager? = context.getSystemService(MidiManager::class.java)
@@ -31,7 +31,7 @@ class UsbMixer(
         override fun onDeviceRemoved(d: MidiDeviceInfo) {
             log("removed ${describe(d)}")
             failed -= d.id
-            if (d.id == info?.id) { close(); onConnected(false); openNext() }
+            if (d.id == info?.id) { close(); onConnected(null); openNext() }
         }
     }
 
@@ -87,7 +87,7 @@ class UsbMixer(
         fromMixer = source
         // An input port has one owner. Another app may hold the first, and either one works.
         toMixer = (0 until d.inputPortCount).firstNotNullOfOrNull { result.openInputPort(it) }
-        val parser = SmcParser()
+        val parser = MidiParser()
         source.connect(object : MidiReceiver() {
             override fun onSend(msg: ByteArray, offset: Int, count: Int, timestamp: Long) {
                 val events = parser.feed(msg, offset, count)
@@ -95,7 +95,7 @@ class UsbMixer(
             }
         })
         log("connected ${describe(d)} lights=${toMixer != null}")
-        onConnected(true)
+        onConnected(name(d))
     }
 
     fun send(message: ByteArray) {

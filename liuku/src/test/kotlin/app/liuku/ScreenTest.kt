@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import app.liuku.core.*
+import app.liuku.core.Role
+import app.liuku.core.Target
 import io.github.f8ncontrol.core.*
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.*
@@ -340,6 +342,55 @@ class PortraitTest : ScreenBase() {
         m.surface(SurfaceEvent.Button(Smc.PLAY)); run(400); rule.onNodeWithText("Playing").assertIsDisplayed(); node("Stop").assertIsEnabled(); shot("playing")
         m.plug(false); run(100); node("Mixer not connected").assertIsDisplayed()
     }
+
+    private fun cc(n: Int, v: Int) = m.receive(Midi(Midi.Kind.CC, 0, n, v))
+    private fun note(n: Int) { m.receive(Midi(Midi.Kind.NOTE, 0, n, 100)); m.receive(Midi(Midi.Kind.NOTE, 0, n, 0)) }
+
+    @Test @Config(qualifiers = "w360dp-h1700dp-port-420dpi") fun learnsAnotherController() = learns("learn", "Settings", "Teach the controls", "Fader 1", "Done", "Clear all", "Tap again to do it")
+    @Test @Config(qualifiers = "sv-w360dp-h1700dp-port-420dpi") fun learnsAnotherControllerInSwedish() = learns("learn-swedish", "Inställningar", "Lär in reglagen", "Regel 1", "Klar", "Rensa allt", "Tryck igen för att göra det")
+    private fun learns(name: String, settings: String, teach: String, fader: String, done: String, clear: String, sure: String) {
+        val lights = mutableListOf<List<Int>>(); m.midi = { b -> lights += b.map { it.toInt() and 0xFF } }
+        start(); tap(settings); rule.onNodeWithText(teach).assertIsNotEnabled(); m.plug("Test Controller"); run(100)
+        rule.onNodeWithText(teach).performClick(); run(200); assertEquals(Panel.LEARN, m.panel); shot("$name-start")
+        val before = m.view.recorder.channels.map { it.fader }
+        tap(fader); shot("$name-fader")
+        for (i in 0..7) for (v in 0..127 step 4) cc(70 + i, v)
+        assertNull(m.learning!!.wanted); assertEquals(8, m.learning!!.map.uses.size); assertEquals("nothing reaches the recorder", before, m.view.recorder.channels.map { it.fader })
+        m.learn(Target(Role.REC)); cc(70, 50); cc(70, 51); run(100); assertEquals(Learner.Say.NOT_A_BUTTON, m.learning!!.say); shot("$name-wrong"); note(40); assertFalse(m.view.recording)
+        m.learn(Target(Role.STOP)); note(41); m.learn(Target(Role.ARM)); for (i in 0..7) note(50 + i); run(100); shot(name)
+        rule.onNodeWithText(done).performClick(); run(200); assertNull(m.panel); assertNull(m.learning)
+        for (p in 127 downTo 30) { cc(70, p); run(50) }; run(500); assertEquals(positionToValue(30, 121), m.view.recorder.channels[0].fader)
+        m.receive(Midi(Midi.Kind.NOTE, 0, Smc.REC, 127)); run(500); assertFalse("only learned controls work", m.view.recording)
+        lights.clear(); note(40); run(1000); assertTrue(m.view.recording); assertTrue(listOf(0x90, 40, 127) in lights)
+        note(41); run(1000); assertFalse(m.view.recording)
+        // Another controller has its own layout, and this one is remembered.
+        m.plug("Other"); m.receive(Midi(Midi.Kind.NOTE, 0, Smc.REC, 127)); run(500); assertTrue(m.view.recording); m.session.stop(); run(500)
+        m.plug("Test Controller"); note(40); run(500); assertTrue(m.view.recording); m.session.stop(); run(500)
+        m.openLearn(); run(100); rule.onNodeWithText(clear).performClick(); run(100); assertEquals(18, m.learning!!.map.uses.size)
+        rule.onNodeWithText(sure).performClick(); run(100); assertEquals(0, m.learning!!.map.uses.size)
+        m.session.rec(); run(500); assertTrue(m.view.recording); assertNull("closed when a take begins", m.panel); assertNull(m.learning)
+    }
+
+    @Test fun learnOnAnOrdinaryPhone() {
+        start(); m.plug("Test Controller"); m.openLearn(); shot("learn-phone-start"); m.learn(Target(Role.FADER)); for (i in 0..2) for (v in 0..127 step 4) cc(70 + i, v)
+        listOf("Fader 1", "Pan 8", "Record", "Stop").forEach { node(it).assertIsDisplayed() }; rule.onNodeWithText("Done").assertIsDisplayed(); shot("learn-phone")
+    }
+
+    @Test fun aControllerThatSendsItsLightsBackPlaysNothing() {
+        val back = mutableListOf<Midi>(); val p = MidiParser(); m.midi = { b -> back += p.feed(b) }
+        start(); m.plug("Echo"); m.openLearn(); m.learn(Target(Role.ARM)); for (i in 0..7) note(i); m.learn(Target(Role.REC)); note(30); m.closePanel(); run(100)
+        val armed = m.view.recorder.channels.map { it.armed }; m.plug("None"); m.plug("Echo")
+        repeat(40) { run(50); back.toList().also { back.clear() }.forEach(m::receive) }
+        assertEquals(armed, m.view.recorder.channels.map { it.armed }); assertFalse(m.view.recording)
+    }
+
+    @Test fun oneButtonOnTheKnownMixerCanBeChanged() {
+        start(); m.plug("SINCO"); m.openLearn(); assertTrue(m.learning!!.standard); m.learn(Target(Role.REC)); note(Smc.PLAY); m.closePanel(); run(100)
+        note(Smc.PLAY); run(500); assertTrue("the changed button", m.view.recording); note(Smc.STOP); run(500); assertFalse("the others as before", m.view.recording)
+        m.openLearn(); m.layout(true); m.closePanel(); run(100); note(Smc.REC); run(500); assertTrue(m.view.recording)
+    }
+
+    @Test @Config(qualifiers = "w780dp-h360dp-land-420dpi") fun learnSideways() { start(); m.plug("Test Controller"); m.openLearn(); m.learn(Target(Role.PAN, 2)); shot("learn-sideways") }
 
     @Test fun pausedTakeCanBeStopped() {
         m.use(object : RecorderDriver by sim { override val state get() = sim.state.copy(rolling = Rolling.PAUSED) }); start()

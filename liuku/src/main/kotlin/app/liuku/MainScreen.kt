@@ -43,7 +43,7 @@ fun LiukuApp(m: UiModel) {
                         TransportZone(m)
                     }
                 } else Column(Modifier.fillMaxSize()) {
-                    IconRow(m); RecordingBar(m); Work(m, Modifier.weight(1f)); Marks(m, 4)
+                    IconRow(m); RecordingBar(m); Work(m, Modifier.weight(1f)); if (m.panel != Panel.LEARN) Marks(m, 4) // room for the controls
                     // The taller the phone, the higher the buttons, so the thumb reaches them without a new grip.
                     // 94 dp is 15 mm, asked for after the second test on a phone.
                     val high = this@BoxWithConstraints.maxHeight
@@ -60,7 +60,7 @@ fun LiukuApp(m: UiModel) {
 private fun Work(m: UiModel, modifier: Modifier) = Box(modifier.fillMaxWidth()) {
     val setup = m.setup
     if (setup != null) SetupArea(m, setup, Modifier.fillMaxSize().padding(4.dp)) else ChannelArea(m, Modifier.fillMaxSize().padding(4.dp))
-    if (m.panel == Panel.DISTURBANCES) Disturbances(m) else if (m.panel == Panel.NOTES) Notes(m) else m.panel?.let { p ->
+    if (m.panel == Panel.DISTURBANCES) Disturbances(m) else if (m.panel == Panel.NOTES) Notes(m) else if (m.panel == Panel.LEARN) LearnPanel(m) else m.panel?.let { p ->
         // The tap that closes a panel must not also reach what is underneath.
         Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(remember { MutableInteractionSource() }, null) { m.closePanel() }) {
             Column(Modifier.align(Alignment.TopCenter).padding(8.dp).widthIn(max = 520.dp).clip(RoundedCornerShape(14.dp)).background(C.bg)
@@ -299,6 +299,7 @@ private fun PanelContent(m: UiModel, p: Panel) {
                     Choice(false, true, share, Modifier.weight(1f), { links.shareLog() }) { Text(share, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) }
                 }
             }
+            title(R.string.learn_title); LearnEntry(m)
             m.updates?.let { u -> title(R.string.updates); UpdateArea(u) }
         }
         Panel.PHANTOM -> m.open?.let { n ->

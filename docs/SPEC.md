@@ -117,7 +117,7 @@ Layout from top to bottom. **[P]** Everything must fit without scrolling on a 36
 ### 5.4 Mixer mapping
 
 - **[D]** Faders never follow the visible channels. Fader 1 is always channel 1, up to fader 8 = channel 8. The user labels the mixer with tape and marker, and the labels must always stay true.
-- **[P]** No setting for changing this. Ignore the mixer's bank buttons.
+- **[D]** Other controllers can be taught in Settings (0.7.0). Ignore the mixer's bank buttons.
 - **[P]** The mixer's faders are treated as non-motorised. Use soft takeover: a fader has no effect until it passes the recorder's current value. Show the physical position as a ghost mark while it does not match.
 - **[P]** On connection or reconnection, send no fader values until each fader has been picked up.
 

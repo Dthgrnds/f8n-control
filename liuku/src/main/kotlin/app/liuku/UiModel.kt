@@ -3,7 +3,12 @@ package app.liuku
 import android.content.SharedPreferences
 import androidx.compose.runtime.*
 import app.liuku.core.*
+import app.liuku.core.Role
+import app.liuku.core.Target
+import io.github.f8ncontrol.core.Midi
 import io.github.f8ncontrol.core.Smc
+import io.github.f8ncontrol.core.isSmcMixer
+import io.github.f8ncontrol.core.smcEvent
 import io.github.f8ncontrol.core.SurfaceEvent
 
 enum class Layout { ROW, GRID, ARMED, OUTPUTS }
@@ -11,7 +16,10 @@ enum class Layout { ROW, GRID, ARMED, OUTPUTS }
 enum class Slating { NONE, UNPLUG, OPEN }
 /** The recorder fills in the rest of the slate. */
 enum class SlateField { PRODUCTION, ROLL, DIRECTOR, CAMERA }
-enum class Panel { DISTURBANCES, NOTES, APPEARANCE, SETTINGS, SLATE, SIMULATOR, PHANTOM }
+enum class Panel { DISTURBANCES, NOTES, APPEARANCE, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN }
+
+/** What the learning panel shows. */
+data class Learning(val standard: Boolean, val map: MidiMap, val wanted: Target?, val say: Learner.Say, val learned: Target?, val before: Target?, val heard: Midi?)
 
 /** Everything the screens read. [tick] drives it, so tests can run it on their own clock. */
 class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store: TakeStore? = null, private val buzz: () -> Unit = {}) {
@@ -52,7 +60,16 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     private var plugged = false
     /** Sends lights to the mixer. */
     var midi: (ByteArray) -> Unit = {}
-    private val surface = Surface { midi(it) }
+    private val surface = Surface { m -> light(m) }
+    /** The controller that is plugged in. Each has a layout of its own, kept under its name. */
+    var controller by mutableStateOf<String?>(null); private set
+    /** What its controls do; null is the standard layout, Mackie Control. */
+    private var map: MidiMap? = null
+    /** Not null while the user teaches the app what the controls do. Then nothing from the controller reaches the recorder. */
+    private var learner: Learner? = null
+    var learning by mutableStateOf<Learning?>(null); private set
+    /** Lights sent lately. A controller that sends them back must not seem to be played. */
+    private val sent = HashMap<Midi, Long>()
     var ghosts by mutableStateOf(surface.ghosts); private set
     private var clock = 0L
 
@@ -172,6 +189,44 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     fun chooseSlateDark(dark: Boolean) { slateDark = dark; prefs.edit().putBoolean("slateDark", dark).apply() }
     fun calibrateSlate(step: Int) { slateCalibration = (slateCalibration + step).coerceIn(-500, 500); slate.calibrationMs = slateCalibration; prefs.edit().putInt("slateCalibration", slateCalibration).apply() }
 
+    private fun light(m: ByteArray) {
+        val own = map ?: return midi(m)
+        own.light(m[1].toInt(), m[2] != 0.toByte()).forEach {
+            val kind = if (it[0].toInt() and 0xF0 == 0x90) Midi.Kind.NOTE else Midi.Kind.CC
+            sent[Midi(kind, it[0].toInt() and 0x0F, it[1].toInt(), it[2].toInt())] = clock; midi(it)
+        }
+    }
+    /** Something was moved or pressed on the controller. */
+    fun receive(m: Midi) {
+        if (sent[m]?.let { clock - it < 100 } == true) return
+        val l = learner; val own = map
+        if (l != null) { if (l.feed(m, clock)) keep(l.map); show(l) }
+        else if (own == null) smcEvent(m)?.let(::surface)
+        else own.act(m)?.let { a -> if (setup == null) { if (a.target.role == Role.OPEN) show(a.target.strip + 1) else surface.act(a, session, clock) } }
+    }
+    private fun keep(next: MidiMap?) {
+        // The lights that belong to the old layout go out.
+        (map ?: MidiMap.standard).let { old -> for (n in 0..127) old.light(n, false).forEach(midi) }
+        map = next; val key = "midi:${controller ?: return}"
+        prefs.edit().apply { if (next == null) remove(key) else putString(key, next.save()) }.apply()
+    }
+    private fun show(l: Learner) { learning = Learning(map == null, l.map, l.wanted, l.say, l.learned, l.before, l.heard) }
+    fun openLearn() {
+        if (view.recording || controller == null) return
+        // The first control learned on an unknown controller begins an empty layout: what the others would do is only a guess.
+        val l = Learner(map ?: if (isSmcMixer(controller!!)) MidiMap.standard else MidiMap())
+        learner = l; show(l); panel = Panel.LEARN; surface.plug(false); ghosts = surface.ghosts
+    }
+    private fun endLearn() { if (learner == null) return; learner = null; learning = null; surface.plug(plugged) }
+    fun learn(t: Target?) { learner?.let { it.ask(if (it.wanted == t) null else t); show(it) } }
+    fun unlearn(t: Target) { learner?.let { it.map = it.map.without(t); it.ask(null); keep(it.map); show(it) } }
+    fun layout(standard: Boolean) { learner?.let { it.ask(null); it.map = if (standard) MidiMap.standard else MidiMap(); keep(if (standard) null else it.map); show(it) } }
+
+    fun plug(name: String?) {
+        endLearn(); if (panel == Panel.LEARN) panel = null
+        controller = name; sent.clear(); map = name?.let { prefs.getString("midi:$it", null) }?.let(MidiMap::of)
+        plug(name != null)
+    }
     fun plug(on: Boolean) { val gone = plugged && !on; mixerGone = gone && slating == Slating.NONE; plugged = on; mixer = on || simulator != null && !gone; surface.plug(on); ghosts = surface.ghosts }
     fun surface(e: SurfaceEvent) {
         if (setup != null) return
@@ -198,7 +253,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (next === driver) return
         chosen = null; unfolded = null; picking = null; if (next.simulated) simulatedTakes = TakeLog()
         driver.timing = null; if (!driver.simulated) saveClock(); slate.reset(); frozen = false; next.timing = slate
-        session = Session(next); if (!next.simulated) restoreClock(); view = View(); open = null; renaming = null; panel = null; armed = emptyList(); mixer = plugged || next.simulated; surface.plug(plugged)
+        endLearn(); session = Session(next); if (!next.simulated) restoreClock(); view = View(); open = null; renaming = null; panel = null; armed = emptyList(); mixer = plugged || next.simulated; surface.plug(plugged)
     }
 
     fun tick(now: Long) {
@@ -206,7 +261,8 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         val before = view
         val next = session.poll(now)
         view = next
-        surface.poll(session, now); ghosts = surface.ghosts
+        val l = learner
+        if (l == null) { surface.poll(session, now); ghosts = surface.ghosts } else if (l.poll(now)) { keep(l.map); show(l) }
         if (setup == null) {
             val open = log.open
             log.update(now, next); fresh()
@@ -220,7 +276,8 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (!driver.simulated && !next.lost && now - savedAt >= 10_000) { savedAt = now; saveClock() }
         if (!next.lost && (!next.recording || armed.isEmpty())) armed = next.recorder.channels.filter { it.armed == true }.map { it.number }
         if (!next.canRename) renaming = null
-        if (next.recording && panel == Panel.SETTINGS) panel = null
+        if (next.recording && (panel == Panel.SETTINGS || panel == Panel.LEARN)) panel = null
+        if (panel != Panel.LEARN) endLearn()
         val transport = !before.lost && !next.lost && before.recording != next.recording
         if (transport || (before.link != Link.LOST && next.link > before.link && next.link >= Link.CRITICAL)) buzz()
     }

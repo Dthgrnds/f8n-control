@@ -21,14 +21,17 @@ object Smc {
     fun led(note: Int, on: Boolean) = byteArrayOf(0x90.toByte(), note.toByte(), if (on) 127 else 0)
 }
 
+/** One message from a control. [number] is the note, controller or program; for BEND it is 0. [value] is 0 for a note let go. */
+data class Midi(val kind: Kind, val channel: Int, val number: Int, val value: Int) { enum class Kind { NOTE, CC, BEND, PROGRAM } }
+
 /** Streaming MIDI parser: handles running status, split messages and SysEx. */
-class SmcParser {
+class MidiParser {
     private var status = 0
     private var first = -1
     private var sysex = false
 
-    fun feed(data: ByteArray, offset: Int = 0, count: Int = data.size): List<SurfaceEvent> {
-        val out = mutableListOf<SurfaceEvent>()
+    fun feed(data: ByteArray, offset: Int = 0, count: Int = data.size): List<Midi> {
+        val out = mutableListOf<Midi>()
         for (i in offset until offset + count) {
             val b = data[i].toInt() and 0xFF
             when {
@@ -37,7 +40,8 @@ class SmcParser {
                 b >= 0xF0 -> { sysex = false; status = 0 }
                 b >= 0x80 -> { sysex = false; status = b; first = -1 }
                 sysex || status == 0 -> Unit
-                status and 0xF0 == 0xC0 || status and 0xF0 == 0xD0 -> Unit
+                status and 0xF0 == 0xC0 -> out += Midi(Midi.Kind.PROGRAM, status and 0x0F, b, 127)
+                status and 0xF0 == 0xD0 -> Unit
                 first < 0 -> first = b
                 else -> { decode(status, first, b)?.let(out::add); first = -1 }
             }
@@ -45,24 +49,39 @@ class SmcParser {
         return out
     }
 
-    private fun decode(status: Int, a: Int, b: Int): SurfaceEvent? {
+    private fun decode(status: Int, a: Int, b: Int): Midi? {
         val channel = status and 0x0F
         return when (status and 0xF0) {
-            0xE0 -> if (channel < 8) SurfaceEvent.Fader(channel, b) else null
-            0xB0 -> if (a in 16..23 && b and 0x3F != 0)
-                SurfaceEvent.Encoder(a - 16, if (b and 0x40 != 0) -(b and 0x3F) else b and 0x3F) else null
-            0x90 -> if (b != 0) SurfaceEvent.Button(a) else null
+            0xE0 -> Midi(Midi.Kind.BEND, channel, 0, b)
+            0xB0 -> Midi(Midi.Kind.CC, channel, a, b)
+            0x90 -> Midi(Midi.Kind.NOTE, channel, a, b)
+            0x80 -> Midi(Midi.Kind.NOTE, channel, a, 0)
             else -> null
         }
     }
+}
+
+/** What a message means in Mackie Control. */
+fun smcEvent(m: Midi): SurfaceEvent? = when (m.kind) {
+    Midi.Kind.BEND -> if (m.channel < 8) SurfaceEvent.Fader(m.channel, m.value) else null
+    Midi.Kind.CC -> if (m.number in 16..23 && m.value and 0x3F != 0)
+        SurfaceEvent.Encoder(m.number - 16, if (m.value and 0x40 != 0) -(m.value and 0x3F) else m.value and 0x3F) else null
+    Midi.Kind.NOTE -> if (m.value != 0) SurfaceEvent.Button(m.number) else null
+    Midi.Kind.PROGRAM -> null
+}
+
+class SmcParser {
+    private val parser = MidiParser()
+    fun feed(data: ByteArray, offset: Int = 0, count: Int = data.size): List<SurfaceEvent> = parser.feed(data, offset, count).mapNotNull(::smcEvent)
 }
 
 /**
  * Soft takeover for faders without motors, in fader positions 0..127. Until a fader meets the
  * recorder's level, moving it up does nothing and moving it down lowers the level in proportion,
  * reaching zero together with the fader. The level therefore never jumps up.
+ * With [early] false nothing happens in either direction until they meet, as for pan and trim.
  */
-class Pickup(strips: Int = 8, private val tolerance: Int = 3) {
+class Pickup(strips: Int = 8, private val tolerance: Int = 3, private val early: Boolean = true) {
     private val caught = BooleanArray(strips)
     private val last = IntArray(strips) { -1 }
     /** Keeps the fraction, so slow moves are not lost to rounding. */
@@ -88,10 +107,10 @@ class Pickup(strips: Int = 8, private val tolerance: Int = 3) {
         if (!caught[strip]) {
             val down = previous > position
             val crossed = previous >= 0 && current in minOf(previous, position)..maxOf(previous, position)
-            val near = kotlin.math.abs(position - current) <= tolerance && !(down && position > current)
-            caught[strip] = position == 0 || crossed || near
+            val near = kotlin.math.abs(position - current) <= tolerance && !(early && down && position > current)
+            caught[strip] = early && position == 0 || crossed || near
             if (!caught[strip]) {
-                if (!down) { level[strip] = -1.0; return null }
+                if (!down || !early) { level[strip] = -1.0; return null }
                 val from = level[strip].takeIf { Math.round(it).toInt() == current } ?: current.toDouble()
                 level[strip] = from * position / previous
                 return Math.round(level[strip]).toInt()

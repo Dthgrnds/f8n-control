@@ -205,3 +205,31 @@ update_newest,You have the newest version.,Du har den senaste versionen.
 update_failed,Could not check. Is the phone on the internet?,Det gick inte att söka. Har telefonen internet?
 update_above,A new version is shown at the top.,En ny version visas högst upp.
 update_what,"Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.",Läser bara på liuku.app vilken version som är senast. Inget om dig eller dina inspelningar skickas.
+learn_title,MIDI controller,MIDI-kontroll
+learn,Teach the controls,Lär in reglagen
+learn_none,Plug in a USB MIDI mixer or controller first.,Anslut först en MIDI-mixer eller MIDI-kontroll med USB.
+learn_done,Done,Klar
+learn_arm,Arm,Arma
+learn_pfl,PFL,PFL
+learn_mute,Mute,Mute
+learn_open,Open channel,Öppna kanal
+learn_play,PLAY,PLAY
+learn_back,Earlier take,Tidigare tagning
+learn_ahead,Later take,Senare tagning
+learn_knobs_trim,Knobs set trim,Rattar styr trim
+learn_knobs_pan,Knobs set pan,Rattar styr pan
+learn_move,Move it slowly from one end to the other.,Dra den långsamt från ena änden till den andra.
+learn_turn,Turn it slowly clockwise.,Vrid den långsamt medurs.
+learn_press,Press the button and let go.,Tryck på knappen och släpp.
+learn_start,"Tap a function below, then use the control you want for it. Nothing reaches the recorder meanwhile.",Tryck på en funktion nedan och använd sedan det reglage du vill ha. Inget når inspelaren under tiden.
+learn_start_standard,The standard layout is used (Mackie Control). Tap a function below to teach it a control. Nothing reaches the recorder meanwhile.,Standardlayouten används (Mackie Control). Tryck på en funktion nedan för att lära in ett reglage. Inget når inspelaren under tiden.
+learn_not_button,That was a fader or knob. Press a button.,Det var en regel eller ratt. Tryck på en knapp.
+learn_learned,%1$s learned.,%1$s är inlärd.
+learn_before,It was %1$s before.,Den var %1$s förut.
+learn_has,Learned,Inlärd
+learn_has_not,Not learned,Inte inlärd
+learn_help,"The next channel is asked for by itself, so eight faders take one tap. Tap the marked function to stop.","Nästa kanal kommer av sig själv, så åtta reglar kräver ett tryck. Tryck på den markerade funktionen för att sluta."
+learn_remove,Remove %1$s,Ta bort %1$s
+learn_standard,Standard layout,Standardlayout
+learn_clear,Clear all,Rensa allt
+learn_sure,Tap again to do it,Tryck igen för att göra det

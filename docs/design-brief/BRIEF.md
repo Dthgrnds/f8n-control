@@ -1,6 +1,6 @@
 # Liuku: design brief
 
-Version 10, 2026-12-31. Describes Liuku 0.6.3.
+Version 11, 2026-12-31. Describes Liuku 0.7.0.
 
 **New since version 9:** 1 kHz is the default sound of the clap, and there is a fourth choice, a classic clapper.
 
@@ -359,6 +359,7 @@ BUILT. Pictures: `19`, `41` a new version is found, `42` the question about upda
 |---|---|
 | How long to hold STOP | Instant, 0.5, 1 or 2 s |
 | Slate: sound of the clap | 1 kHz (default), 3 kHz, 2-4 kHz rising, classic clapper |
+| MIDI controller | Opens S-18, where the app is taught another controller |
 | Connection | Disconnect, or connect a real recorder; share the Bluetooth log for fault finding |
 | Updates | Check for updates; check once a day, on or off |
 
@@ -492,6 +493,20 @@ BUILT, FREE. Pictures: `33`, `34`. 48 volts sent to a microphone. Some need it, 
 ### S-17 Six channels
 
 BUILT, FREE. Pictures: `35`, `36`. The F6 has 6 channels: 2 x 3 instead of 2 x 4, also in the channel picker, and one output instead of three.
+
+### S-18 Teach the controls
+
+BUILT (0.7.0). Picture: `43`. Opened from Settings, when a USB MIDI controller is plugged in.
+
+*Purpose:* tell the app what each fader, knob and button on any MIDI controller does.
+
+- A box at the top never scrolls: what is asked for, how to do it, what was learned last, the latest message from the controller, and Done.
+- Below: eight numbered tiles each for Fader, Pan, Trim, Arm, PFL, Mute and Open channel; then REC, STOP, PLAY, `<<`, `>>`, Knobs set trim, Knobs set pan.
+- Tile states: not learned, learned (thick frame), asked for now (filled). After a channel is learned, the next is asked for by itself.
+- Standard layout and Clear all need a second tap within 3 s.
+- REC and STOP stay visible. The mark buttons are hidden to give room. The screen closes when a take begins.
+
+*Known problem:* on an ordinary phone only two or three rows fit without scrolling.
 
 ### Not designed at all yet
 

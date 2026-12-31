@@ -1,9 +1,9 @@
 {
-  "versionCode": 20,
-  "version": "0.6.3",
+  "versionCode": 21,
+  "version": "0.7.0",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "1 kHz is the usual slate sound, and there is a classic clapper. The app asks before it looks for updates.",
-    "sv": "1 kHz är nu det vanliga klappljudet, och det finns en klassisk klappa. Appen frågar innan den söker efter uppdateringar."
+    "en": "Teach the app any USB MIDI mixer or controller. Open the gear while it is plugged in.",
+    "sv": "Lär in valfri MIDI-mixer eller MIDI-kontroll med USB. Öppna kugghjulet när den är ansluten."
   }
 }

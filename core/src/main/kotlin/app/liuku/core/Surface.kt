@@ -3,7 +3,7 @@ package app.liuku.core
 import io.github.f8ncontrol.core.*
 
 /**
- * The SMC-Mixer's part in the app. Fader 1 is always channel 1, whatever the screen shows, because the
+ * The mixer's part in the app: the SMC-Mixer, or another controller through [MidiMap]. Fader 1 is always channel 1, whatever the screen shows, because the
  * user labels the mixer with tape. The faders have no motors: see [Pickup]. Use from one thread.
  */
 class Surface(private val midi: (ByteArray) -> Unit) {
@@ -11,6 +11,9 @@ class Surface(private val midi: (ByteArray) -> Unit) {
     private class Own(val value: Int, val at: Long)
 
     private val pickup = Pickup()
+    /** Knobs that stand somewhere, on controllers without endless ones: pan 0..7, trim 8..15. */
+    private val knobs = Pickup(16, early = false)
+    private val turnedTo = arrayOfNulls<Int>(16)
     /** What the mixer asked for lately. The recorder's answer lags, and must not be taken for a change made elsewhere. */
     private val own = HashMap<Pair<Kind, Int>, Own>()
     /** Level the faders are in step with. */
@@ -24,7 +27,7 @@ class Surface(private val midi: (ByteArray) -> Unit) {
 
     /** The faders may be moved while the cable is out, so nothing is assumed about them afterwards. */
     fun plug(on: Boolean) {
-        plugged = on; pickup.forgetAll(); own.clear(); known.fill(null); lights.clear()
+        plugged = on; pickup.forgetAll(); knobs.forgetAll(); turnedTo.fill(null); own.clear(); known.fill(null); lights.clear()
         ghosts = List(8) { null }
     }
 
@@ -49,12 +52,7 @@ class Surface(private val midi: (ByteArray) -> Unit) {
                 if (next != value) s.send(Command.Fader(e.strip + 1, next))
             }
             is SurfaceEvent.Encoder -> {
-                if (v.lost) return
-                val kind = if (trim) Kind.TRIM else Kind.PAN
-                val old = value(kind, e.strip, v, now) ?: return
-                val next = if (trim) (old + e.steps).coerceIn(0, s.driver.trims.run { last - first }) else (old + e.steps * 2).coerceIn(0, 200)
-                own[kind to e.strip] = Own(next, now)
-                if (next != old) s.send(if (trim) Command.Trim(e.strip + 1, next) else Command.Pan(e.strip + 1, next))
+                step(if (trim) Kind.TRIM else Kind.PAN, e.strip, e.steps, s, now)
             }
             is SurfaceEvent.Button -> when (e.note) {
                 in Smc.ARM until Smc.ARM + 8 -> if (!v.recording && e.note - Smc.ARM < v.recorder.channels.size) s.send(Command.Arm(e.note - Smc.ARM + 1))
@@ -68,10 +66,53 @@ class Surface(private val midi: (ByteArray) -> Unit) {
                 Smc.PLAY -> s.play(Command.Play)
                 Smc.REWIND, Smc.BACK -> s.play(Command.Rewind)
                 Smc.FORWARD, Smc.AHEAD -> s.play(Command.Forward)
-                Smc.UP -> trim = true
-                Smc.DOWN -> trim = false
+                Smc.UP -> { trim = true; knobs.forgetAll() }
+                Smc.DOWN -> { trim = false; knobs.forgetAll() }
             }
         }
+    }
+
+    /** The same for a control that has been learned. */
+    fun act(a: Act, s: Session, now: Long) {
+        val i = a.target.strip
+        val kind = when (a.target.role) {
+            Role.FADER -> Kind.FADER
+            Role.PAN -> if (trim) Kind.TRIM else Kind.PAN
+            Role.TRIM -> Kind.TRIM
+            else -> return event(SurfaceEvent.Button(a.target.note), s, now)
+        }
+        if (a.how.steps) step(kind, i, a.amount, s, now)
+        else if (kind == Kind.FADER) event(SurfaceEvent.Fader(i, a.amount), s, now)
+        else place(kind, i, a.amount, s, now)
+    }
+
+    private fun max(kind: Kind, s: Session) = when (kind) { Kind.FADER -> 121; Kind.PAN -> 200; Kind.TRIM -> s.driver.trims.run { last - first } }
+    private fun set(kind: Kind, i: Int, next: Int, old: Int, s: Session, now: Long) {
+        own[kind to i] = Own(next, now)
+        if (next != old) s.send(when (kind) { Kind.FADER -> Command.Fader(i + 1, next); Kind.PAN -> Command.Pan(i + 1, next); Kind.TRIM -> Command.Trim(i + 1, next) })
+    }
+
+    private fun step(kind: Kind, i: Int, steps: Int, s: Session, now: Long) {
+        val v = s.view
+        if (v.lost || kind == Kind.FADER && i + 1 in v.muted) return
+        val old = value(kind, i, v, now) ?: return
+        val next = (old + if (kind == Kind.PAN) steps * 2 else steps).coerceIn(0, max(kind, s))
+        if (kind == Kind.FADER) known[i] = next
+        set(kind, i, next, old, s, now)
+    }
+
+    /** A knob with an end at each side does nothing until it meets the recorder's value. */
+    private fun place(kind: Kind, i: Int, position: Int, s: Session, now: Long) {
+        val k = if (kind == Kind.TRIM) i + 8 else i
+        val old = if (s.view.lost) null else value(kind, i, s.view, now)
+        if (old == null) { knobs.park(k, position); return }
+        if (turnedTo[k] != old) knobs.release(k) // changed somewhere else
+        val max = max(kind, s)
+        val current = if (kind == Kind.PAN) panToPosition(old) else valueToPosition(old, max)
+        val level = knobs.move(k, position, current) ?: return
+        val next = if (level == current) old else if (kind == Kind.PAN) positionToPan(level) else positionToValue(level, max)
+        turnedTo[k] = next
+        set(kind, i, next, old, s, now)
     }
 
     /** Called about 20 times a second. */
@@ -103,3 +144,7 @@ class Surface(private val midi: (ByteArray) -> Unit) {
 
     private companion object { const val OWN_MS = 1000L; const val BLINK_MS = 600L }
 }
+
+/** 64 is the middle of a knob, and has to give the exact middle of the recorder's pan. */
+internal fun positionToPan(p: Int) = if (p <= 64) p * 100 / 64 else 100 + (p - 64) * 100 / 63
+internal fun panToPosition(v: Int) = if (v <= 100) (v * 64 + 99) / 100 else 64 + ((v - 100) * 63 + 99) / 100

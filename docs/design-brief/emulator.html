@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Liuku demo 0.6.1</title>
+<title>Liuku demo 0.7.0</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#c9ccd0;color:#111;font:16px/1.45 system-ui,sans-serif}
@@ -35,6 +35,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 #over{position:absolute;inset:0;background:#c006;display:grid;place-items:center}#over b{position:absolute;bottom:10px;left:10px;right:10px;background:#8e0f0a;color:#fff;border-radius:8px;padding:8px 12px;font-size:16px;text-align:center}
 #shade{position:absolute;inset:0;background:#0009;padding:8px}#panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;max-height:100%;overflow:auto;font-size:15px}#panel h3{margin:0;font-size:18px}.ch{display:flex;gap:8px}
 .ch button{flex:1;min-height:60px;border:1px solid var(--line)!important;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.ch button.on{border:3px solid var(--ink)!important}.ch button:disabled{opacity:.4}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{width:100%}
+.learn{position:absolute;inset:0;background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:7px;font-size:14px}.learn .ask{flex:none;height:142px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;line-height:1.25}.learn .ask.on{border-color:var(--ink)}.learn .top{display:flex;justify-content:space-between;align-items:center;font-size:19px}#phone .learn .top button{background:var(--ink);color:var(--bg);border-radius:8px;height:46px;padding:0 16px;font-weight:700;font-size:16px}.learn .bad{color:var(--high)}.learn small{color:var(--dim);font-size:13px}.learn .ask small{margin-top:auto}
+.learn .fake{flex:none;display:flex;gap:5px;align-items:center;flex-wrap:wrap}.learn .fake small{width:100%}#phone .learn .fake button{flex:1;height:44px;border:2px dashed var(--dim);border-radius:8px;font-size:12.5px}.learn .roles{flex:1;min-height:0;overflow:auto;display:grid;gap:5px;align-content:start}.learn .roles div{display:flex;gap:4px}#phone .learn .roles button{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:7px;color:var(--dim);font-size:13px;line-height:1.1;padding:0 2px}#phone .learn .roles .has{border:2px solid var(--ink);color:var(--ink);background:var(--panel);font-weight:900}#phone .learn .roles .now{background:var(--ink);color:var(--bg);font-weight:900}#phone .learn .roles button:disabled{opacity:.4}
 #marks{display:flex;gap:6px;padding:3px 6px;flex:none}#marks button{flex:1;height:54px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;position:relative;overflow:hidden}#marks button.on{background:var(--ink);color:var(--bg)}#marks button:disabled{opacity:.4}
 .fill{position:absolute;left:0;bottom:0}#marks .fill{top:0;background:var(--armed);opacity:.55;width:0}
 #zone{flex:none;height:248px;background:#050608;padding:30px 30px 146px;display:flex;align-items:center;justify-content:space-between}#zone p{margin:0;padding:0 12px;flex:1;text-align:center;font-weight:700;color:#a9b0ba}#zone p.y{color:#ffc52e;font-size:18px}#zone p.w{color:#fff;font-size:18px}#rec.wait{box-shadow:inset 0 0 0 5px #fff}#stop.wait{box-shadow:inset 0 0 0 5px #d3231a}
@@ -73,7 +75,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 @media(prefers-reduced-motion:reduce){.cable{animation:none;transform:translateY(46px)}.done{animation:none}}
 </style></head><body><main>
 <div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
-<aside><h1>Liuku 0.6.1</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
+<aside><h1>Liuku 0.7.0</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
 <p>Press <b>What is this?</b> and tap anything on the phone to have it explained. Press it again to use the phone as normal.</p>
 <p>Takes 1 to 3 are samples. The app keeps notes, disturbances and claps in the phone; here they are gone when the page closes.</p>
 <p>On the slate, the space bar works as the phone's volume key.</p>
@@ -199,7 +201,7 @@ class SimRecorder {
 if (typeof module !== 'undefined') module.exports = { RATES, TcClock, SimRecorder, driftBetween }
 </script>
 <script>{
-const VERSION = '0.6.1'
+const VERSION = '0.7.0'
 const GLYPHS = {"EAR": ["M6 9.5a5 5 0 0 1 10 0c0 3-3 3.7-3.4 6.3S11.500 20.500 9 20.500 6.300 18.500 6.300 17.500M9 10a2 2 0 0 1 4 0c0 1.200-1.500 1.700-1.500 3M18.300 4.500l2.700-1.500M19 9h3.500M18.300 13.500l2.700 1.500", ""], "PEN": ["M18 10V7l-4-4H4v18h7M7 9h6M7 13h4M13.500 20.500l.8-3 6-6 2.200 2.200-6 6z", ""], "HALF": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18", "M12 3a9 9 0 0 1 0 18z"], "GEAR": ["M12 5.800a6.200 6.200 0 1 0 0 12.400a6.200 6.200 0 0 0 0-12.400M12 9.700a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600M12 2.500v3.300M12 18.200v3.300M2.500 12h3.300M18.200 12h3.300M5.300 5.300l2.300 2.300M16.400 16.400l2.300 2.300M18.700 5.300l-2.300 2.300M7.600 16.400l-2.300 2.300", ""], "SLATE": ["M3 10.500h18V20.500H3zM3 10.500l-.8-3.700L19.700 2.500l.9 3.700L3 10.500M7.300 5.600l2.300 3.200M12.800 4.200l2.300 3.200", ""], "LOCK": ["M8.300 11V8a3.700 3.700 0 0 1 7.400 0v3", "M5.500 11h13v9.500h-13z"], "BLUETOOTH": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200", ""], "BLUETOOTH_OFF": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200M3 3l18 18", ""], "MIXER": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5", ""], "MIXER_OFF": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5M2.500 2.500l19 19", ""], "BATTERY": ["M2.500 8h16.500v8.500H2.500zM21.500 10.700v3", ""], "PHONE": ["M7 2.500h10v19H7zM10.800 18.300h2.400", ""], "SD_CARD": ["M4 2.500h11.500l5 5V21.500H4zM10.700 11.300H8.600a1.500 1.500 0 0 0 0 3.100h.6a1.500 1.500 0 0 1 0 3.100H6.900M13.600 11.300v6.200h1a3.100 3.100 0 0 0 0-6.200z", ""], "CIRCLE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "CROSS": ["M5 5l14 14M19 5L5 19", ""], "QUIET": ["M2 12h4l1.500-2.500 2.500 5 2.500-5 2.500 5 1.500-2.500H22", ""], "FALSE_TAKE": ["M3 6h6l2 2.500h10V19.500H3zM9.300 11.500l5.400 5.400M14.700 11.500l-5.400 5.400", ""], "ROW": ["M3 5v14M5.600 5v14M8.200 5v14M10.800 5v14M13.400 5v14M16 5v14M18.600 5v14M21.200 5v14", ""], "GRID": ["M4 4v6.500M9.300 4v6.500M14.700 4v6.500M20 4v6.500M4 13.500V20M9.300 13.500V20M14.700 13.500V20M20 13.500V20", ""], "ARMED": ["M4 5v14M20 5v14M9.500 17V7h3.300a2.700 2.700 0 0 1 0 5.500H9.500M12.500 12.500l3 4.500", ""], "OUTPUTS": ["M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11", ""], "BLACK": ["", "M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"], "WHITE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "MOON": ["M19 14.500A8 8 0 1 1 10.500 4.200a6.500 6.500 0 0 0 8.500 10.300z", ""]}
 // bg panel line ink dim armed pfl onMark well cap low mid high
 Object.assign(GLYPHS, { // used by the sheets and the slate
@@ -235,9 +237,13 @@ const SOURCES = { PLANE: 'Aircraft', CAR: 'Traffic', CLOTH: 'Clothing rustle', B
 const fault = { weak: false, critical: false, lost: false, slow: false, ignore: false, ignoreStop: false, low: false, dc: false, mixer: true }
 const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, fault.slow ? 1000 : 180) }
 // --- Phone ---
-const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 1, dark: true,
-  view: null, free: false, fine: 0, shared: 0, asked: null, daily: true, rate: null, drift: null, sharedDrift: 0,
+const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, dark: true,
+  view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, rate: null, drift: null, sharedDrift: 0,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
+// Teaching the app what another controller's faders, knobs and buttons do.
+const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null }
+const ROLES = [['FADER', 'Fader', 8, 1], ['PAN', 'Pan', 8, 1], ['TRIM', 'Trim', 8, 1], ['ARM', 'Arm', 8], ['PFL', 'PFL', 8], ['MUTE', 'Mute', 8], ['SHOW', 'Open channel', 8], ['REC', 'REC'], ['STOP', 'STOP'], ['PLAY', 'PLAY'], ['BACK', 'Earlier take'], ['AHEAD', 'Later take'], ['KNOBTRIM', 'Knobs set trim'], ['KNOBPAN', 'Knobs set pan']]
+const roleOf = k => ROLES.find(r => r[0] === k.split('-')[0]), roleName = k => roleOf(k)[1] + (roleOf(k)[2] ? ' ' + k.split('-')[1] : '')
 const seen = {}; let link = 'GOOD', betterAt = null
 const lost = () => fault.lost, recording = () => !lost() && rec.rolling, canRec = () => !lost() && !rec.rolling && !ui.free
 const ORDER = ['GOOD', 'WEAK', 'CRITICAL', 'LOST']
@@ -261,7 +267,7 @@ const actions = {
   view: n => { ui.view = takes[takes.indexOf(shown()) + +n] || ui.view; ui.pick = ui.expand = null },
   report: () => { ui.shared = now() + 6000 },
   phantom: () => { ui.panel = 'PHANTOM' }, letgo: () => { if (canRec()) { ui.panel = ui.open = ui.renaming = null; ui.free = true } }, again: () => ui.free = false, volts: n => { const c = rec.ch[n - 1]; c.phantom = !c.phantom },
-  update: () => { ui.asked = now() }, daily: () => ui.daily = !ui.daily,
+  update: () => { ui.asked = now() }, daily: () => ui.daily = !ui.daily, dailyNo: () => ui.daily = false,
   fine: v => ui.fine += +v, rate: v => { ui.rate = v === '' ? null : +v; newClock() }, hour: () => { if (lost() && !rec.rolling) { skew += 3600000; source.silent(now()) } }, driftreport: () => { ui.sharedDrift = now() + 6000 },
   slate: () => ui.full = 'slate', back: () => { ui.full = null; ui.frozen = null }, edit: () => ui.full = 'edit',
   clap: () => clap(), whole: v => ui.whole = v === '1', now: () => { if (recording() && shown() === cur) addMark(Math.max(0, cur.len - 2)) },
@@ -269,6 +275,15 @@ const actions = {
   pick: id => ui.pick = +id, picked: () => { const d = mark(ui.pick); if (d.src && d.ch.length) ui.expand = null; ui.pick = null }, expand: id => ui.expand = ui.expand === +id ? null : +id,
   del: id => { shown().dist = shown().dist.filter(d => d.id !== +id); ui.expand = null },
   tone: v => { ui.tone = +v; beep() }, dark: v => ui.dark = v === '1',
+  learn: () => { if (fault.mixer && !recording()) { ui.panel = 'LEARN'; Object.assign(learn, { want: null, say: '', bad: false, heard: '', sure: null }) } }, learned: () => ui.panel = null,
+  want: k => { learn.want = learn.want === k ? null : k; learn.say = '' }, unlearn: () => { delete learn.map[learn.want]; learn.want = null; learn.say = '' },
+  play: kind => {
+    const k = learn.want, turns = kind !== 'BUTTON', no = learn.used + 1; learn.heard = `${turns ? 'CC' : 'Note'} ${no}, ch 1: ${turns ? 127 : 0}`; learn.bad = false; if (!k) return
+    if (!!roleOf(k)[3] !== turns) { learn.bad = !roleOf(k)[3]; learn.say = learn.bad ? 'That was a fader or knob. Press a button.' : ''; return }
+    learn.used = no; learn.map[k] = no; learn.say = roleName(k) + ' learned.'; learn.heard += '  →  ' + roleName(k)
+    const [r, n] = k.split('-'); learn.want = n && +n < 8 ? r + '-' + (+n + 1) : null
+  },
+  unteach: () => { if (learn.sure && now() < learn.sure) { learn.map = {}; learn.want = learn.sure = null; learn.say = '' } else learn.sure = now() + 3000 },
   shade: () => ui.panel = null, theme: t => ui.theme = t,
   layout: l => { ui.layout = l; ui.open = ui.renaming = null }, outputs: () => { ui.panel = ui.pick = ui.open = ui.renaming = null; ui.layout = ui.layout === 'OUTPUTS' ? ui.channels || 'GRID' : 'OUTPUTS' }, hold: ms => ui.stopHold = +ms,
   rename: n => { if (canRec()) { ui.renaming = +n; ui.newName = rec.ch[n - 1].name } }, unname: () => ui.renaming = null,
@@ -314,13 +329,24 @@ ${level('Fader', 'fader', c.fader, 121, faderText)}${level('Pan', 'pan', c.pan, 
   for (let i = 0; i < shown.length; i += size) rows.push(strips(shown.slice(i, i + size), true))
   return (hidden.length ? `<div class="warn">Signal on hidden channel ${hidden.join(', ')}</div>` : '') + (rows.join('') || '<div style="margin:auto;font-size:18px">No channel is armed</div>')
 }
+function learning() {
+  const k = learn.want, cell = (key, t) => `<button data-a="want:${key}" class="${key === k ? 'now' : learn.map[key] ? 'has' : ''}" aria-label="${roleName(key)}" aria-pressed="${key === k}">${t}</button>`
+  return `<div class="learn"><div class="ask ${k ? 'on' : ''}"><div class="top"><b>${k ? roleName(k) : 'Another controller'}</b><button data-a="learned">Done</button></div>
+${k ? `<span>${k.startsWith('FADER') ? 'Move it slowly from one end to the other.' : roleOf(k)[3] ? 'Turn it slowly clockwise.' : 'Press the button and let go.'}</span>` : learn.say ? '' : '<span>Tap a function below, then use the control you want for it. Nothing reaches the recorder meanwhile.</span>'}${learn.say ? `<strong class="${learn.bad ? 'bad' : ''}">${learn.say}</strong>` : ''}<small>${learn.heard}</small></div>
+<div class="fake" aria-label="Pretend controller"><small>Only in the demo:</small><button data-a="play:FADER">Move a fader</button><button data-a="play:KNOB">Turn a knob</button><button data-a="play:BUTTON">Press a button</button></div>
+<div class="roles">${ROLES.filter(r => r[2]).map(r => `<small>${r[1]}</small><div>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => cell(r[0] + '-' + n, n)).join('')}</div>`).join('')}
+${[ROLES.slice(7, 12), ROLES.slice(12)].map(l => `<div>${l.map(r => cell(r[0], { BACK: '&lt;&lt;', AHEAD: '&gt;&gt;' }[r[0]] || r[1])).join('')}</div>`).join('')}
+<small>The next channel is asked for by itself, so eight faders take one tap. Tap the marked function to stop.</small>
+${k && learn.map[k] ? `<div><button data-a="unlearn">Remove ${roleName(k)}</button></div>` : ''}<div><button data-a="unteach" ${Object.keys(learn.map).length ? '' : 'disabled'}>${learn.sure && now() < learn.sure ? 'Tap again to do it' : 'Clear all'}</button></div></div></div>`
+}
 function panel() {
   const choice = (a, on, g, t, ok = true) => `<button data-a="${a}" class="${on ? 'on' : ''}" ${ok ? '' : 'disabled'}>${g ? glyph(g) : ''}${t}</button>`
   if (ui.panel === 'APPEARANCE') return `<div class="ch">${[['BLACK', 'Black', 'BLACK'], ['WHITE', 'White', 'WHITE'], ['RED', 'Red', 'MOON']].map(([k, t, g]) => choice('theme:' + k, ui.theme === k, g, t)).join('')}</div>
 <div class="ch">${[['ROW', '1 x 8'], ['GRID', '2 x 4'], ['ARMED', 'Armed']].map(([k, t]) => choice('layout:' + k, ui.layout === k, k, t, !recording() || k === 'OUTPUTS' || k === ui.layout || (ui.layout === 'OUTPUTS' && k === ui.channels))).join('')}</div>`
-  if (ui.panel === 'SETTINGS') return `<div style="display:flex;justify-content:space-between;align-items:center"><h3>How long to hold STOP</h3>${logo}</div><div class="ch">${[0, 500, 1000, 2000].map(m => choice('hold:' + m, ui.stopHold === m, '', `<b style="font-size:${m ? 20 : 15}px">${m ? m / 1000 + ' s' : 'Instant'}</b>`)).join('')}</div>
-<h3>Digital slate: sound of the clap</h3><div class="ch">${[['SINE', '1 kHz'], ['SINE3', '3 kHz'], ['SWEEP', '2–4 kHz']].map(([g, t], i) => `<button data-a="tone:${i}" class="${ui.tone === i ? 'on' : ''}" aria-label="${t}">${glyph(g, 26)}<span style="font-size:12px">${t}</span></button>`).join('')}</div>
-<h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${ui.daily}">Check once a day</button></div>
+  if (ui.panel === 'SETTINGS') return (ui.daily === null ? `<div id="updateAsk" style="border:2px solid var(--dim);border-radius:10px;padding:12px;display:grid;gap:8px"><b style="font-size:17px">Check for updates?</b><span style="font-size:15px">Once a day, when you open it, Liuku can read on liuku.app which version is newest. It sends only its own name. You can change this below.</span><div class="ch two"><button data-a="daily" style="min-height:48px">Yes, once a day</button><button data-a="dailyNo" style="min-height:48px">No</button></div></div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center"><h3>How long to hold STOP</h3>${logo}</div><div class="ch">${[0, 500, 1000, 2000].map(m => choice('hold:' + m, ui.stopHold === m, '', `<b style="font-size:${m ? 20 : 15}px">${m ? m / 1000 + ' s' : 'Instant'}</b>`)).join('')}</div>
+<h3>Digital slate: sound of the clap</h3><div class="ch">${[['SINE', '1 kHz'], ['SINE3', '3 kHz'], ['SWEEP', '2–4 kHz'], ['SLATE', 'Clapper']].map(([g, t], i) => `<button data-a="tone:${i}" class="${ui.tone === i ? 'on' : ''}" aria-label="${t}">${glyph(g, 26)}<span style="font-size:12px">${t}</span></button>`).join('')}</div>
+<h3>MIDI controller</h3><div class="ch"><button data-a="learn" style="min-height:52px" ${fault.mixer ? '' : 'disabled'}><b style="font-size:15px">Teach the controls</b><span style="font-size:12px;color:var(--dim)">${fault.mixer ? 'For other mixers and controllers' : 'Plug in a USB MIDI mixer or controller first.'}</span></button></div>
+<h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${!!ui.daily}">Check once a day</button></div>
 <span style="color:var(--dim);font-size:13px" role="status">${ui.asked === null ? 'Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.' : now() < ui.asked + 1000 ? 'Checking…' : 'You have the newest version.'}</span>`
   if (ui.panel === 'PHANTOM') { const c = rec.ch[(ui.open || 1) - 1]
     return `<h3>Channel ${c.n}: 48 V is ${c.phantom ? 'ON' : 'off'}</h3><span>Phantom power can only be changed in the recorder's own INPUT menu, and that menu is closed while Liuku is connected. Let go of the recorder, change it there, and connect again.</span><button class="btn" data-a="letgo" ${canRec() ? '' : 'disabled'}>Let go of the recorder</button>${canRec() ? '' : '<small>Not during a take.</small>'}` }
@@ -339,7 +365,7 @@ const HELP = [
   ['#icons [data-a="panel:EAR"]', 'Ear: disturbances', 'Opens the timeline, where you mark noises such as a plane or rustling clothes. The number shows how many still have no source chosen.'],
   ['#icons [data-a="panel:PEN"]', 'Pen: notes', 'Opens the note for this take, and the list of earlier takes.'],
   ['#icons [data-a="panel:APPEARANCE"]', 'Half circle: appearance', 'Choose a black, white or red screen, and how the channels are shown.'],
-  ['#icons [data-a="panel:SETTINGS"]', 'Gear: settings', () => 'How long STOP is held, the sound of the slate, and updates.' + (recording() ? ' Locked now: a test tone would end up in the recording.' : ' Locked while recording, as a test tone would end up in the recording.')],
+  ['#icons [data-a="panel:SETTINGS"]', 'Gear: settings', () => 'How long STOP is held, the sound of the slate, your MIDI controller, and updates.' + (recording() ? ' Locked now: a test tone would end up in the recording.' : ' Locked while recording, as a test tone would end up in the recording.')],
   ['#icons [data-a="panel:SLATE"]', 'Clapperboard: digital slate', 'Turns the phone into a slate with running timecode, to hold in front of the camera.'],
   // Recording bar
   ['#time', 'Length of the take', 'Hours, minutes and seconds, written as on the recorder. Counts while the recorder is recording. A running counter is the proof that sound is being saved.'],
@@ -390,8 +416,9 @@ const HELP = [
   ['[data-a="layout:ARMED"]', 'Armed', 'Only the channels that are recorded, enlarged.'],
   // Settings
   ['[data-a="hold:0"]', 'STOP: instant', 'For the daring. Stops at the touch, so a stray touch can end a take.'], ['[data-a^="hold:"]', 'How long to hold STOP', 'Longer is safer, shorter is quicker. 0.5 s is enough for most.'],
-  ['[data-a="tone:0"]', 'Slate sound: 1 kHz', 'The standard tone in many places. A small phone speaker is weaker at this pitch, so it does not carry as far as 3 kHz.'],
-  ['[data-a="tone:1"]', 'Slate sound: 3 kHz', 'The normal choice. Phone speakers are strong at this pitch, camera microphones are made for speech, which reaches up here too, and traffic and wind are mostly lower. Much higher tones are easily blocked by a hand.'],
+  ['[data-a="tone:0"]', 'Slate sound: 1 kHz', 'The normal choice, and the standard tone in many places. A small phone speaker is weaker at this pitch, so try 3 kHz if the camera does not hear it well.'],
+  ['[data-a="tone:1"]', 'Slate sound: 3 kHz', 'Carries further than 1 kHz. Phone speakers are strong at this pitch, camera microphones are made for speech, which reaches up here too, and traffic and wind are mostly lower. Much higher tones are easily blocked by a hand.'],
+  ['[data-a="tone:3"]', 'Slate sound: classic clapper', 'Two pieces of wood. It starts at full strength, so the start is easy to find in the edit. It is very short, and can be harder to hear at a distance than the tones.'],
   ['[data-a="tone:2"]', 'Slate sound: rising, 2 to 4 kHz', 'Choose this if the other two are not heard well enough. Echoes from walls can cancel a single tone where the camera stands, but seldom the whole rise. It sounds a little odd, but it gives a clear point to sync to.'],
     ['[data-a^="dark:"]', 'Slate colours', 'White text on black, or black text on white.'],
   // Disturbances
@@ -416,11 +443,21 @@ const HELP = [
   ['#sst', 'Clock', '"In sync": follows the recorder. "Runs by itself": no contact, the phone keeps the time. "Frozen": stopped by a clap.'], ['.st .r', 'REC', 'The recorder has confirmed that it is recording.'],
   ['.clap', 'CLAP', 'Plays the slate sound, flashes the screen and freezes the timecode, all at once. That moment is both seen and heard. Point the phone\'s speaker at the camera, and do not cover it. Press again to run on. The volume keys do the same.'],
   ['[data-a=update]', 'Check for updates', 'Asks liuku.app which version is newest. If there is a newer one, it is shown at the top of the settings and the gear gets a blue dot. The browser downloads it, and Android asks before it installs. The demo only pretends to ask.'],
+  ['#updateAsk', 'Check for updates?', 'Asked until you have answered. Before that, the app never goes online by itself.'],
   ['[data-a=daily]', 'Check once a day', 'The app looks by itself when it is opened, at most once a day. Without internet nothing is said. Turn it off if the app should never use the internet by itself.'],
   ['.film', 'Frame rate', 'Pictures per second, in a frame of film. The sign tells where it comes from. Chain: the recorder. Broken chain: the recorder, which is not connected now. Person: set by hand. Red: not the same as the recorder.'],
   ['[data-a^="rate:"]', 'Choose frame rate', '"From recorder" is right nearly always. Set it by hand only if the recorder does not tell it.'],
   ['#drift', 'Drift report', 'How far the phone\'s clock ran ahead of or behind the recorder\'s while they were apart: in milliseconds, in frames, in ppm (millionths) and for each hour. The figure after ± is how uncertain the measurement is.'],
   ['[data-a=driftreport]', 'Share drift reports', 'Sends the reports as text, for example by e-mail.'], ['[data-a=hour]', 'Let 1 hour pass', 'Only in the demo. Lose contact, let an hour or two pass, and take up contact again. After about 12 seconds the drift is shown.'],
+  ['[data-a=learn]', 'Teach the controls', 'For MIDI mixers and controllers other than the M-VAVE SMC-Mixer. You choose a function and move the control you want for it. The app remembers one layout for each controller. Greyed out when no controller is plugged in.'],
+  ['[data-a=learned]', 'Done', 'Closes the teaching. The controls work the recorder again.'],
+  ['.learn .fake *, .learn .fake', 'Pretend controller', 'Only in the demo. In the app you use the faders, knobs and buttons on your own controller.'],
+  ['.learn .ask', 'What to do now', 'Which control to use, what was learned last, and the message that came from the controller. If nothing is shown at the bottom when you move something, nothing reaches the phone.'],
+  ['[data-a^="want:FADER"], [data-a^="want:PAN"], [data-a^="want:TRIM"]', 'Fader, pan and trim for each channel', 'Tap a number, then move the control. The next channel is asked for by itself. A thick frame means learned. A knob with ends does nothing until it meets the recorder\'s value, so the sound never jumps.'],
+  ['[data-a^="want:KNOB"]', 'Knobs set trim or pan', 'Two buttons that change what the pan knobs do, for controllers with only one row of knobs.'],
+  ['[data-a^="want:SHOW"]', 'Open channel', 'A button that shows the channel large on the phone. Its light tells about 48 V and about a fader out of step.'],
+  ['[data-a^="want:"]', 'Function for a button', 'Tap the function, then press the button you want for it. A fader is never accepted here, so that REC cannot end up on one by mistake. A button with a light is lit by the app, if the controller allows it.'],
+  ['[data-a=unlearn]', 'Remove', 'This function gets no control.'], ['[data-a=unteach]', 'Clear all', 'Forgets all controls. Takes two taps.'],
   ['.logo', 'Name and version', 'Which version of the app this is.'],
   ['[data-a^="fine:"], #fine', 'Fine adjustment', 'Moves the slate\'s clock by thousandths of a second, if a test film shows that it is early or late.'], ['#claps', 'Claps', 'When each clap was made, and in which take.'],
   ['[data-t^="field:"]', 'Slate text', 'Shown on the slate until you change it.'], ['.edit .btn', 'OK', 'Back to the slate. What you wrote is already saved.'],
@@ -441,14 +478,15 @@ const PAGES = {
   EAR: ['Disturbances', 'Mark where a noise happened right away. Say what it was and which microphones it hit later, when there is time.'],
   pick: ['Channel picker', 'Which microphones were disturbed? The buttons lie as on the recorder: 1 to 4 above, 5 to 8 below.'],
   PEN: ['Notes', 'The note for this take, and all earlier takes.'], APPEARANCE: ['Appearance', 'Upper row: colours. Lower row: how channels are shown. It changes at once, also during a take.'],
-  SETTINGS: ['Settings', 'How long to hold STOP, the sound of the slate, and updates. In the app, connecting and the Bluetooth log are here too.'], SIMULATOR: ['Simulated faults', 'Only for trying the app. It will not be in the finished one.'],
+  SETTINGS: ['Settings', 'How long to hold STOP, the sound of the slate, your MIDI controller, and updates. In the app, connecting and the Bluetooth log are here too.'], SIMULATOR: ['Simulated faults', 'Only for trying the app. It will not be in the finished one.'],
+  LEARN: ['Teach the controls', 'Choose what each fader, knob and button on your own MIDI controller does. Nothing reaches the recorder while this is open, and it closes if a take begins.'],
   PHANTOM: ['Phantom power', 'Whether 48 volts are on for this input, and how to change it.'], free: ['Let go of the recorder', 'The recorder\'s own menu can be used now. Liuku shows nothing new until you connect again.'],
   unplug: ['Unplug picture', 'Shows that the cable may be pulled out before you carry the phone to the camera.'], slate: ['Digital slate', 'Hold it in front of the camera at the start of a take and press CLAP.'], edit: ['Slate text', 'What stands on the slate besides scene, take and frame rate.'],
 }
 let asking = false, asked = null
 const helpText = h => typeof h[2] === 'function' ? h[2]() : h[2]
 const page = () => ui.full || (ui.panel === 'EAR' && ui.pick ? 'pick' : ui.panel) || (ui.free ? 'free' : ui.renaming ? 'rename' : ui.layout === 'OUTPUTS' ? 'OUTPUTS' : ui.open ? 'open' : 'main')
-const ROOTS = { PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', APPEARANCE: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
+const ROOTS = { LEARN: '.learn', PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', APPEARANCE: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
 function legend() { // every part that can be seen on this page
   const at = page(), root = document.querySelector(ROOTS[at]), said = new Set(); if (!root) return
   $('lt').textContent = PAGES[at][0]; $('lp').textContent = PAGES[at][1]
@@ -556,12 +594,17 @@ function film() {
   const by = ui.rate !== null ? 'user' : lost() ? 'held' : 'rec', bad = slateRate() !== source.rate
   return `<span class="film ${bad ? 'bad' : ''}" role="img" aria-label="${slateRate().label} frames per second, ${{ rec: 'from the recorder', held: 'from the recorder, which is not connected now', user: 'set by you' }[by]}"><i>${slateRate().label}</i><svg width="18" height="18" viewBox="0 0 24 24">${{ rec: CHAIN, held: CHAIN + '<path d="M4 4l16 16"/>', user: '<circle cx="12" cy="7.500" r="4.200"/><path d="M4 21a8 7 0 0 1 16 0"/>' }[by]}</svg></span>`
 }
-const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>0.6.1</small></div>'
+const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>0.7.0</small></div>'
 let audio
 function beep() {
   try {
     audio ||= new AudioContext(); audio.resume()
     const t = audio.currentTime, len = .08, g = audio.createGain(); g.connect(audio.destination); g.gain.setValueAtTime(.4, t)
+    if (ui.tone === 3) { // two pieces of wood, as in the app
+      const n = Math.round(audio.sampleRate * .08), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0), o = audio.createBufferSource()
+      for (let i = 0; i < n; i++) { const s = i / audio.sampleRate; d[i] = ((Math.random() * 2 - 1) * Math.exp(-s / .003) + [[1150, .7, .012], [1900, .6, .009], [2900, .5, .006]].reduce((a, [hz, v, f]) => a + v * Math.cos(2 * Math.PI * hz * s) * Math.exp(-s / f), 0)) / 2.8 * Math.min(1, s / .0002) }
+      o.buffer = b; o.connect(g); o.start(t); return
+    }
     const o = audio.createOscillator(); if (ui.tone < 2) o.frequency.value = [1000, 3000][ui.tone]; else { o.frequency.setValueAtTime(2000, t); o.frequency.linearRampToValueAtTime(4000, t + len) } o.connect(g); o.start(t); o.stop(t + len)
   } catch {}
 }
@@ -616,7 +659,7 @@ function draw() {
   }
   rec.ch.forEach(c => { c.meter = c.n === 8 ? 0 : Math.max(0, Math.min(127, Math.round(52 + 38 * Math.sin(t / 1000 * 2.1 + c.n * 1.7) + 14 * Math.sin(t / 1000 * 9 + c.n)))); if (c.meter >= 25) c.at = t; seen[c.n] = c.at && t - c.at <= 3000 })
   if (ui.layout !== 'OUTPUTS') ui.channels = ui.layout
-  if (on && ui.panel === 'SETTINGS') ui.panel = null
+  if (on && (ui.panel === 'SETTINGS' || ui.panel === 'LEARN') || ui.panel === 'LEARN' && !fault.mixer) ui.panel = null
   if (on || l) ui.renaming = null
   if (l) ui.free = false
   if (rec.rolling || l) ui.recAt = null
@@ -635,10 +678,11 @@ function draw() {
   put('area', area())
   for (const w of $('area').querySelectorAll('[data-m]')) { const v = l ? 0 : rec.ch[w.dataset.m - 1].meter / 127
     w.innerHTML = v ? [[0, .7, 'low'], [.7, .92, 'mid'], [.92, 1, 'high']].map(([a, b, c]) => v > a ? `<div style="background:var(--${c});bottom:${a * 100}%;height:calc(${(Math.min(v, b) - a) * 100}% - 1px)"></div>` : '').join('') : '' }
-  put('top', (l ? `<div id="over"><span style="opacity:.45">${glyph('BLUETOOTH_OFF', 190)}</span><b>No contact. The recorder may still be recording.</b></div>` : '') + (ui.panel === 'EAR' ? disturbances() : ui.panel === 'PEN' ? notes() : ui.panel ? `<div id="shade" data-a="shade"><div id="panel" class="${ui.panel === 'SETTINGS' ? 'set' : ''}" data-a="">${panel()}</div></div>` : ''))
+  put('top', (l ? `<div id="over"><span style="opacity:.45">${glyph('BLUETOOTH_OFF', 190)}</span><b>No contact. The recorder may still be recording.</b></div>` : '') + (ui.panel === 'EAR' ? disturbances() : ui.panel === 'PEN' ? notes() : ui.panel === 'LEARN' ? learning() : ui.panel ? `<div id="shade" data-a="shade"><div id="panel" class="${ui.panel === 'SETTINGS' ? 'set' : ''}" data-a="">${panel()}</div></div>` : ''))
   const button = (a, g, text, sel) => `<button data-a="${a}" class="${sel ? 'on' : ''}" aria-pressed="${sel}" ${l ? 'disabled' : ''}>${glyph(g, 22)}${text}</button>`
   put('marks', button('circle', 'CIRCLE', 'Circle', cur.circled) + button('note:NG', 'CROSS', 'NG', cur.note.includes('NG')) + button('note:ROOM TONE', 'QUIET', 'Room tone', cur.note.includes('ROOM TONE')) +
     `<button data-h="false" ${canRec() ? '' : 'disabled'}>${glyph('FALSE_TAKE', 22)}${t < ui.hint ? 'Hold 3 s' : 'False take'}<div class="fill"></div></button>`)
+  $('marks').style.display = ui.panel === 'LEARN' ? 'none' : ''
   put('zone', `<button id="rec" class="${waited >= 0 && !late ? 'wait' : ''}" data-a="rec" aria-label="Record" ${canRec() ? '' : 'disabled'}>REC</button><p class="${late || stopLate ? 'y' : waiting ? 'w' : ''}">${l || ui.free ? 'No contact: REC and STOP do not work' : waiting ? 'Confirming connection…' : late ? 'REC not confirmed' : stopLate ? 'STOP not confirmed' : ''}</p>
 <button id="stop" class="${held >= 0 && !stopLate ? 'wait' : ''}" data-h="stop" aria-label="Stop${ui.stopHold ? `, hold for ${ui.stopHold / 1000} seconds` : ''}" ${on ? '' : 'disabled'}><div class="fill"></div><span>STOP</span>${on && ui.stopHold ? `<em>hold for ${ui.stopHold / 1000}s</em>` : ''}</button>`)
   if (hold) {

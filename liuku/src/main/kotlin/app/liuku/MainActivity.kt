@@ -19,7 +19,8 @@ import android.content.pm.PackageManager
 import androidx.core.view.*
 import androidx.activity.result.contract.ActivityResultContracts
 import app.liuku.core.SimulatedDriver
-import io.github.f8ncontrol.core.SurfaceEvent
+import io.github.f8ncontrol.core.Midi
+import io.github.f8ncontrol.core.smcEvent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -31,8 +32,9 @@ class LiukuViewModel(app: Application) : AndroidViewModel(app) {
     }
     val connection = Connection(app, ui)
     private val mixer = UsbMixer(app, { connection.note("MIDI", it) }, ui::plug) { e ->
-        if (e !is SurfaceEvent.Fader) connection.note("MIDI", e.toString())
-        ui.surface(e)
+        // Faders would fill the log.
+        if (e.kind == Midi.Kind.NOTE || e.kind == Midi.Kind.PROGRAM || e.kind == Midi.Kind.CC && (e.value == 0 || e.value == 127 || smcEvent(e) != null)) connection.note("MIDI", e.toString())
+        ui.receive(e)
     }
     init {
         ui.updates = Updates(app.getSharedPreferences("settings", Context.MODE_PRIVATE), BuildConfig.VERSION_CODE, "Liuku", "liuku.app")
