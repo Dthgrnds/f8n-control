@@ -56,7 +56,7 @@ Read through `recorder.txt`, and send it only if you are happy with it.
 - **We get** only what you send: the report from step 1, which also tells your phone's model and Android version, and `recorder.txt`. Both hold the recorder's Bluetooth data with times, and can hold
   file and project names from its card. The app and the tool leave out Bluetooth addresses, serial numbers, pairing keys, and all other devices.
 - **We use it** only to make the apps work with your model. Logs are not published. What we learn about the recorder is, without your name.
-- **To delete it**, write to hello@samtaka.app and say what you sent. On Discord you can also remove your own message.
+- **To delete it**, write to hello@liuku.app and say what you sent. On Discord you can also remove your own message.
 - **On your side**, afterwards: delete the bug report and `recorder.txt`, set the Bluetooth log to off in the developer options, turn off USB
   debugging, and turn Bluetooth off and on.
 
@@ -65,4 +65,4 @@ Read through `recorder.txt`, and send it only if you are happy with it.
 First the app only **reads** from your model: level, time, battery. REC comes only after a log from that model has shown how it is done. The table
 says "Not tested" until somebody has confirmed it on a real recorder.
 
-Send the report from step 1 to listening@liuku.app, and the log from step 2 to hello@samtaka.app, or as a private message on Discord: https://discord.gg/vY9xqfrtb. Please do not post logs in an open channel.
+Send the report from step 1 to listening@liuku.app, and the log from step 2 to hello@liuku.app, or as a private message on Discord: https://discord.gg/vY9xqfrtb. Please do not post logs in an open channel.
