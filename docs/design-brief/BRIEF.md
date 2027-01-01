@@ -56,6 +56,7 @@ This file is written for a UI designer and for an AI assistant working with the 
 | `strings.csv` | The app's texts in English and Swedish. |
 | `icons/` | The 44 present symbols as SVG |
 | `app-icon.png` | The app icon, new in 0.6.1 |
+| `multi-recorder.html` | Draft spec for several recorders with one REC button, with sketches. PLANNED. Open it in a web browser |
 | `icon-rules.pdf` | The rules for the icons, in Swedish |
 
 ### Labels

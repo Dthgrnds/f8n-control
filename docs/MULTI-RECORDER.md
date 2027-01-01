@@ -5,7 +5,8 @@
 > | Phase | State |
 > |---|---|
 > | 1. Before the F2-BT | Done 2027-01-01: [comparison](PROTOCOL-COMPARE.md), `Device` and `Channel` in `Recorder.kt`, `SimulatedF2.kt`, `tools/btsnoop-one.py`, [capture guide](CAPTURE-F2.md). Simulation only; the log tool has not been tried on a real log |
-> | 2-5 | Waiting for a go-ahead |
+> | 2 | Waits for the F2-BT |
+> | 3-5 | Logic with pretend recorders (`Crew.kt`) and [the spec for the designer](design-brief/multi-recorder.html) done 2027-01-01. Screens not built |
 
 ## Goal
 One Liuku session controls several physical recorders. One REC button can

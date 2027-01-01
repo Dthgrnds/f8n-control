@@ -56,6 +56,9 @@ class Crew(val members: List<Member>) {
             next.forEach { it.session.rec() }
         }
         members.forEach(::judge)
+        // Nobody started, or all were stopped by hand: the take is over, and REC is ready again. Nothing is sent.
+        val following = members.filter { it.follow == Follow.REC }
+        if (following.isNotEmpty() && following.none { it.roll == Roll.STARTING || it.roll == Roll.ROLLING || it.roll == Roll.MAY_BE_RECORDING || it.session.view.paused }) take = null
         take = take?.let { t -> t.copy(started = t.started + members.filter { it.follow == Follow.REC && it.roll == Roll.ROLLING }.map { it.label }) }
     }
 

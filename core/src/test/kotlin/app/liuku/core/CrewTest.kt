@@ -30,6 +30,13 @@ class CrewTest {
         f8.ignoreRec = true; run(1000); crew.rec(); run(1000); assertEquals(0, crew.rolling); run(1000); assertEquals(3, crew.rolling); assertEquals(Roll.NOT_CONFIRMED, crew.main.roll)
     }
 
+    @Test fun recIsReadyAgainWhenNobodyStarted() {
+        f8.ignoreRec = true; f2.forEach { it.refuseRec = true }; run(1000); crew.rec(); run(500); assertNotNull(crew.take)
+        run(4000); assertNull(crew.take); assertEquals(List(4) { Roll.NOT_CONFIRMED }, rolls())
+        f8.ignoreRec = false; f2.forEach { it.refuseRec = false }; run(2000); assertEquals(0, crew.rolling, "never by itself")
+        crew.rec(); run(1000); assertTrue(crew.allRolling)
+    }
+
     @Test fun stopBeforeTheOthersHaveStarted() {
         f8.slow = true; run(1000); crew.rec(); run(300); crew.stop(); run(5000)
         assertEquals(listOf(0, 0, 0), f2.map { it.takes }, "nobody starts after STOP")
