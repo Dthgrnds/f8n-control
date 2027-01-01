@@ -43,7 +43,7 @@ Your phone notes what Zoom's own app and the recorder say to each other, while y
 for your model. Use a card with nothing important on it, and **never touch "format" or "factory reset"**.
 
 **The raw log holds more than the recorder:** other Bluetooth devices, and the full bug report holds much about you and your phone.
-**Never send it to anyone, and not to us.** Run our tool on your own computer. It takes out your recorder only, as plain text:
+**Never send it to anyone, and not to us.** Run our tool, [btsnoop-one.py](../tools/btsnoop-one.py), on your own computer. It takes out your recorder only, as plain text:
 
     python3 btsnoop-one.py bugreport.zip
     python3 btsnoop-one.py bugreport.zip --device 1 -o recorder.txt
