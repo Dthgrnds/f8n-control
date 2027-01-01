@@ -87,7 +87,8 @@ class TakeLog(private val store: TakeStore? = null, private val clock: () -> Lon
             }
             Rolling.STOPPED, Rolling.PLAYING -> {
                 if (open) close()
-                if (current != null && r.rolling == Rolling.STOPPED && r.circled != null && get(current)?.let { it.number == r.take && it.scene == r.scene && it.circled != r.circled } == true) edit(current) { it.copy(circled = r.circled) }
+                val circled = r.circled
+                if (current != null && r.rolling == Rolling.STOPPED && circled != null && get(current)?.let { it.number == r.take && it.scene == r.scene && it.circled != r.circled } == true) edit(current) { it.copy(circled = circled) }
             }
             null -> if (open) grow(step, 0)
         }

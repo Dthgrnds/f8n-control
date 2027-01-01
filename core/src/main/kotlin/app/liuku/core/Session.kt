@@ -15,7 +15,6 @@ enum class Answer {
 /** What the screens show and may do. All rules about trust in the data live here. */
 data class View(
     val recorder: Recorder = Recorder(),
-    val link: Link = Link.LOST,
     /** Channels with signal during the last seconds. */
     val signal: Set<Int> = emptySet(),
     val rec: Answer = Answer.NONE,
@@ -25,6 +24,7 @@ data class View(
     val muted: Set<Int> = emptySet(),
     val name: Answer = Answer.NONE,
 ) {
+    val link get() = recorder.device.link
     val lost get() = link == Link.LOST
     val paused get() = !lost && recorder.rolling == Rolling.PAUSED
     /** A take is open, also while it is paused: STOP works and settings stay locked. */
@@ -60,9 +60,9 @@ class Session(val driver: RecorderDriver) {
         val link = monitor.update(now, driver.connected, driver.rssi, driver.lastFrameAt)
         val r = driver.state
         // Old values must never look live.
-        val shown = if (link != Link.LOST) r else r.copy(
-            channels = r.channels.map { it.copy(meter = null, armed = null, pfl = null) },
-            rolling = null, elapsedSeconds = null, timecode = null, power = null, minutesLeft = null)
+        val shown = if (link != Link.LOST) r.device { it.copy(link = link) } else Recorder(
+            r.device.copy(link = link, rolling = null, elapsedSeconds = null, timecode = null, power = null, minutesLeft = null),
+            r.channels.map { it.copy(meter = null, armed = null, pfl = null) }, r.outputs, r.wideFaders)
         if (shown.rolling != Rolling.STOPPED) recAt = null
         if (shown.rolling == null || shown.rolling == Rolling.STOPPED) stopAt = null
         // Raised somewhere else, so no longer muted.
@@ -71,7 +71,7 @@ class Session(val driver: RecorderDriver) {
             val name = shown.channels[n.channel - 1].name
             if (name == n.text || name.isEmpty() && n.text == "${n.channel}" || now - namedAt!! > Tuning.STOP_CONFIRM_MS + 6000) { naming = null; namedAt = null }
         }
-        view = View(shown, link, watch.update(now, shown.channels), answer(recAt, Tuning.REC_CONFIRM_MS), answer(stopAt, Tuning.STOP_CONFIRM_MS), driver.features, mutes.keys.toSet(), answer(namedAt, Tuning.STOP_CONFIRM_MS))
+        view = View(shown, watch.update(now, shown.channels), answer(recAt, Tuning.REC_CONFIRM_MS), answer(stopAt, Tuning.STOP_CONFIRM_MS), driver.features, mutes.keys.toSet(), answer(namedAt, Tuning.STOP_CONFIRM_MS))
         return view
     }
 
