@@ -23,6 +23,7 @@ import io.github.f8ncontrol.core.Midi
 import io.github.f8ncontrol.core.smcEvent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import se.atelje.vag.BreakPass
 
 class LiukuViewModel(app: Application) : AndroidViewModel(app) {
     val ui = UiModel(SimulatedDriver(), app.getSharedPreferences("settings", Context.MODE_PRIVATE), TakeFiles(app)) {
@@ -43,13 +44,14 @@ class LiukuViewModel(app: Application) : AndroidViewModel(app) {
         connection.leave()
         val ear = EarRadio(app)
         ui.listen = Listen(ear, "Liuku ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}", SystemClock::elapsedRealtime).also { ear.events = it }
-        ui.midi = mixer::send
+        ui.midi = { if (!ui.resting) mixer.send(it) }
+        ui.closeBreak = BreakPass::revoke
         val speaker = Speaker(app) { connection.note("INFO", it) }
         ui.play = speaker::play; ui.soundDelay = { speaker.delayMs }
         mixer.start()
         viewModelScope.launch { while (true) { connection.tick(); if (ui.listening) ui.listen?.tick(); ui.tick(SystemClock.elapsedRealtime()); delay(50) } }
     }
-    override fun onCleared() { mixer.stop(); connection.end(); ui.listen?.close() }
+    override fun onCleared() { BreakPass.revoke(); mixer.stop(); connection.end(); ui.listen?.close() }
 }
 
 class MainActivity : ComponentActivity() {
@@ -83,6 +85,7 @@ class MainActivity : ComponentActivity() {
             override fun shareReport(csv: String) = connection.shareReport(csv).also(::startActivity)
             override fun shareText(text: String) = connection.shareText(text).also(::startActivity)
         }
+        model.ui.openBreak = { BreakPass.open(this, model.ui.language != "sv", model.ui::breakOver) }
         model.ui.listen?.let { l ->
             l.permit = { then -> if (allowed) then() else { permitted = then; ask.launch(needed) } }
             l.mail = { subject, report -> connection.mailReport(subject, report).let { try { startActivity(it) } catch (_: ActivityNotFoundException) { startActivity(connection.shareListening(report)) } } }
@@ -122,5 +125,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStart() { super.onStart(); if (!model.ui.recording && model.ui.slating == Slating.NONE) model.ui.updates?.daily(); registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
+    /** When Liuku is in front again the break is over, however it ended, so it can never be left blocked. */
+    override fun onResume() { super.onResume(); if (model.ui.resting) { BreakPass.revoke(); model.ui.breakOver() } }
     override fun onStop() { unregisterReceiver(battery); super.onStop() }
 }

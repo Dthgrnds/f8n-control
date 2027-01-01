@@ -327,6 +327,7 @@ private fun PanelContent(m: UiModel, p: Panel) {
                 LANGUAGES.forEach { (code, name) -> Choice(m.language == code, true, name, Modifier.weight(1f), { m.chooseLanguage(code) }) { Text(name, color = C.ink, fontSize = 15.sp) } }
             }
             m.updates?.let { u -> title(R.string.updates); UpdateArea(u) }
+            BreakEntry(m)
         }
         Panel.PHANTOM -> m.open?.let { n ->
             val on = m.view.recorder.channels[n - 1].phantom; val volts = m.view.recorder.phantomVolts ?: 48
@@ -379,6 +380,16 @@ fun Option(g: Glyph, text: String, on: Boolean, enabled: Boolean, modifier: Modi
 private fun RowScope.ToneStep(on: Boolean, value: String, unit: String, label: String, onClick: () -> Unit) = Choice(on, true, label, Modifier.weight(1f).semantics { contentDescription = label }, onClick) {
     Text(value, color = C.ink, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
     Text(unit, color = C.ink, fontSize = 13.sp, lineHeight = 15.sp, maxLines = 1)
+}
+
+/** The hidden way to Våg, for breaks. */
+@Composable
+private fun BreakEntry(m: UiModel) {
+    var why by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (why && !m.mayRest) Text(stringResource(R.string.break_not_now), color = C.dim, fontSize = 14.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
+        Box(Modifier.heightIn(min = 48.dp).press { if (m.mayRest) m.rest() else why = true }.padding(horizontal = 16.dp), Alignment.Center) { Text("on a break?", color = C.dim, fontSize = 13.sp) }
+    }
 }
 
 /** Tells about a newer version. The browser downloads it, and Android asks before it installs. */

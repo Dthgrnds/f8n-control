@@ -158,3 +158,19 @@ Disturbances (7), notes (7.5) and the digital slate (11) were previews in the de
 - The ear shows how many disturbances have no source.
 - The slate shows the estimated error in ms, from the clock in Samtaka (`demo/clock.js` is a copy).
 - Touching the text on the slate opens a form for production, roll, director and camera.
+
+## On a break? Våg, a hidden groovebox
+
+Våg 1.1 is a module of its own, `vag`, which knows nothing about recorders. "on a break?", small and grey at the bottom of
+settings, is the only way in. There is no icon for it.
+
+- It opens only beside the simulator, chosen by the user and standing still, while no real recorder is connected, looked for
+  or waited for. Anything unknown means no (`UiModel.mayRest`). Liuku never disconnects a recorder to open it, but says what to do.
+- While it is open, Liuku connects to nothing and sends nothing, to recorders or MIDI controllers. If the state changes, Våg is
+  silenced and closed at once (`BreakPass.revoke`).
+- It opens silent, and sounds only after a press. Pause, a lost audio focus or unplugged headphones silence it, and it never
+  starts again by itself. MIDI is left out.
+- Two large red BREAK OVER! buttons are always in sight: at the top and bottom, or left and right when the phone lies down.
+  They stop all sound and lead to Liuku's start, where a recorder is found with one press.
+- The project is kept between breaks in `files/vag/session.vag`. The pass is never saved, so after a restart of the process Våg closes.
+- The metronome clicks on each beat, higher on the first. It is only heard, and is never recorded, saved or exported.

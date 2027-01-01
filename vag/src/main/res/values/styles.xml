@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="VagTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#17B0A8</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:alertDialogTheme">@style/VagDialogBlack</item>
+    </style>
+    <style name="VagDialogBlack" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#47CEC3</item>
+        <item name="android:colorBackground">#15181D</item>
+        <item name="android:colorBackgroundFloating">#15181D</item>
+        <item name="android:textColorPrimary">#F3F5F8</item>
+    </style>
+    <style name="VagDialogPaper" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#006960</item>
+        <item name="android:colorBackground">#F3F1EC</item>
+        <item name="android:colorBackgroundFloating">#F3F1EC</item>
+        <item name="android:textColorPrimary">#0C0F13</item>
+    </style>
+    <style name="VagDialogRed" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#F0382C</item>
+        <item name="android:colorBackground">#160202</item>
+        <item name="android:colorBackgroundFloating">#160202</item>
+        <item name="android:textColorPrimary">#F0382C</item>
+        <item name="android:textColorSecondary">#DB372B</item>
+        <item name="android:textColor">#F0382C</item>
+    </style>
+</resources>

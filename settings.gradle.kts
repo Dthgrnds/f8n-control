@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "f8n-control"
-include(":core", ":app", ":liuku")
+include(":core", ":app", ":liuku", ":vag")

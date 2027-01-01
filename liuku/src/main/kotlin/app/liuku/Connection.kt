@@ -57,8 +57,11 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
     private var seekUntil = 0L
     private val opening get() = mates.values.any { it.wire.linked && !it.driver.connected }
 
-    override fun seek(on: Boolean) { seeking = on; if (on) ui.nearby = emptyList() else seeker.stopFinding(); seekAt = 0 }
+    override val idle get() = wanted == null && !wire.linked && !wire.scanning && mates.isEmpty() && !seeking && !seeker.scanning
+
+    override fun seek(on: Boolean) { if (ui.resting && on) return; seeking = on; if (on) ui.nearby = emptyList() else seeker.stopFinding(); seekAt = 0 }
     override fun add(address: String, name: String) {
+        if (ui.resting) return
         if (!F8nDriver.supports(name)) { ui.mateProblem = R.string.not_supported; return }
         val link = MateLink(address); mates[address] = link
         ui.nearby = ui.nearby.filter { it.first != address }; ui.addMate(address, "", link.driver); seekAt = 0
@@ -89,6 +92,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
 
     /** Searches; joins the recorder used last as soon as it is seen. */
     override fun find() {
+        if (ui.resting) return
         if (!wire.on) { ui.setup = Setup.Problem(R.string.bluetooth_off); return }
         // Before Android 12 a search finds nothing, and says nothing, while location is off.
         if (Build.VERSION.SDK_INT in 28..30 && app.getSystemService(android.location.LocationManager::class.java)?.isLocationEnabled == false) { ui.setup = Setup.Problem(R.string.location_off); return }
@@ -99,6 +103,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
     }
 
     override fun connect(address: String) {
+        if (ui.resting) return
         if ((ui.setup as? Setup.Finding)?.found?.find { it.first == address }?.let { !F8nDriver.supports(it.second) } == true) { end(); ui.setup = Setup.Problem(R.string.not_supported); return }
         wanted = address
         if (address in mates) ui.removeMate(address) // it is the main recorder now

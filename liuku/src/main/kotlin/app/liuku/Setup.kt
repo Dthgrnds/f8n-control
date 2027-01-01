@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.*
 
 /** What the user can do about the connection. */
 interface Links {
+    /** No recorder is connected, looked for or waited for. */
+    val idle: Boolean
     fun find()
     fun connect(address: String)
     fun simulate()

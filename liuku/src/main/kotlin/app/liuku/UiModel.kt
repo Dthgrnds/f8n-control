@@ -83,9 +83,22 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     fun offer(key: String, name: String) { mateProblem = null; if (!mayAddMate) return; if (simulator != null) addMate(key, "", SimulatedF2(seed = key.last().code)) else links?.add(key, name) }
     fun simulatedMate(key: String) = member(key)?.session?.driver as? SimulatedF2
 
-    fun rec() { if (several) { crew.rec(); crewView = crew.view() } else session.rec() }
+    // --- On a break: Våg, a small groovebox. It must never be able to disturb a recording ---
+    /** Våg is open. Until it closes, nothing connects and nothing is sent, to a recorder or to a controller. */
+    var resting by mutableStateOf(false); private set
+    var openBreak: () -> Unit = {}
+    var closeBreak: () -> Unit = {}
+    /** Only beside the simulator, chosen by the user and standing still, with no real recorder connected, looked for or waited for. Whatever is unknown means no. */
+    val mayRest get() = setup == null && simulator?.connected == true && links?.idle == true && !listening && slating == Slating.NONE && learner == null &&
+        !view.lost && view.recorder.rolling == Rolling.STOPPED && !session.view.rec.pending && !session.view.stop.pending && !recording && crewView.members.all { it.roll == Roll.STOPPED }
+    fun rest() { if (resting || !mayRest) return; resting = true; openBreak() }
+    private fun rested() { resting = false; hello(); surface.plug(plugged); ghosts = surface.ghosts }
+    /** BREAK OVER! leads to the start, where a recorder can be connected at once. */
+    fun breakOver() { if (!resting) return; rested(); closePanel(); links?.leave() }
+
+    fun rec() { if (resting) return; if (several) { crew.rec(); crewView = crew.view() } else session.rec() }
     fun stop() { if (several) { crew.stop(); crewView = crew.view() } else session.stop() }
-    fun startOnly(key: String) { member(key)?.let(crew::start); crewView = crew.view() }
+    fun startOnly(key: String) { if (resting) return; member(key)?.let(crew::start); crewView = crew.view() }
     fun stopOnly(key: String) { member(key)?.let(crew::end); crewView = crew.view() }
     val canRec get() = if (several) crewView.canRec else view.canRec
     val canStop get() = if (several) crewView.canStop else view.canStop
@@ -272,6 +285,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     }
     /** Something was moved or pressed on the controller. */
     fun receive(m: Midi) {
+        if (resting) return
         if (sent[m]?.let { clock - it < 100 } == true) return
         val l = learner; val own = map
         if (l == null && surface.motors && m.kind == Midi.Kind.NOTE && m.channel == 0 && m.number in 104..111) { surface.touch(m.number - 104, m.value != 0); return }
@@ -317,7 +331,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     }
     fun plug(on: Boolean) { val gone = plugged && !on; mixerGone = gone && slating == Slating.NONE; plugged = on; mixer = on || simulator != null && !gone; surface.plug(on); ghosts = surface.ghosts }
     fun surface(e: SurfaceEvent) {
-        if (setup != null) return
+        if (setup != null || resting) return
         // The square button shows its channel in the large view, where phantom power is.
         if (e is SurfaceEvent.Button && e.note in Smc.SELECT until Smc.SELECT + 8) show(e.note - Smc.SELECT + 1) else surface.event(e, session, clock)
     }
@@ -355,7 +369,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         val many = several
         surface.recording = if (many) recording else null; surface.rec = if (many) ::rec else null; surface.stop = if (many) ::stop else null
         val l = learner
-        if (l == null) { surface.poll(session, now); ghosts = surface.ghosts } else if (l.poll(now)) { keep(l.map); show(l) }
+        if (resting) Unit else if (l == null) { surface.poll(session, now); ghosts = surface.ghosts } else if (l.poll(now)) { keep(l.map); show(l) }
         if (setup == null) {
             val open = log.open
             log.update(now, if (many) together(next) else next); if (many) log.parts(crew.parts()); fresh()
@@ -371,6 +385,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (!next.canRename) renaming = null
         if (recording && (panel == Panel.SETTINGS || panel == Panel.LEARN || panel == Panel.RECORDERS)) panel = null
         if (panel != Panel.LEARN) endLearn()
+        if (resting && !mayRest) { closeBreak(); rested() }
         if (secondBuzz != 0L && now >= secondBuzz) { secondBuzz = 0; buzz() }
         val transport = if (many) {
             // Once when all record or the take has ended, twice when somebody is missing.

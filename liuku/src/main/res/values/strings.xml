@@ -346,4 +346,5 @@
     <string name="preset_up">Hold F1 and F2 while you turn it on, and choose MCU. The faders follow the recorder.</string>
     <string name="preset_d700">Choose a Mackie Control preset on it. The list came with the controller. The faders follow the recorder.</string>
     <string name="preset_mixface">Use DAW mode over USB, with Ableton Live as type under DAW Port and Type. Knobs pan.</string>
+    <string name="break_not_now">Not beside a recorder. Disconnect it, choose “Try without a recorder” and let it stand still.</string>
 </resources>

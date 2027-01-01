@@ -137,6 +137,7 @@ class PortraitTest : ScreenBase() {
     @Test fun connectingToARecorder() {
         var asked = ""
         m.links = object : Links {
+            override val idle = true
             override fun find() { asked = "find" }
             override fun connect(address: String) { asked = address }
             override fun simulate() { asked = "sim" }
@@ -255,6 +256,7 @@ class PortraitTest : ScreenBase() {
     @Test fun phantomPowerIsShownAndChangedOnTheRecorder() {
         var asked = ""
         m.links = object : Links {
+            override val idle = true
             override fun find() { asked = "find" }
             override fun connect(address: String) {}
             override fun simulate() {}
