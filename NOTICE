@@ -73,5 +73,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
+Zoom FRC-8 Emulator and Zoom FRC-8 Emulator MIDI Mapper, by howardlin551155,
+and the contributors to their discussions
+https://github.com/howardlin551155/Zoom-FRC-8-Emulator
+https://github.com/howardlin551155/Zoom-FRC-8-Emulator-MIDI-Mapper
+
+No license is given there, so no code or text was copied. They are credited for
+the facts about the USB protocol, which docs/USB-FRC8.md describes in our words.
+FRC-8 is a name of Zoom Corporation.
+
+-------------------------------------------------------------------------------
 The Android app contains AndroidX, Jetpack Compose and Kotlin libraries, under
 the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
