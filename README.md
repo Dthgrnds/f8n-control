@@ -20,6 +20,8 @@
 |---|---|---|---|
 | ![Ready](docs/images/liuku-row-black.png) | ![Recording](docs/images/liuku-recording.png) | ![White theme](docs/images/liuku-grid-white.png) | ![Red theme](docs/images/liuku-row-red.png) |
 
+**Do you have a Zoom H2essential, H4essential, H5studio, H6essential or H6studio with a BTA-1?** [Help us support it](docs/TESTERS.md). The first step takes five minutes.
+
 ## Install
 
 1. Open this page on your Android phone (Android 8 or later) and tap **Download the app** above.
