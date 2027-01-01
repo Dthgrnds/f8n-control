@@ -20,7 +20,7 @@
 |---|---|---|---|
 | ![Ready](docs/images/liuku-row-black.png) | ![Recording](docs/images/liuku-recording.png) | ![White theme](docs/images/liuku-grid-white.png) | ![Red theme](docs/images/liuku-row-red.png) |
 
-**Do you have a Zoom H2essential, H4essential, H5studio, H6essential or H6studio with a BTA-1?** [Help us support it](docs/TESTERS.md). The first step takes five minutes.
+**Do you have another recorder with Bluetooth, such as a Zoom F2-BT or an H-series with a BTA-1?** [Help us support it](docs/TESTERS.md). Liuku can listen to it for three minutes, without sending it any commands, and make a report for you to send us.
 
 ### Several recorders (experimental)
 

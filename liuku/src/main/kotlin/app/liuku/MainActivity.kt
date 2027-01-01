@@ -41,13 +41,15 @@ class LiukuViewModel(app: Application) : AndroidViewModel(app) {
         ui.boot = android.provider.Settings.Global.getInt(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0)
         ui.time = { SystemClock.elapsedRealtimeNanos() / 1e6 }
         connection.leave()
+        val ear = EarRadio(app)
+        ui.listen = Listen(ear, "Liuku ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}", SystemClock::elapsedRealtime).also { ear.events = it }
         ui.midi = mixer::send
         val speaker = Speaker(app) { connection.note("INFO", it) }
         ui.play = speaker::play; ui.soundDelay = { speaker.delayMs }
         mixer.start()
-        viewModelScope.launch { while (true) { connection.tick(); ui.tick(SystemClock.elapsedRealtime()); delay(50) } }
+        viewModelScope.launch { while (true) { connection.tick(); if (ui.listening) ui.listen?.tick(); ui.tick(SystemClock.elapsedRealtime()); delay(50) } }
     }
-    override fun onCleared() { mixer.stop(); connection.end() }
+    override fun onCleared() { mixer.stop(); connection.end(); ui.listen?.close() }
 }
 
 class MainActivity : ComponentActivity() {
@@ -65,7 +67,10 @@ class MainActivity : ComponentActivity() {
     /** Before Android 12, searching for Bluetooth devices counts as location. */
     private val needed = if (Build.VERSION.SDK_INT >= 31) arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
     private val allowed get() = needed.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-    private val ask = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (allowed) model.connection.find() else model.connection.denied() }
+    private val ask = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { val then = permitted; permitted = null
+        if (then != null) { if (allowed) then() else model.ui.listen?.denied() } else if (allowed) model.connection.find() else model.connection.denied() }
+    /** What waits for the permission, if it is not the ordinary search. */
+    private var permitted: (() -> Unit)? = null
 
     override fun attachBaseContext(base: Context) { super.attachBaseContext(base); applyOverrideConfiguration(base.chosenLanguage()) }
 
@@ -77,6 +82,11 @@ class MainActivity : ComponentActivity() {
             override fun shareLog() = connection.shareLog().also(::startActivity)
             override fun shareReport(csv: String) = connection.shareReport(csv).also(::startActivity)
             override fun shareText(text: String) = connection.shareText(text).also(::startActivity)
+        }
+        model.ui.listen?.let { l ->
+            l.permit = { then -> if (allowed) then() else { permitted = then; ask.launch(needed) } }
+            l.mail = { subject, report -> connection.mailReport(subject, report).let { try { startActivity(it) } catch (_: ActivityNotFoundException) { startActivity(connection.shareListening(report)) } } }
+            l.share = { startActivity(connection.shareListening(it)) }
         }
         // The recorder used last is looked for at once.
         if (savedInstanceState == null && model.ui.setup == Setup.Start && connection.known != null && allowed) connection.find()

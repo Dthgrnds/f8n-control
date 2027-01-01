@@ -104,6 +104,10 @@ firmware version is then **not known**, although that source calls it the record
    too. An H6studio would then have got the F8n Pro's greeting, which nobody has tried on one. That broke the rule to send only what has been seen.
    **Changed in 0.7.1:** behind the adapter only `B6` and `BA` are sent until the recorder has said that it is an F6 or F8.
 
+## The guess at the F2-BT
+
+`F2Driver.kt` assumes that what is marked *Same* above also holds for the F2-BT. It is tested only against a pretend one and is not used by the app. Nothing in it is to be sent to a real recorder before a capture has shown it.
+
 ## Questions for the F2-BT capture
 
 All of the above, and first: is the service one of these three, and does the packet form `[command][length][data]` hold? [CAPTURE-F2.md](CAPTURE-F2.md) is made to answer them.

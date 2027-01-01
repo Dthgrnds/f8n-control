@@ -175,12 +175,18 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
 
     override fun shareText(text: String): Intent = Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
 
-    private fun share(name: String, type: String, text: String): Intent {
+    /** Opens only email apps, with the report attached. The user sends it, or does not. */
+    fun mailReport(subject: String, report: String): Intent = sending("liuku-listening.txt", "text/plain", report).putExtra(Intent.EXTRA_EMAIL, arrayOf(LISTENING_MAIL)).putExtra(Intent.EXTRA_SUBJECT, subject)
+        .apply { selector = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:")) }
+    fun shareListening(report: String): Intent = share("liuku-listening.txt", "text/plain", report)
+
+    private fun share(name: String, type: String, text: String): Intent = Intent.createChooser(sending(name, type, text), null)
+    private fun sending(name: String, type: String, text: String): Intent {
         val file = File(app.cacheDir, "logs").apply { mkdirs() }.resolve(name)
         file.writeText(text)
         val uri = FileProvider.getUriForFile(app, "app.liuku.files", file)
         val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri(null, uri)
-        return Intent.createChooser(send, null)
+        return send
     }
 }

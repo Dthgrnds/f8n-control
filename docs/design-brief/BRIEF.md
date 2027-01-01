@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 14, 2027-01-01. Describes Liuku 0.8.0.
+Version 15, 2027-01-01. Describes Liuku 0.9.0.
+
+**New since version 14:** "Listen to a recorder", opened from the settings. It is a full screen of its own in five parts: before you begin, choose recorder, five steps, report ready, and the report itself (pictures 52 to 57).
 
 **New since version 13:** several recorders with one REC button, experimental. The screens M-01 to M-05 in `multi-recorder.html` are now built (pictures 44 to 51), and the questions there to the product owner are answered. When the row of recorders leaves too little height, 2 x 4 channels become 1 x 8. Try it in `emulator.html`: "Add three simulated F2-BTs".
 
@@ -52,7 +54,7 @@ This file is written for a UI designer and for an AI assistant working with the 
 | File | Content |
 |---|---|
 | `BRIEF.md` | This document |
-| `screens/` | 51 numbered pictures, all from the Android app except 23, which is from the demo |
+| `screens/` | 57 numbered pictures, all from the Android app except 23, which is from the demo |
 | `emulator.html` | The whole app in a web browser, with a simulated recorder. Open the file; no installation. **Try this before you design.** Press "What is this?" and tap any part to have it explained |
 | `tokens.json` | All colours, sizes and text sizes in use |
 | `strings.csv` | The app's texts in English and Swedish. |

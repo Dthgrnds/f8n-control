@@ -31,6 +31,7 @@ fun LiukuApp(m: UiModel) {
     val c = palettes.getValue(m.theme)
     CompositionLocalProvider(LocalColours provides c, LocalTextStyle provides TextStyle.Default) {
         if (m.slating != Slating.NONE) { SlateLayer(m); return@CompositionLocalProvider }
+        m.listen?.takeIf { m.listening }?.let { ListenScreen(m, it); return@CompositionLocalProvider }
         BackHandler(m.panel != null || m.open != null || m.renaming != null || m.mate != null) { if (m.mate != null) m.mate = null else if (m.renaming != null) m.renaming = null else if (m.panel != null) m.closePanel() else m.open = null }
         Column(Modifier.fillMaxSize().background(c.bg)) {
             BoxWithConstraints(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
@@ -317,6 +318,10 @@ private fun PanelContent(m: UiModel, p: Panel) {
                 Choice(false, true, more, Modifier.fillMaxWidth(), { m.toggle(Panel.RECORDERS) }) { Text(more, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) }
             }
             title(R.string.learn_title); LearnEntry(m)
+            if (m.listen != null) {
+                title(R.string.listen_settings); val open = stringResource(R.string.listen_title)
+                Choice(false, true, open, Modifier.fillMaxWidth(), { m.openListening() }) { Text(open, color = C.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold); Text(stringResource(R.string.listen_settings_help), color = C.dim, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center) }
+            }
             title(R.string.language)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LANGUAGES.forEach { (code, name) -> Choice(m.language == code, true, name, Modifier.weight(1f), { m.chooseLanguage(code) }) { Text(name, color = C.ink, fontSize = 15.sp) } }

@@ -24,6 +24,12 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2027-01-01, version 0.9.0:** listening to recorders that the app does not know (`Listening.kt`, `Listen.kt`, `Ear.kt`, `ListenScreen.kt`), asked for by the user.
+  - **No commands.** `Ear.kt` has no code that writes to a characteristic, and a test checks that. It writes only the standard subscription, which every app needs to get messages.
+  - **What it can hear** is only what the recorder sends to the phone by itself. It cannot hear what Zoom's app sends, so the log in `TESTERS.md` is still needed before REC.
+  - **Report:** services, messages with times, and the tester's words. Bluetooth addresses, other devices and the serial number are left out. It goes by the tester's own email app to listening@liuku.app.
+  - **`F2Driver.kt` is a guess** built on what the F8n Pro and H6studio have in common. The app does not use it, and a test checks that.
+  - Liuku only, as Samtaka has nothing to gain from it.
 - **2027-01-01, version 0.8.0:** several recorders with one REC button, experimental and available before field testing (`Crew.kt`, `Recorders.kt`).
   - **The bar is red when any recorder that follows REC records,** also when the main recorder did not start, and then says "3 of 4" in yellow.
   - **At most four recorders,** the main one and A, B and C, until something else is decided.

@@ -29,6 +29,12 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     var setup by mutableStateOf<Setup?>(null)
     var links: Links? = null
     var updates: Updates? = null
+    /** Listening to a recorder that the app does not know. Shown while [listening]. */
+    var listen: Listen? = null
+    var listening by mutableStateOf(false); private set
+    /** The ordinary connection ends first, so a recording can never depend on it. */
+    fun openListening() { if (recording || listen == null) return; closePanel(); links?.leave(); listening = true }
+    fun closeListening() { listen?.close(); listening = false }
     /** When contact was lost, for the countdown. */
     var lostAt by mutableStateOf<Long?>(null)
     var now by mutableLongStateOf(0L); private set

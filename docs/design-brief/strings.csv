@@ -280,3 +280,43 @@ slate_missing,"%1$d of %2$d, not %3$s","%1$d av %2$d, ej %3$s"
 part_missing,%1$s missing,%1$s saknas
 part_lost,%1$s contact lost,%1$s tappade kontakt
 part_from,%1$s from %2$s,%1$s från %2$s
+listen_settings,Help us support more recorders,Hjälp oss stödja fler inspelare
+listen_settings_help,"For any Bluetooth recorder. Liuku only listens, and you send us a report.","För alla inspelare med Bluetooth. Liuku bara lyssnar, och du skickar en rapport till oss."
+listen_title,Listen to a recorder,Lyssna på en inspelare
+listen_intro,"Liuku connects to your recorder, listens to what it sends, and makes a report that you can email to us. It takes about three minutes.","Liuku ansluter till din inspelare, lyssnar på vad den skickar och gör en rapport som du kan mejla till oss. Det tar ungefär tre minuter."
+listen_safe,"Liuku sends no commands. It cannot start, stop or change anything in the recorder.","Liuku skickar inga kommandon. Appen kan inte starta, stoppa eller ändra något i inspelaren."
+listen_before_card,Put in a card with nothing important on it. You will make one short recording yourself.,Sätt i ett kort utan något viktigt på. Du gör själv en kort inspelning.
+listen_before_apps,"Close the recorder’s own app, and every other app that uses the recorder.",Stäng inspelarens egen app och alla andra appar som använder inspelaren.
+listen_before_on,"Turn on Bluetooth in the recorder. If it needs an adapter, such as the BTA-1, put it in first. Some recorders must be told in their menu to wait for an app.","Slå på Bluetooth i inspelaren. Behöver den en adapter, som BTA-1, sätt i den först. En del inspelare måste ställas in i menyn så att de väntar på en app."
+listen_before_near,Keep the phone within two metres of the recorder.,Håll telefonen inom två meter från inspelaren.
+listen_private,"Nothing leaves the phone until you send it, and you can read all of it first. The report holds the recorder’s name and messages, which can include file and track names, and your phone’s model and Android version. Liuku leaves out Bluetooth addresses and all other devices, and does not ask for the serial number.","Inget lämnar telefonen förrän du skickar det, och du kan läsa allt först. Rapporten har inspelarens namn och meddelanden, som kan innehålla fil- och spårnamn, samt telefonens modell och Android-version. Liuku utelämnar Bluetooth-adresser och alla andra enheter, och frågar inte efter serienumret."
+listen_choose,Choose your recorder,Välj din inspelare
+listen_own,"Choose only a recorder that is yours, or that you may use.","Välj bara en inspelare som är din, eller som du får använda."
+listen_none,No recorder seen yet. Check that its Bluetooth is on and that no other app uses it.,Ingen inspelare syns än. Kontrollera att dess Bluetooth är på och att ingen annan app använder den.
+listen_others,Other devices nearby. Choose one of them only if it is your recorder under another name.,Andra enheter i närheten. Välj en av dem bara om det är din inspelare med ett annat namn.
+listen_opening,Liuku is finding out what the recorder offers. This can take half a minute.,Liuku tar reda på vad inspelaren erbjuder. Det kan ta en halv minut.
+listen_step,Step %1$d of %2$d,Steg %1$d av %2$d
+listen_done,Done,Klart
+listen_cannot,Not possible,Går inte
+listen_count,Messages heard: %1$d,Meddelanden hörda: %1$d
+listen_quiet,Leave the recorder alone for 10 seconds,Låt inspelaren vara i 10 sekunder
+listen_quiet_help,Then tap Done. We see what it says when nothing happens.,Tryck sedan på Klart. Vi ser vad den säger när inget händer.
+listen_rec,Press REC on the recorder itself,Tryck på REC på själva inspelaren
+listen_rec_help,"Tap Done here right after. If its buttons are locked, tap Not possible.","Tryck på Klart här direkt efteråt. Är knapparna låsta, tryck på Går inte."
+listen_sound,Clap three times near the recorder,Klappa tre gånger nära inspelaren
+listen_sound_help,This shows us how it tells the sound level. Then tap Done.,Det visar hur den berättar om ljudnivån. Tryck sedan på Klart.
+listen_stop,Press STOP on the recorder itself,Tryck på STOP på själva inspelaren
+listen_stop_help,Tap Done here right after.,Tryck på Klart här direkt efteråt.
+listen_knob,Change something on the recorder,Ändra något på inspelaren
+listen_knob_help,"For example the input level. Nothing that erases, such as formatting the card. Then tap Done.","Till exempel ingångsnivån. Inget som raderar, som att formatera kortet. Tryck sedan på Klart."
+listen_ready,Thank you. The report is ready,Tack. Rapporten är klar
+listen_got,The recorder sent messages. They tell us a lot.,Inspelaren skickade meddelanden. De säger oss mycket.
+listen_silent,"The recorder said nothing. That is common: many wait for a greeting that we do not know. Please send the report anyway, as it tells how the recorder can be reached.","Inspelaren sa inget. Det är vanligt: många väntar på en hälsning som vi inte känner till. Skicka gärna rapporten ändå, den berättar hur inspelaren kan nås."
+listen_lost,Contact was lost before the last step.,Kontakten bröts före sista steget.
+listen_stopped,Check that the recorder is not still recording.,Kontrollera att inspelaren inte fortfarande spelar in.
+listen_words,"Write the model, the firmware version from its menu, and anything you noticed","Skriv modell, firmwareversion från inspelarens meny och om du märkte något"
+listen_mail,Send by email,Skicka med e-post
+listen_mail_help,"Your email app opens with the report attached, addressed to %1$s. We see your email address, and use it only to answer you.","Din e-postapp öppnas med rapporten bifogad, till %1$s. Vi ser din e-postadress och använder den bara för att svara dig."
+listen_read,Read the report,Läs rapporten
+listen_share,Save or share,Spara eller dela
+listen_again,Listen again,Lyssna igen
