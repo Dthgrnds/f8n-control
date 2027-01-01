@@ -2,6 +2,10 @@
 
 The same list as on https://liuku.app. Add to both for each new version.
 
+## 0.10.0 – 1 January 2027
+
+- There is an Easter egg: Våg, a synthesizer I made. I wanted it on my other phones too, but I wasn't logged in to Discord or anything else on them. So I hid it in Liuku. Now I can just update the app, and there it is.
+
 ## 0.9.0 – 1 January 2027
 
 - Ready-made layouts for 21 MIDI controllers from Akai, Asparion, Behringer, Icon, Korg, midiplus, Novation, PreSonus, Samson and Studiologic. Most are recognised when you plug them in. They are made from the makers' documents and public lists, and have not been tried with real controllers yet.

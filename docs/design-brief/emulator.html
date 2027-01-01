@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Liuku demo @VERSION@</title>
+<title>Liuku demo 0.10.0</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#c9ccd0;color:#111;font:16px/1.45 system-ui,sans-serif}
@@ -80,7 +80,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .tl{margin-top:8px;gap:5px!important}.tl i{width:5px;flex:none}.tl button{min-width:0!important;padding-inline:0!important}
 </style></head><body><main>
 <div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="crew"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
-<aside><h1>Liuku @VERSION@</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
+<aside><h1>Liuku 0.10.0</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
 <p>Press <b>What is this?</b> and tap anything on the phone to have it explained. Press it again to use the phone as normal.</p>
 <p>Takes 1 to 3 are samples. The app keeps notes, disturbances and claps in the phone; here they are gone when the page closes.</p>
 <p>On the slate, the space bar works as the phone's volume key.</p>
@@ -88,9 +88,126 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 <h2 id="lt"></h2><p id="lp"></p><div id="legend"></div>
 <h2>Try a fault</h2><div class="opts" id="faults"></div><p id="fh" role="status" style="margin-top:8px"></p>
 <h2>Differences from the app</h2><p>Upright phone and English only. A USB mixer cannot be connected here; its buttons for STOP, play and mute work with the app. Vibration and the phone's own battery are left out.</p></aside>
-</main><script src="clock.js"></script>
+<script>
+// The same clock as core/src/main/kotlin/slate/core (Rate.kt, TcClock.kt, SimRecorder.kt). Change both.
+// `node web/test.js` checks that they agree.
+const RATES = [
+  ['23.976', 24, 1001 / 24], ['24', 24, 1000 / 24], ['25', 25, 40], ['29.97 ND', 30, 1001 / 30],
+  ['29.97 DF', 30, 1001 / 30, true], ['30 ND', 30, 1000 / 30], ['30 DF', 30, 1000 / 30, true],
+].map(([label, nominal, ms, drop = false]) => ({
+  label, nominal, ms, drop, perDay: drop ? 2589408 : 86400 * nominal,
+  index(h, m, s, f) {
+    const minutes = h * 60 + m, n = (minutes * 60 + s) * nominal + f
+    return drop ? n - 2 * (minutes - Math.floor(minutes / 10)) : n
+  },
+  text(index) {
+    let n = ((index % this.perDay) + this.perDay) % this.perDay
+    if (drop) { const rest = n % 17982; n += 18 * Math.floor(n / 17982) + (rest >= 2 ? 2 * Math.floor((rest - 2) / 1798) : 0) }
+    const s = Math.floor(n / nominal), two = v => String(v).padStart(2, '0')
+    return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}${drop ? ';' : ':'}${two(n % nominal)}`
+  },
+}))
+
+class TcClock {
+  constructor(rate) {
+    Object.assign(this, { rate, samples: [], trips: [], pingAt: null, target: 0, spread: 0, shown: 0, shownAt: 0,
+      lockedAt: null, early: 0, lastSampleAt: null, jumps: 0, calibrationMs: 0 })
+  }
+  get locked() { return this.lockedAt !== null }
+  mature(now) { return this.locked && this.trips.length >= 5 && now - this.lockedAt >= 10000 }
+  anchor() { return this.locked ? { rate: this.rate, at: this.lastSampleAt, target: this.target, spread: this.spread, delay: this.delay() } : null }
+  settled(now) { return this.locked && now - this.lockedAt >= 3000 }
+  ping(now) { this.pingAt = now }
+  pong(now) {
+    if (this.pingAt === null) return
+    this.trips.push({ at: now, offset: now - this.pingAt }); this.pingAt = null
+    while (now - this.trips[0].at > 60000) this.trips.shift()
+  }
+  sample(at, index) {
+    let offset = at - index * this.rate.ms
+    if (this.locked) {
+      const day = this.rate.perDay * this.rate.ms
+      while (offset - this.shown > day / 2) offset -= day
+      while (offset - this.shown < -day / 2) offset += day
+    }
+    this.lastSampleAt = at
+    this.samples.push({ at, offset })
+    while (at - this.samples[0].at > 10000) this.samples.shift()
+    if (this.locked) {
+      const previous = this.target + this.delay()
+      this.early = offset < previous - 150 ? this.early + 1 : 0
+      const recent = this.samples.filter(s => at - s.at <= 1500)
+      const late = at - this.samples[0].at > 1500 && recent.length >= 5 && recent.every(s => s.offset > previous + 150)
+      if (this.early >= 3 || late) {
+        this.samples = late ? recent : this.samples.slice(-3)
+        this.lockedAt = null; this.early = 0; this.jumps++
+      } else if (this.early > 0) return
+    }
+    const lowest = this.samples.map(s => s.offset).sort((a, b) => a - b)
+    this.target = lowest[0] - this.delay()
+    this.spread = lowest.length < 4 ? this.rate.ms : lowest[3] - lowest[0]
+    if (this.lockedAt === null) this.lockedAt = at
+    else if (this.settled(at)) return
+    this.shown = this.target; this.shownAt = at
+  }
+  delay() { return this.trips.length ? Math.min(...this.trips.map(t => t.offset)) / 2 : 15 }
+  exact(now) { return now - this.shown + this.calibrationMs }
+  index(now) {
+    const step = Math.max(0, now - this.shownAt) * 0.005
+    this.shown += Math.min(step, Math.max(-step, this.target - this.shown))
+    this.shownAt = now
+    return Math.floor(this.exact(now) / this.rate.ms)
+  }
+  error(now) {
+    if (!this.locked) return null
+    const e = { radio: this.delay(), measured: this.trips.length > 0, spread: this.spread,
+      drift: Math.max(0, now - this.lastSampleAt) * 30e-6, correcting: Math.abs(this.target - this.shown) }
+    e.total = e.radio + e.spread + e.drift + e.correcting
+    return e
+  }
+}
+
+/** The same as Drift.kt. Positive when the phone runs fast. Null if the frame rates differ. */
+function driftBetween(before, after, backAt) {
+  if (before.rate !== after.rate || backAt <= before.at) return null
+  const day = before.rate.perDay * before.rate.ms, away = backAt - before.at
+  let d = (after.target - before.target) % day
+  if (d > day / 2) d -= day; if (d < -day / 2) d += day
+  const uncertain = before.spread + after.spread + Math.abs(before.delay - after.delay) + 3, ppm = d / away * 1e6
+  return { rate: before.rate, away, drift: d, uncertain, ppm, ppmUncertain: uncertain / away * 1e6, frames: d / before.rate.ms, msPerHour: ppm * 3.6,
+    framesPerHour: ppm * 3.6 / before.rate.ms, msPerFrame: before.rate.ms / Math.abs(ppm) * 1e6, msForGoodResult: uncertain / 2e-6,
+    changed: Math.abs(d) > 150 + away * 300e-6, clear: Math.abs(d) > uncertain }
+}
+
+/** A recorder and a radio link with known faults. */
+class SimRecorder {
+  constructor(rate, startIndex) { Object.assign(this, { rate, minDelay: 8, jitter: 25, loss: 0.05, ppm: 8, base: startIndex * rate.ms, start: null, nextSend: 0, air: [] }) }
+  truthMs(now) { return this.base + now * (1 + this.ppm * 1e-6) }
+  truth(now) { return ((Math.floor(this.truthMs(now) / this.rate.ms) % this.rate.perDay) + this.rate.perDay) % this.rate.perDay }
+  jam(ms) { this.base += ms }
+  /** Nobody listens until then, so nothing is sent. */
+  silent(now) { this.air = []; this.nextSend = Math.max(this.nextSend, now) }
+  /** Changes the drift without making the timecode jump. */
+  drift(now, ppm) { this.base += now * (this.ppm - ppm) * 1e-6; this.ppm = ppm }
+  delay() {
+    let d = this.minDelay + this.jitter * Math.random() * Math.random()
+    while (Math.random() < this.loss) d += 30
+    return d
+  }
+  arrivals(now) {
+    while (this.nextSend <= now) {
+      this.air.push([Math.max(this.nextSend + this.delay(), this.air.length ? this.air[this.air.length - 1][0] : 0), this.truth(this.nextSend)])
+      this.nextSend += 60 + Math.random() * 30
+    }
+    const here = this.air.filter(a => a[0] <= now)
+    this.air = this.air.filter(a => a[0] > now)
+    return here
+  }
+}
+if (typeof module !== 'undefined') module.exports = { RATES, TcClock, SimRecorder, driftBetween }
+</script>
 <script>{
-const VERSION = '@VERSION@'
+const VERSION = '0.10.0'
 const GLYPHS = {"EAR": ["M6 9.5a5 5 0 0 1 10 0c0 3-3 3.7-3.4 6.3S11.500 20.500 9 20.500 6.300 18.500 6.300 17.500M9 10a2 2 0 0 1 4 0c0 1.200-1.500 1.700-1.500 3M18.300 4.500l2.700-1.500M19 9h3.500M18.300 13.500l2.700 1.500", ""], "PEN": ["M18 10V7l-4-4H4v18h7M7 9h6M7 13h4M13.500 20.500l.8-3 6-6 2.200 2.200-6 6z", ""], "HALF": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18", "M12 3a9 9 0 0 1 0 18z"], "GEAR": ["M12 5.800a6.200 6.200 0 1 0 0 12.400a6.200 6.200 0 0 0 0-12.400M12 9.700a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600M12 2.500v3.300M12 18.200v3.300M2.500 12h3.300M18.200 12h3.300M5.300 5.300l2.300 2.300M16.400 16.400l2.300 2.300M18.700 5.300l-2.300 2.300M7.600 16.400l-2.300 2.300", ""], "SLATE": ["M3 10.500h18V20.500H3zM3 10.500l-.8-3.700L19.700 2.500l.9 3.700L3 10.500M7.300 5.600l2.300 3.200M12.800 4.200l2.300 3.200", ""], "LOCK": ["M8.300 11V8a3.700 3.700 0 0 1 7.400 0v3", "M5.500 11h13v9.500h-13z"], "BLUETOOTH": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200", ""], "BLUETOOTH_OFF": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200M3 3l18 18", ""], "MIXER": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5", ""], "MIXER_OFF": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5M2.500 2.500l19 19", ""], "BATTERY": ["M2.500 8h16.500v8.500H2.500zM21.500 10.700v3", ""], "PHONE": ["M7 2.500h10v19H7zM10.800 18.300h2.400", ""], "SD_CARD": ["M4 2.500h11.500l5 5V21.500H4zM10.700 11.300H8.600a1.500 1.500 0 0 0 0 3.100h.6a1.500 1.500 0 0 1 0 3.100H6.900M13.600 11.300v6.200h1a3.100 3.100 0 0 0 0-6.200z", ""], "CIRCLE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "CROSS": ["M5 5l14 14M19 5L5 19", ""], "QUIET": ["M2 12h4l1.500-2.500 2.500 5 2.500-5 2.500 5 1.500-2.500H22", ""], "FALSE_TAKE": ["M3 6h6l2 2.500h10V19.500H3zM9.300 11.500l5.400 5.400M14.700 11.500l-5.400 5.400", ""], "ROW": ["M3 5v14M5.600 5v14M8.200 5v14M10.800 5v14M13.400 5v14M16 5v14M18.600 5v14M21.200 5v14", ""], "GRID": ["M4 4v6.500M9.300 4v6.500M14.700 4v6.500M20 4v6.500M4 13.500V20M9.300 13.500V20M14.700 13.500V20M20 13.500V20", ""], "ARMED": ["M4 5v14M20 5v14M9.500 17V7h3.300a2.700 2.700 0 0 1 0 5.500H9.500M12.500 12.500l3 4.500", ""], "OUTPUTS": ["M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11", ""], "BLACK": ["", "M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"], "WHITE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "MOON": ["M19 14.500A8 8 0 1 1 10.500 4.200a6.500 6.500 0 0 0 8.500 10.300z", ""]}
 // bg panel line ink dim armed pfl onMark well cap low mid high
 Object.assign(GLYPHS, { // used by the sheets and the slate
@@ -639,7 +756,7 @@ function film() {
   const by = ui.rate !== null ? 'user' : lost() ? 'held' : 'rec', bad = slateRate() !== source.rate
   return `<span class="film ${bad ? 'bad' : ''}" role="img" aria-label="${slateRate().label} frames per second, ${{ rec: 'from the recorder', held: 'from the recorder, which is not connected now', user: 'set by you' }[by]}"><i>${slateRate().label}</i><svg width="18" height="18" viewBox="0 0 24 24">${{ rec: CHAIN, held: CHAIN + '<path d="M4 4l16 16"/>', user: '<circle cx="12" cy="7.500" r="4.200"/><path d="M4 21a8 7 0 0 1 16 0"/>' }[by]}</svg></span>`
 }
-const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>@VERSION@</small></div>'
+const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>0.10.0</small></div>'
 let audio
 function beep() {
   try {

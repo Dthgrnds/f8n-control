@@ -161,8 +161,8 @@ Disturbances (7), notes (7.5) and the digital slate (11) were previews in the de
 
 ## On a break? Våg, a hidden groovebox
 
-Våg 1.1 is a module of its own, `vag`, which knows nothing about recorders. "on a break?", small and grey at the bottom of
-settings, is the only way in. There is no icon for it.
+New in 0.10.0. Våg 1.1 is a module of its own, `vag`, which knows nothing about recorders. It is an Easter egg: there is one
+small way in, no icon, and the public texts do not say where it is.
 
 - It opens only beside the simulator, chosen by the user and standing still, while no real recorder is connected, looked for
   or waited for. Anything unknown means no (`UiModel.mayRest`). Liuku never disconnects a recorder to open it, but says what to do.

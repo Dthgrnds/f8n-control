@@ -14,8 +14,8 @@ android {
         applicationId = "app.liuku" // proposed; permanent once on Google Play
         minSdk = 26
         targetSdk = 35
-        versionCode = 25
-        versionName = "0.9.0"
+        versionCode = 26
+        versionName = "0.10.0"
         resourceConfigurations += listOf("en", "sv")
     }
     val key = File(System.getProperty("user.home"), "Documents/Signeringsnycklar/liuku.properties")

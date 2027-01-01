@@ -1,9 +1,9 @@
 {
-  "versionCode": 25,
-  "version": "0.9.0",
+  "versionCode": 26,
+  "version": "0.10.0",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "Ready-made layouts for 21 MIDI controllers, and a way to help us support more recorders.",
-    "sv": "Färdiga upplägg för 21 MIDI-kontroller, och ett sätt att hjälpa oss stödja fler inspelare."
+    "en": "An Easter egg is hidden in the app.",
+    "sv": "Ett påskägg är gömt i appen."
   }
 }
