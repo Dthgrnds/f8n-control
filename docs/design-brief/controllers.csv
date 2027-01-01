@@ -1,0 +1,265 @@
+﻿Controller,Function,Control on the unit,Check against a photo,Per channel,Light,MIDI message,Set-up,Certainty,Note
+M-VAVE SMC-Mixer,Level,Faders,,Yes,,"Pitch Bend, channels 1-8",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,Pan,Knobs,,Yes,,"CC 16-23, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,Trim,"Same knobs, after Up",,Yes,,"As pan, after the knob switch",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,Arm,Button row 1 (Mackie's REC),Yes,Yes,Lit: armed,"Note 0-7, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,PFL,Button row 2 (Mackie's SOLO),Yes,Yes,Lit: listening,"Note 8-15, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,Mute,M,,Yes,Lit: muted,"Note 16-23, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,Open channel,Square button,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,REC,REC,Yes,,Lit: recording,"Note 95, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,STOP,STOP,Yes,,Lit: stopped,"Note 93, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,PLAY,PLAY,Yes,,Lit: playing,"Note 94, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,<< and >>,"Arrow buttons, left and right: two pairs do the same",Yes,,,"Note 46-47, 91-92, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+M-VAVE SMC-Mixer,Knob switch,"Arrow buttons, up and down",Yes,,,"Note 96-97, channel 1",As it is,Tried,The only one tried with the app: faders and arrow buttons work. Take the print from a photo of the real unit.
+Akai MIDImix,Level,Faders 1-8,,Yes,,"CC 19, 23, 27, 31, 49, 53, 57, 61, channel 1",As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,Pan,Bottom knobs,,Yes,,"CC 18, 22, 26, 30, 48, 52, 56, 60, channel 1",As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,Trim,Top knobs,,Yes,,"CC 16, 20, 24, 28, 46, 50, 54, 58, channel 1",As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,Arm,REC ARM,,Yes,Lit: armed,"Note 3, 6, 9, 12, 15, 18, 21, 24, channel 1",As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,PFL,Hold SOLO and press MUTE,,Yes,,"Note 2, 5, 8, 11, 14, 17, 20, 23, channel 1",As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,Mute,MUTE,,Yes,Lit: muted,"Note 1, 4, 7, 10, 13, 16, 19, 22, channel 1",As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,Open channel,Not available,,Yes,,,As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,REC,Not available,,,,,As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,STOP,Not available,,,,,As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,PLAY,Not available,,,,,As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,<< and >>,Not available,,,,,As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Akai MIDImix,Knob switch,Not available,,,,,As it is,High,"Unused: middle knobs, master fader, BANK, SEND ALL. No REC or STOP: the user can teach two buttons."
+Korg nanoKONTROL,Level,Faders 1-8,,Yes,,"CC 2-6, 8-9, 12, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,Pan,Knobs 1-8,,Yes,,"CC 14-21, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,Trim,Not available,,Yes,,,Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,Arm,Lower button,,Yes,Lit: armed,"CC 33-40, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,PFL,Upper button,,Yes,Lit: listening,"CC 23-30, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,Mute,Not available,,Yes,,,Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,Open channel,Not available,,Yes,,,Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,REC,REC,,,Lit: recording,"CC 44, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,STOP,STOP,,,Lit: stopped,"CC 46, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,PLAY,PLAY,,,Lit: playing,"CC 45, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,<< and >>,<< and >>,,,,"CC 47-48, channel 1",Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL,Knob switch,Not available,,,,,Scene 1,High,Unused: the ninth strip. Whether its lights follow the app is not known.
+Korg nanoKONTROL2,Level,Faders,,Yes,,"CC 0-7, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,Pan,Knobs,,Yes,,"CC 16-23, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,Trim,Not available,,Yes,,,CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,Arm,R,,Yes,Lit: armed,"CC 64-71, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,PFL,S,,Yes,Lit: listening,"CC 32-39, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,Mute,M,,Yes,Lit: muted,"CC 48-55, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,Open channel,Not available,,Yes,,,CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,REC,REC,,,Lit: recording,"CC 45, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,STOP,STOP,,,Lit: stopped,"CC 42, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,PLAY,PLAY,,,Lit: playing,"CC 41, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,<< and >>,<< and >>,,,,"CC 43-44, channel 1",CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Korg nanoKONTROL2,Knob switch,Not available,,,,,CC mode: hold SET MARKER and CYCLE while plugging in,High,"Unused: TRACK, CYCLE and MARKER buttons. Lights need LED mode ""External"" in Korg's editor."
+Samson Graphite MF8,Level,Faders 1-8,,Yes,,"Pitch Bend, channels 1-8",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,Pan,Channel knobs,,Yes,,"CC 16-23, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,Trim,Not available,,Yes,,,Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,Arm,REC,,Yes,Lit: armed,"Note 0-7, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,PFL,SOLO/MUTE,,Yes,Lit: listening,"Note 8-15, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,Mute,"SHIFT, then SOLO/MUTE",,Yes,Lit: muted,"Note 16-23, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,Open channel,Not available,,Yes,,,Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,REC,REC,,,Lit: recording,"Note 95, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,STOP,STOP,,,Lit: stopped,"Note 93, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,<< and >>,<< and >>,,,,"Note 91-92, channel 1",Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Samson Graphite MF8,Knob switch,Not available,,,,,Preset 1,Medium,"SOLO and MUTE share one button, lit red for solo and green for mute. Unused: crossfader, master knob, < and >, function buttons."
+Novation Launch Control,Level,Lower knobs,,Yes,,"CC 41-48, channel 9",Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,Pan,Upper knobs,,Yes,,"CC 21-28, channel 9",Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,Trim,Not available,,Yes,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,Arm,Pads 1-8,,Yes,Lit: armed,"Note 9-12, 25-28, channel 9",Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,PFL,Not available,,Yes,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,Mute,Not available,,Yes,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,Open channel,Not available,,Yes,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,REC,Not available,,,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,STOP,Not available,,,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,PLAY,Not available,,,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,<< and >>,Not available,,,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control,Knob switch,Not available,,,,,Factory template 1,Medium,It has no faders: the lower knobs set the level. No REC or STOP.
+Novation Launch Control XL,Level,Faders,,Yes,,"CC 77-84, channel 9",Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,Pan,Bottom knobs,,Yes,,"CC 49-56, channel 9",Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,Trim,Top knobs,,Yes,,"CC 13-20, channel 9",Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,Arm,Upper button row,,Yes,Lit: armed,"Note 41-44, 57-60, channel 9",Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,PFL,Not available,,Yes,,,Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,Mute,Lower button row,,Yes,Lit: muted,"Note 73-76, 89-92, channel 9",Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,Open channel,Not available,,Yes,,,Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,REC,Not available,,,,,Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,STOP,Not available,,,,,Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,PLAY,Not available,,,,,Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,<< and >>,Not available,,,,,Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control XL,Knob switch,Not available,,,,,Factory template 1,High,"The MK2 should be the same. Unused: middle knobs, buttons at the right. No REC or STOP."
+Novation Launch Control 3,Level,Lower knobs,,Yes,,"CC 21-28, channel 1",A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,Pan,Upper knobs,,Yes,,"CC 13-20, channel 1",A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,Trim,Not available,,Yes,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,Arm,Button row,,Yes,,"CC 37-44, channel 1",A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,PFL,Not available,,Yes,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,Mute,Not available,,Yes,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,Open channel,Not available,,Yes,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,REC,Not available,,,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,STOP,Not available,,,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,PLAY,Not available,,,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,<< and >>,Not available,,,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control 3,Knob switch,Not available,,,,,A custom mode with factory settings,Low,It has no faders. The app does not set its lights. No REC or STOP.
+Novation Launch Control XL 3,Level,Faders,,Yes,,"CC 5-12, channel 1",A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,Pan,Bottom knobs,,Yes,,"CC 29-36, channel 1",A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,Trim,Top knobs,,Yes,,"CC 13-20, channel 1",A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,Arm,Upper button row,,Yes,,"CC 37-44, channel 1",A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,PFL,Not available,,Yes,,,A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,Mute,Lower button row,,Yes,,"CC 45-52, channel 1",A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,Open channel,Not available,,Yes,,,A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,REC,Not available,,,,,A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,STOP,Not available,,,,,A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,PLAY,Not available,,,,,A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,<< and >>,Not available,,,,,A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Novation Launch Control XL 3,Knob switch,Not available,,,,,A custom mode with factory settings,High,"Unused: middle knobs, and all buttons at the left, also its REC and PLAY. The app does not set its lights."
+Behringer X-Touch,Level,Motor faders,,Yes,Moves by itself,"Pitch Bend, channels 1-8",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,Pan,Knobs,,Yes,,"CC 16-23, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,Trim,"Same knobs, after Up",,Yes,,"As pan, after the knob switch",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,Arm,REC,,Yes,Lit: armed,"Note 0-7, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,PFL,SOLO,,Yes,Lit: listening,"Note 8-15, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,Mute,MUTE,,Yes,Lit: muted,"Note 16-23, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,Open channel,SELECT,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,REC,REC,,,Lit: recording,"Note 95, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,STOP,STOP,,,Lit: stopped,"Note 93, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,<< and >>,<< and >>,,,,"Note 91-92, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch,Knob switch,Arrow keys up and down,,,,"Note 96-97, channel 1",MC mode over USB: hold SELECT on channel 1 at power-on,Medium,"Unused: master fader, jog wheel, displays, all other buttons."
+Behringer X-Touch Compact,Level,Motor faders,,Yes,Moves by itself,"Pitch Bend, channels 1-8",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,Pan,Knobs above the faders,,Yes,,"CC 16-23, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,Trim,Not available,,Yes,,,MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,Arm,Mackie's REC,Yes,Yes,Lit: armed,"Note 0-7, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,PFL,SOLO,Yes,Yes,Lit: listening,"Note 8-15, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,Mute,MUTE,Yes,Yes,Lit: muted,"Note 16-23, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,Open channel,SELECT,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,REC,REC,,,Lit: recording,"Note 95, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,STOP,STOP,,,Lit: stopped,"Note 93, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,<< and >>,<< and >>,,,,"Note 91-92, channel 1",MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Compact,Knob switch,Not available,,,,,MC mode: hold MC at power-on,Medium,"Unused: the ninth fader. The three buttons above each fader do arm, PFL and mute. Which is which has to be checked."
+Behringer X-Touch Mini,Level,Knobs 1-8,,Yes,,"CC 16-23, channel 1",MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,Pan,Not available,,Yes,,,MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,Trim,Not available,,Yes,,,MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,Arm,Upper buttons 1-8,,Yes,Lit: armed,"Note 89-90, 40-45, channel 1",MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,PFL,Press a knob,,Yes,,"Note 32-39, channel 1",MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,Mute,Not available,,Yes,,,MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,Open channel,Not available,,Yes,,,MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,REC,Lower button 8,,,Lit: recording,"Note 95, channel 1",MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,STOP,Lower button 6,,,Lit: stopped,"Note 93, channel 1",MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,PLAY,Lower button 7,,,Lit: playing,"Note 94, channel 1",MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,<< and >>,Lower buttons 3 and 4,,,,"Note 91-92, channel 1",MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Behringer X-Touch Mini,Knob switch,Not available,,,,,MC mode: hold MC while plugging in,Medium,"It has one fader only, so the knobs set the level. Unused: the fader, lower buttons 1, 2 and 5, layers A and B. PFL has no light."
+Akai APC40,Level,Track faders 1-8,,Yes,,"CC 7, channels 1-8",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,Pan,Track control knobs,,Yes,,"CC 48-55, channel 1",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,Trim,Not available,,Yes,,,As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,Arm,RECORD ARM,,Yes,Lit: armed,"Note 48, channels 1-8",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,PFL,SOLO/CUE,,Yes,Lit: listening,"Note 49, channels 1-8",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,Mute,ACTIVATOR,,Yes,Lit: muted,"Note 50, channels 1-8",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,Open channel,TRACK SELECTION,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 51, channels 1-8",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,REC,REC,,,Lit: recording,"Note 93, channel 1",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,STOP,STOP,,,Lit: stopped,"Note 92, channel 1",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,PLAY,PLAY,,,Lit: playing,"Note 91, channel 1",As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,<< and >>,Not available,,,,,As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40,Knob switch,Not available,,,,,As it is,High,"Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,Level,Track faders 1-8,,Yes,,"CC 7, channels 1-8",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,Pan,Top knobs,,Yes,,"CC 48-55, channel 1",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,Trim,Not available,,Yes,,,As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,Arm,Record arm,,Yes,Lit: armed,"Note 48, channels 1-8",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,PFL,S,,Yes,Lit: listening,"Note 49, channels 1-8",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,Mute,Number buttons 1-8,,Yes,Lit: muted,"Note 50, channels 1-8",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,Open channel,TRACK SELECT,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 51, channels 1-8",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,REC,RECORD,,,Lit: recording,"Note 93, channel 1",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,STOP,STOP ALL CLIPS,,,Lit: stopped,"Note 81, channel 1",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,PLAY,PLAY,,,Lit: playing,"Note 91, channel 1",As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,<< and >>,Not available,,,,,As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Akai APC40 mkII,Knob switch,Not available,,,,,As it is,High,"It has no STOP, so STOP ALL CLIPS stops the take. Show this clearly. Unused: clip grid, device knobs, master fader, crossfader."
+Icon P1-M,Level,Motor faders,,Yes,Moves by itself,"Pitch Bend, channels 1-8","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,Pan,Knobs,,Yes,,"CC 16-23, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,Trim,"Same knobs, after Up",,Yes,,"As pan, after the knob switch","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,Arm,REC,,Yes,Lit: armed,"Note 0-7, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,PFL,SOLO,,Yes,Lit: listening,"Note 8-15, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,Mute,MUTE,,Yes,Lit: muted,"Note 16-23, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,Open channel,SEL,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,REC,REC,,,Lit: recording,"Note 95, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,STOP,STOP,,,Lit: stopped,"Note 93, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,<< and >>,REWIND and FAST FORWARD,,,,"Note 91-92, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon P1-M,Knob switch,"Mackie ""Up"" and ""Down""",Yes,,,"Note 96-97, channel 1","DAW 1, set up as Mackie Control",Medium,"Unused: jog wheel, BANK, FLIP, touch screen."
+Icon V1-M and V1-X,Level,Motor faders,,Yes,Moves by itself,"Pitch Bend, channels 1-8","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,Pan,Knobs,,Yes,,"CC 16-23, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,Trim,"Same knobs, after Up",,Yes,,"As pan, after the knob switch","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,Arm,REC,,Yes,Lit: armed,"Note 0-7, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,PFL,SOLO,,Yes,Lit: listening,"Note 8-15, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,Mute,MUTE,,Yes,Lit: muted,"Note 16-23, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,Open channel,SEL,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,REC,"REC, V1-M only",Yes,,Lit: recording,"Note 95, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,STOP,"STOP, V1-M only",Yes,,Lit: stopped,"Note 93, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,PLAY,"PLAY, V1-M only",Yes,,Lit: playing,"Note 94, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,<< and >>,"<< and >>, V1-M only",Yes,,,"Note 91-92, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+Icon V1-M and V1-X,Knob switch,"Mackie ""Up"" and ""Down"", V1-M only",Yes,,,"Note 96-97, channel 1","DAW 1, set up as Mackie Control",Medium,Two units. The V1-X alone has only the eight strips: no REC or STOP.
+PreSonus FaderPort 8,Level,Motor faders,,Yes,Moves by itself,"Pitch Bend, channels 1-8",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,Pan,Not available,,Yes,,,MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,Trim,Not available,,Yes,,,MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,Arm,Mackie's REC,Yes,Yes,Lit: armed,"Note 0-7, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,PFL,SOLO,,Yes,Lit: listening,"Note 8-15, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,Mute,MUTE,,Yes,Lit: muted,"Note 16-23, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,Open channel,SELECT,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,REC,REC,,,Lit: recording,"Note 95, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,STOP,STOP,,,Lit: stopped,"Note 93, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,<< and >>,<< and >>,,,,"Note 91-92, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 8,Knob switch,Not available,,,,,MCU mode: hold the first two SELECT buttons at power-on,Medium,"No knob on each strip, so no pan or trim."
+PreSonus FaderPort 16,Level,Motor faders 1-8,,Yes,Moves by itself,"Pitch Bend, channels 1-8",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,Pan,Not available,,Yes,,,MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,Trim,Not available,,Yes,,,MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,Arm,Mackie's REC,Yes,Yes,Lit: armed,"Note 0-7, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,PFL,SOLO,,Yes,Lit: listening,"Note 8-15, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,Mute,MUTE,,Yes,Lit: muted,"Note 16-23, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,Open channel,SELECT,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,REC,REC,,,Lit: recording,"Note 95, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,STOP,STOP,,,Lit: stopped,"Note 93, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,<< and >>,<< and >>,,,,"Note 91-92, channel 1",MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort 16,Knob switch,Not available,,,,,MCU mode: hold the first two SELECT buttons at power-on,Medium,Strips 9-16 are not used. No knob on each strip.
+PreSonus FaderPort (2018),Level,The one motor fader: channel 1,,Yes,Moves by itself,"Pitch Bend, channels 1-8","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),Pan,Not available,,Yes,,,"MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),Trim,Not available,,Yes,,,"MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),Arm,Arm button: channel 1,Yes,Yes,Lit: armed,"Note 0-7, channel 1","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),PFL,SOLO: channel 1,Yes,Yes,Lit: listening,"Note 8-15, channel 1","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),Mute,MUTE: channel 1,Yes,Yes,Lit: muted,"Note 16-23, channel 1","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),Open channel,Not available,,Yes,,,"MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),REC,REC,,,Lit: recording,"Note 95, channel 1","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),STOP,STOP,,,Lit: stopped,"Note 93, channel 1","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),PLAY,PLAY,,,Lit: playing,"Note 94, channel 1","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),<< and >>,<< and >>,,,,"Note 91-92, channel 1","MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+PreSonus FaderPort (2018),Knob switch,Not available,,,,,"MCU mode: hold NEXT at power-on, then press MUTE",Medium,Controls channel 1 only.
+midiplus UP,Level,Motor faders,,Yes,Moves by itself,"Pitch Bend, channels 1-8","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,Pan,Knobs,,Yes,,"CC 16-23, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,Trim,"Same knobs, after Up",,Yes,,"As pan, after the knob switch","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,Arm,Mackie's REC,Yes,Yes,Lit: armed,"Note 0-7, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,PFL,SOLO,,Yes,Lit: listening,"Note 8-15, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,Mute,MUTE,,Yes,Lit: muted,"Note 16-23, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,Open channel,Select,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,REC,REC,,,Lit: recording,"Note 95, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,STOP,STOP,,,Lit: stopped,"Note 93, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,<< and >>,<< and >>,,,,"Note 91-92, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+midiplus UP,Knob switch,"Mackie ""Up"" and ""Down""",Yes,,,"Note 96-97, channel 1","MCU mode: hold F1 and F2 at power-on, then choose MCU",Medium,"Each strip has Solo, Mute and Select. It may have no arm button: midiplus names none."
+Asparion D700 FT,Level,Motor faders,,Yes,Moves by itself,"Pitch Bend, channels 1-8","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,Pan,Knobs,,Yes,,"CC 16-23, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,Trim,"Same knobs, after Up",,Yes,,"As pan, after the knob switch","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,Arm,Mackie's REC,Yes,Yes,Lit: armed,"Note 0-7, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,PFL,Solo,,Yes,Lit: listening,"Note 8-15, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,Mute,Mute,Yes,Yes,Lit: muted,"Note 16-23, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,Open channel,Select,,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,REC,Depends on the preset,Yes,,Lit: recording,"Note 95, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,STOP,Depends on the preset,Yes,,Lit: stopped,"Note 93, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,PLAY,Depends on the preset,Yes,,Lit: playing,"Note 94, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,<< and >>,Depends on the preset,Yes,,,"Note 91-92, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Asparion D700 FT,Knob switch,Depends on the preset,Yes,,,"Note 96-97, channel 1","A Mackie Control preset, from the list that came with it",Medium,The units can be combined in many ways. Ask the owner for a photo before drawing it.
+Studiologic SL Mixface,Level,Sliders 1-8,,Yes,,"Pitch Bend, channels 1-8","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,Pan,Knobs,,Yes,,"CC 16-23, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,Trim,Not available,,Yes,,,"DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,Arm,"Strip button, in Rec mode",,Yes,Lit: armed,"Note 0-7, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,PFL,"Strip button, in Solo mode",,Yes,Lit: listening,"Note 8-15, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,Mute,"Strip button, in Mute mode",,Yes,Lit: muted,"Note 16-23, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,Open channel,"Strip button, in Select mode",,Yes,Lit: 48 V is on. Blinking: the real fader is out of step with the recorder,"Note 24-31, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,REC,REC,,,Lit: recording,"Note 95, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,STOP,STOP,,,Lit: stopped,"Note 93, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,PLAY,PLAY,,,Lit: playing,"Note 94, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,<< and >>,<< and >>,,,,"Note 91-92, channel 1","DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."
+Studiologic SL Mixface,Knob switch,Not available,,,,,"DAW mode over USB, type ""Ableton Live""",Medium,"One button below each slider. Four mode buttons at the right choose what the eight do: Rec, Mute, Solo or Select. Unused: the ninth slider, the main knob."

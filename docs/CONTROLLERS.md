@@ -11,7 +11,7 @@ All layouts expect factory settings. The code is in `Presets.kt`.
 | Akai MIDImix | As it is | Faders | Bottom knobs | Top knobs | REC ARM | Hold SOLO, press MUTE | MUTE | None: teach two buttons, or use the phone |
 | Korg nanoKONTROL (first) | Scene 1 | Faders 1–8 | Knobs | – | Lower button | Upper button | – | Yes |
 | Korg nanoKONTROL2 | CC mode: hold SET MARKER and CYCLE while plugging in | Faders | Knobs | – | R | S | M | Yes |
-| Samson Graphite MF8 | Preset 1 (Mackie Control) | Faders | Knobs | – | REC | SOLO | MUTE | Yes |
+| Samson Graphite MF8 | Preset 1 (Mackie Control) | Faders | Knobs | – | REC | SOLO/MUTE | SHIFT, then SOLO/MUTE | Yes |
 | Novation Launch Control | Factory template 1 | Lower knobs | Upper knobs | – | Pads | – | – | None |
 | Novation Launch Control XL (the MK2 should act the same) | Factory template 1 | Faders | Bottom knobs | Top knobs | Upper buttons | – | Lower buttons | None |
 | Novation Launch Control 3 | A custom mode with factory settings | Lower knobs | Upper knobs | – | Buttons | – | – | None |

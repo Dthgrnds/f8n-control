@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 15, 2027-01-01. Describes Liuku 0.9.0.
+Version 16, 2027-01-01. Describes Liuku 0.9.0.
+
+**New since version 15:** `controllers.html` and `controllers.csv`, tables of what each fader, knob and button does on each of 22 MIDI controllers, for drawing one picture of each. The app itself has not changed.
 
 **New since version 14:** "Listen to a recorder", opened from the settings. It is a full screen of its own in five parts: before you begin, choose recorder, five steps, report ready, and the report itself (pictures 52 to 57). "Teach the controls" now has ready-made layouts (pictures 58 and 59).
 
@@ -517,6 +519,8 @@ BUILT (0.7.0). Picture: `43`. Opened from Settings, when a USB MIDI controller i
 - Tile states: not learned, learned (thick frame), asked for now (filled). After a channel is learned, the next is asked for by itself.
 - Standard layout and Clear all need a second tap within 3 s.
 - REC and STOP stay visible. The mark buttons are hidden to give room. The screen closes when a take begins.
+
+- What each control does on each unit: `controllers.html`, or `controllers.csv` for a spreadsheet. Pictures of the controllers are PLANNED, FREE: neither their place in the app nor their size is decided.
 
 *Known problem:* on an ordinary phone only two or three rows fit without scrolling.
 

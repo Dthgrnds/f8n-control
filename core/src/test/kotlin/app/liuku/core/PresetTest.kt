@@ -40,6 +40,13 @@ class PresetTest {
         for (p in listOf(Preset.X_TOUCH, Preset.X_TOUCH_COMPACT, Preset.GRAPHITE_MF8)) { assertNull(act(p, note, 1, 46)); assertNull(act(p, note, 1, 47)); assertEquals(Target(Role.BACK), act(p, note, 1, 91)) }
     }
 
+    /** The designer's table of controllers is made from this file, so it cannot differ from the app. */
+    @Test fun writesTheTable() {
+        val maps = listOf(Triple("M-VAVE SMC-Mixer", MidiMap.standard, false)) + Preset.entries.map { Triple(it.title, it.map, it.motors) }
+        java.io.File("build/controllers.csv").apply { parentFile.mkdirs() }.writeText("controller,message,channel,number,function,strip,how,motors\n" + maps.joinToString("") { (t, m, motors) ->
+            m.uses.entries.joinToString("") { (k, u) -> "$t,${k.kind},${k.channel + 1},${k.number},${u.target.role},${if (u.target.role.each) u.target.strip + 1 else ""},${u.how},$motors\n" } })
+    }
+
     @Test fun apc40() {
         for (p in listOf(Preset.APC40, Preset.APC40_MK2)) {
             for (i in 0..7) { assertEquals(Target(Role.FADER, i), act(p, cc, i + 1, 7)); assertEquals(Target(Role.PAN, i), act(p, cc, 1, 0x30 + i)); assertEquals(Target(Role.ARM, i), act(p, note, i + 1, 0x30)); assertEquals(Target(Role.MUTE, i), act(p, note, i + 1, 0x32)) }
