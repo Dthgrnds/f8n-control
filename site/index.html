@@ -33,7 +33,7 @@ iframe{border:0;width:100%;height:1500px;display:block}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.cols ol,.cols ul{margin:0 0 12px;padding-left:22px}.cols li{margin-bottom:6px}
 #try{max-width:850px;margin:14px auto 0;padding:16px 16px 0}#try h2{margin:0;padding-top:16px;border-top:2px solid var(--ink);font:700 28px/1.15 system-ui;letter-spacing:-.6px}
 @media(max-width:780px){.qr{display:none}.cols{grid-template-columns:minmax(0,1fr)}.dl{display:flex}}
-.rec{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 32px;margin:14px 0 4px;font-size:14px;line-height:1.45;color:var(--soft)}.rec p,#get .rec p{margin:0 0 2px;max-width:none;font-size:14px}.rec ul{margin:0 0 10px;padding-left:18px}.rec .zoom ul{columns:3 125px;column-gap:20px}.rec .zoom ul:nth-of-type(-n+2){columns:auto}.rec li{margin:0;break-inside:avoid}@media(max-width:560px){.rec{grid-template-columns:1fr}}
+.rec{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 32px;margin:14px 0 4px;font-size:14px;line-height:1.45;color:var(--soft)}.rec p,#get .rec p{margin:0 0 2px;max-width:none;font-size:14px}.rec ul{margin:0 0 10px;padding-left:18px}.rec .zoom ul{columns:3 125px;column-gap:20px}.rec .zoom ul:nth-of-type(-n+2){columns:auto}.rec li{margin:0;break-inside:avoid}#get .rec .hint{margin:4px 0 12px;color:#6b6b6b}.rec ul+p:not(:has(b)){margin-bottom:10px!important}@media(max-width:560px){.rec{grid-template-columns:1fr}}
 #get p a{color:inherit;text-underline-offset:3px}
 #name,#other{max-width:850px;margin:36px auto 40px;padding:0 16px}#name h2,#other h2{margin:0 0 8px;padding-top:16px;border-top:2px solid var(--ink);font:700 24px/1.2 system-ui;letter-spacing:-.5px}#name p,#other p{margin:0 0 10px;max-width:66ch}
 #other a,.also a{color:inherit;text-underline-offset:3px}.also{max-width:850px;margin:14px auto 0;padding:0 16px}
@@ -77,10 +77,12 @@ iframe{border:0;width:100%;height:1500px;display:block}
 <div class="rec"><div class="zoom"><p><b>Tested with</b></p><ul><li>Zoom F8n Pro</li></ul>
 <p><b>Being tested now</b></p><ul><li>Zoom F6 with a BTA-1 Bluetooth adapter</li></ul>
 <p><b>Not tested, testers wanted</b></p><ul><li>Zoom F8n</li><li>Zoom F8</li></ul>
-<p><b>Not tested, needs a BTA-1 adapter</b></p><ul><li>Zoom F3</li><li>Zoom H6studio</li><li>Zoom H5studio</li><li>Zoom H6essential</li><li>Zoom H4essential</li><li>Zoom H2essential</li><li>Zoom H8</li><li>Zoom H3-VR</li><li>Zoom R20</li><li>Zoom Q8n-4K</li><li>LiveTrak L12next</li><li>LiveTrak L-20</li><li>LiveTrak L-20R</li></ul></div>
+<p><b>Not tested, needs a BTA-1 adapter</b></p><ul><li>Zoom F3</li><li>Zoom H6studio</li><li>Zoom H5studio</li><li>Zoom H6essential</li><li>Zoom H4essential</li><li>Zoom H2essential</li><li>Zoom H8</li><li>Zoom H3-VR</li><li>Zoom R20</li><li>Zoom Q8n-4K</li><li>LiveTrak L12next</li><li>LiveTrak L-20</li><li>LiveTrak L-20R</li></ul>
+<p class="hint">(Tascam Portacapture X6 and X8? We’ll see in the future.)</p></div>
 <div class="gear"><p><b>Tested phones</b></p><ul><li>Google Pixel 8 Pro</li><li>Samsung Galaxy S22 5G</li><li>Samsung Galaxy S9</li></ul>
 <p><b>Tested MIDI controllers</b></p><ul><li>M-VAVE SMC-Mixer</li></ul>
-<p><b>Not tested, testers wanted</b></p><ul><li>All other USB MIDI controllers</li></ul><p><a href="controllers/"><b>See all controllers and what each button does</b></a></p></div></div>
+<p><b>Ready-made layouts, none tested yet</b></p><ul><li>Akai MIDImix, APC40, APC40 mkII</li><li>Asparion D700 FT</li><li>Behringer X-Touch, X-Touch Compact, X-Touch Mini</li><li>Icon P1-M, V1-M, V1-X</li><li>Korg nanoKONTROL, nanoKONTROL2</li><li>midiplus UP</li><li>Novation Launch Control, Launch Control XL, Launch Control 3, Launch Control XL 3</li><li>PreSonus FaderPort (2018), FaderPort 8, FaderPort 16</li><li>Samson Graphite MF8</li><li>Studiologic SL Mixface</li></ul><p>These are built into the app, but nobody has tried them on a real controller yet. Testers wanted.</p>
+<p><b>Not tested, teach them to the app</b></p><ul><li>All other USB MIDI controllers</li></ul><p><a href="controllers/"><b>See all controllers and what each button does</b></a></p></div></div>
 <p>Liuku is in development and not on Google Play yet, but you can become a beta tester by joining our <a href="https://discord.gg/vY9xqfrtb" target="_blank" rel="noopener">Discord</a>.</p>
 <p>For Android 8 or later. No recorder? The app can run without one.</p>
 <a class="dl" href="beta/Liuku-0.10.0.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16"/></svg>Download Liuku 0.10.0</a>
