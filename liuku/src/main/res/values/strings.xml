@@ -356,7 +356,34 @@
     <string name="folders_rename">Rename folders</string>
     <string name="folders_delete">Delete folders</string>
     <string name="folders_mark">Mark as to be deleted</string>
-    <string name="folders_help">Nothing here works yet. First we must learn how the recorder does it, with a real one.</string>
+    <string name="folders_help">Nothing here works yet. First we must learn how the recorder does it, with a real one. We are not sure that all of it will work, and parts may be withdrawn.</string>
     <string name="settings_recording">Settings. While recording, only the appearance</string>
     <string name="settings_rest_locked">The other settings are locked while recording.</string>
+    <string name="hard_title">Die hard mode</string>
+    <string name="hard_help">For those who want to measure their own phone. The app reads the phone’s temperature during each absence and learns how fast its clock runs when it is cold or warm.</string>
+    <string name="hard_none">Nothing measured yet. Connect, stay away for two hours or more, and connect again.</string>
+    <string name="hard_one">One more measurement, and the slate can be corrected.</string>
+    <string name="hard_cold">Nothing measured below 15 °C yet.</string>
+    <string name="hard_warm">Nothing measured above 30 °C yet.</string>
+    <string name="hard_all">Cold, middle and warm are measured. More measurements make the limits narrower.</string>
+    <string name="hard_says">At %1$s °C the phone drifts %2$s ppm. With 95 %% certainty the next measurement falls between %3$s and %4$s.</string>
+    <string name="hard_chart">Drift over temperature</string>
+    <string name="hard_legend" formatted="false">The line is the most likely drift. The dashed lines hold 95 % of the next measurements. Drag along the chart to read it. 1 ppm is 3.6 ms an hour.</string>
+    <string name="hard_now">The phone is %1$s °C now.</string>
+    <string name="hard_correct">Correct the slate while it runs by itself</string>
+    <string name="hard_correct_help">Needs two measurements. Where the curve is uncertain, nothing is corrected and the ordinary error is shown. New, and should be checked against your recorder before you rely on it.</string>
+    <string name="hard_left_out">left out</string>
+    <string name="hard_other">another recorder or timecode source</string>
+    <string name="hard_no_heat">temperature not known</string>
+    <string name="hard_changed">timecode was changed</string>
+    <string name="hard_short">too short</string>
+    <string name="hard_tap">Tap a measurement to leave it out, or to use it again.</string>
+    <string name="hard_how">How to measure</string>
+    <string name="hard_how_1">Connect to the recorder for 20 seconds, then disconnect. Leave the recorder on, at room temperature. After two hours or more, connect again. Do not restart the phone in between.</string>
+    <string name="hard_how_2">Cold: put the phone, not the recorder, in the fridge, in a sealed bag. Let it warm up before you open the bag, or water can form in the phone. Warm: no more than about 35 °C. Never an oven, a radiator or a hot car.</string>
+    <string name="drift_corrected">Corrected by the app</string>
+    <string name="drift_celsius">Phone’s temperature</string>
+    <string name="drift_unknown">not known</string>
+    <string name="drift_asleep">Phone asleep</string>
+    <string name="hard_open">Measure how your phone drifts</string>
 </resources>

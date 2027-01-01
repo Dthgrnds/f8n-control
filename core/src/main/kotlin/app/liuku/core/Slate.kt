@@ -34,10 +34,10 @@ fun errorFigure(ms: Double, rate: Rate): String {
 }
 
 /** One absence from the recorder. [estimateMs] is the error the slate itself claimed when contact came back. */
-data class DriftReport(val endedAt: String, val drift: Drift, val estimateMs: Double) {
-    fun line() = listOf(endedAt, drift.rate.name, drift.awayMs, drift.driftMs, drift.uncertainMs, estimateMs).joinToString("\t")
+data class DriftReport(val endedAt: String, val drift: Drift, val estimateMs: Double, val conditions: Conditions? = null) {
+    fun line() = listOf(endedAt, drift.rate.name, drift.awayMs, drift.driftMs, drift.uncertainMs, estimateMs, conditions?.line() ?: "-").joinToString("\t")
     companion object {
-        fun of(line: String) = runCatching { line.split('\t').let { p -> DriftReport(p[0], Drift(Rate.valueOf(p[1]), p[2].toDouble(), p[3].toDouble(), p[4].toDouble()), p[5].toDouble()) } }.getOrNull()
+        fun of(line: String) = runCatching { line.split('\t').let { p -> DriftReport(p[0], Drift(Rate.valueOf(p[1]), p[2].toDouble(), p[3].toDouble(), p[4].toDouble()), p[5].toDouble(), Conditions.of(p.getOrNull(6))) } }.getOrNull()
     }
 }
 
@@ -63,6 +63,9 @@ class Slate : Timing {
     private var renewing = false
     private var backAt = 0.0
     private var estimate = 0.0
+    /** What [correct] had taken away when the recorder came back, and when the absence began and ended. */
+    var correctedMs = 0.0; private set
+    var absence = 0.0 to 0.0; private set
     /** Where the clock was when the recorder fell silent. */
     private var away: Anchor? = null
     /** The drift is about to be known. */
@@ -76,6 +79,11 @@ class Slate : Timing {
     fun resume(a: Anchor) {
         if (manual != null && manual != a.rate) return
         reset(); heard = a.rate; clock = TcClock.resume(a).also { it.calibrationMs = calibrationMs.toDouble() }; away = a; resumed = true
+    }
+    /** Takes away the phone's known drift while the recorder is silent. [make] gets the time of the last message; null corrects nothing. */
+    fun correct(now: Double, make: ((Double) -> Correction)?) {
+        val c = clock ?: return; val since = c.lastSampleAt ?: return
+        if (make == null) c.correction = null else if (now - since > SILENCE_MS && (!renewing || c.correction != null)) c.correction = make(since)
     }
     private var pressedAt = -1e9
     private var soundAt = -1e9
@@ -95,7 +103,7 @@ class Slate : Timing {
         if (last != null && at - last > SILENCE_MS) {
             val c = clock!!
             away = away ?: c.anchor()
-            estimate = c.error(at)?.total ?: 0.0; backAt = at; resumed = false; renewing = true; next = new()
+            estimate = c.error(at)?.total ?: 0.0; correctedMs = c.correctedMs(at); backAt = at; resumed = false; renewing = true; next = new()
         }
         if (renewing) {
             val n = next!!
@@ -108,7 +116,7 @@ class Slate : Timing {
     private fun measure(at: Double) {
         val before = away ?: return
         val c = clock?.takeIf { !renewing && !resumed && it.mature(at) } ?: return
-        away = null
+        away = null; absence = before.at to backAt
         Drift.between(before, c.anchor() ?: return, backAt)?.takeIf { it.awayMs >= 60_000 }?.let { onDrift(it, estimate) }
     }
 

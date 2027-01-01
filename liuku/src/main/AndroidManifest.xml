@@ -28,6 +28,7 @@
             </intent-filter>
         </activity>
         <service android:name=".LinkService" android:exported="false" android:foregroundServiceType="connectedDevice" />
+        <receiver android:name=".HeatAlarm" android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="app.liuku.files"

@@ -339,6 +339,8 @@ private fun PanelContent(m: UiModel, p: Panel) {
                 title(R.string.listen_settings); val open = stringResource(R.string.listen_title)
                 Choice(false, true, open, Modifier.fillMaxWidth(), { m.openListening() }) { Text(open, color = C.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold); Text(stringResource(R.string.listen_settings_help), color = C.dim, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center) }
             }
+            title(R.string.hard_title); val hard = stringResource(R.string.hard_open)
+            Choice(m.dieHard, true, hard, Modifier.fillMaxWidth(), { m.toggle(Panel.DIEHARD) }) { Text(hard, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) }
             title(R.string.language)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LANGUAGES.forEach { (code, name) -> Choice(m.language == code, true, name, Modifier.weight(1f), { m.chooseLanguage(code) }) { Text(name, color = C.ink, fontSize = 15.sp) } }
@@ -346,6 +348,7 @@ private fun PanelContent(m: UiModel, p: Panel) {
             m.updates?.let { u -> title(R.string.updates); UpdateArea(u) }
             BreakEntry(m)
         }
+        Panel.DIEHARD -> { title(R.string.hard_title); DieHard(m) }
         Panel.PHANTOM -> m.open?.let { n ->
             val on = m.view.recorder.channels[n - 1].phantom; val volts = m.view.recorder.phantomVolts ?: 48
             Text(stringResource(R.string.channel, n) + ": " + stringResource(when (on) { true -> R.string.phantom_on; false -> R.string.phantom_off; null -> R.string.phantom_unknown }, volts),

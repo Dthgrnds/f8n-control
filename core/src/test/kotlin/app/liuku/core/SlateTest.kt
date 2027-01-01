@@ -61,6 +61,17 @@ class SlateTest {
         assertEquals(3_600_000.0, told.single().first.awayMs, 2000.0)
     }
 
+    @Test fun aKnownDriftIsTakenAway() {
+        val curve = DriftCurve(List(3) { CurvePoint(22.0 + it, 0.0, -20.0, 1.0) }); val start = now
+        f8n.ppm = 20.0; slate.onDrift = { d, e -> told += d to e }; slate.rate(Rate.F25); run(20_000.0); slate.correct(now) { error("not while there is contact") }; alone(4 * 3_600_000.0)
+        fun off() = slate.shown(now).timecode.split(':').map { it.toInt() }.let { Rate.F25.index(it[0], it[1], it[2], it[3]) - f8n.truth(now) }
+        assertTrue(off() <= -6, "${off()}"); val wide = slate.shown(now).error!!
+        slate.correct(now) { since -> Correction(curve, (0..24).map { Reading(since + it * 600_000, 23.0, 0.0) }, since) }
+        assertTrue(kotlin.math.abs(off()) <= 1, "${off()}"); assertNotEquals(wide, slate.shown(now).error)
+        run(16_000.0); val (d, estimate) = told.single(); assertEquals(-20.0, d.ppm, 2.0, "measured as before"); assertEquals(-288.0, slate.correctedMs, 8.0); assertTrue(kotlin.math.abs(d.driftMs - slate.correctedMs) < estimate); assertEquals(d.awayMs, slate.absence.second - slate.absence.first, 1e-6)
+        assertTrue(start < now)
+    }
+
     @Test fun anotherRateOrRecorderGivesNoReport() {
         slate.onDrift = { d, e -> told += d to e }; slate.rate(Rate.F25); run(20_000.0); alone(3_600_000.0); slate.reset(); slate.rate(Rate.F25); run(20_000.0); assertTrue(told.isEmpty())
         alone(3_600_000.0); slate.rate(Rate.F24); slate.rate(Rate.F25); run(20_000.0); assertTrue(told.isEmpty())

@@ -16,7 +16,7 @@ enum class Layout { ROW, GRID, ARMED, OUTPUTS }
 enum class Slating { NONE, UNPLUG, OPEN }
 /** The recorder fills in the rest of the slate. */
 enum class SlateField { PRODUCTION, ROLL, DIRECTOR, CAMERA }
-enum class Panel { DISTURBANCES, NOTES, FOLDERS, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN, RECORDERS }
+enum class Panel { DISTURBANCES, NOTES, FOLDERS, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN, RECORDERS, DIEHARD }
 
 /** What the learning panel shows. */
 data class Learning(val standard: Boolean, val map: MidiMap, val wanted: Target?, val say: Learner.Say, val learned: Target?, val before: Target?, val heard: Midi?,
@@ -232,12 +232,41 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     init {
         slate.calibrationMs = slateCalibration; slate.manual = slateRate; first.timing = slate
         slate.onDrift = { d, estimate ->
-            val r = DriftReport(java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")), d, estimate)
+            val (from, to) = slate.absence
+            val r = DriftReport(java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")), d, estimate,
+                if (dieHard && !driver.simulated) Conditions.during(heat?.readings().orEmpty(), from, to, slate.correctedMs, recorderKey()) else null)
             drifts.add(0, r); while (drifts.size > 50) drifts.removeAt(drifts.lastIndex)
             // Nothing simulated is ever saved.
-            if (!driver.simulated) prefs.edit().putString("drifts", drifts.joinToString("\n") { it.line() }).apply()
+            if (!driver.simulated) keepDrifts()
         }
     }
+    private fun keepDrifts() = prefs.edit().putString("drifts", drifts.joinToString("\n") { it.line() }).apply()
+
+    // --- Die hard mode: temperatures, a curve, and a correction of the slate. ---
+
+    /** Reads the phone's temperature. Null in tests. */
+    var heat: Heat? = null
+    var dieHard by mutableStateOf(prefs.getBoolean("dieHard", false)); private set
+    var correcting by mutableStateOf(prefs.getBoolean("correcting", false)); private set
+    /** The phone's temperature now. */
+    var celsius by mutableStateOf<Double?>(null)
+    /** Tells recorders apart without keeping their address in a report. */
+    private fun recorderKey() = Integer.toHexString(prefs.getString("recorder", "none").hashCode())
+    private var key by mutableStateOf(recorderKey())
+    /** Belongs to this phone and the recorder used last. */
+    val curve by derivedStateOf { DriftCurve(drifts.filter(::onCurve).mapNotNull { CurvePoint.of(it.drift, it.conditions) }) }
+    fun onCurve(r: DriftReport) = r.conditions?.recorder == key
+    fun chooseDieHard(v: Boolean) { if (recording) return; dieHard = v; prefs.edit().putBoolean("dieHard", v).apply(); if (!v) heat?.stop(); warm() }
+    fun chooseCorrecting(v: Boolean) { if (recording) return; correcting = v; prefs.edit().putBoolean("correcting", v).apply(); warm() }
+    fun leaveOut(r: DriftReport) { val i = drifts.indexOf(r); val c = r.conditions ?: return; if (i < 0 || recording) return; drifts[i] = r.copy(conditions = c.copy(leftOut = !c.leftOut)); keepDrifts(); warm() }
+    /** Reads the temperature now and then, and lets the slate use it. Nothing simulated is measured. */
+    private fun warm() {
+        key = recorderKey()
+        val h = heat?.takeIf { dieHard }
+        if (h != null) { celsius = h.celsius(); if (!driver.simulated && slate.anchor() != null) h.keep(!view.lost && !slate.measuring) }
+        slate.correct(time(), if (h != null && correcting && !driver.simulated) { since -> Correction(curve, h.readings(), since) } else null)
+    }
+    private var warmedAt = 0L
     /** Keeps the slate's clock, so that it goes on, and its drift can be measured, if Android closes the app. */
     private fun saveClock() {
         val a = slate.anchor() ?: return
@@ -381,10 +410,11 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         // The answers show how long the radio takes. Now and then is enough while nobody looks.
         if (now - askedAt >= if (slating != Slating.NONE || slate.measuring) 1000 else 8000) { askedAt = now; driver.askTiming() }
         if (!driver.simulated && !next.lost && now - savedAt >= 10_000) { savedAt = now; saveClock() }
+        if (now - warmedAt >= 10_000) { warmedAt = now; warm() }
         if (!next.lost && (!next.recording || armed.isEmpty())) armed = next.recorder.channels.filter { it.armed == true }.map { it.number }
         if (!next.canRename) renaming = null
         // A panel closes when a take begins. Settings can be opened again during it, with only the appearance in them.
-        if (recording && (panel == Panel.SETTINGS && !rolled || panel == Panel.LEARN || panel == Panel.RECORDERS || panel == Panel.FOLDERS)) panel = null
+        if (recording && (panel == Panel.SETTINGS && !rolled || panel == Panel.LEARN || panel == Panel.RECORDERS || panel == Panel.FOLDERS || panel == Panel.DIEHARD)) panel = null
         rolled = recording
         if (panel != Panel.LEARN) endLearn()
         if (resting && !mayRest) { closeBreak(); rested() }
@@ -406,7 +436,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
 
     private var rolled = false
     fun toggle(p: Panel) {
-        if ((p == Panel.FOLDERS || p == Panel.RECORDERS) && recording) return
+        if ((p == Panel.FOLDERS || p == Panel.RECORDERS || p == Panel.DIEHARD) && recording) return
         mate = null
         if (panel == p) closePanel() else { panel = p; picking = null }
     }

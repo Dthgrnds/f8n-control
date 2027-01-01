@@ -230,6 +230,16 @@ class PortraitTest : ScreenBase() {
         m.slateText = true; run(300); rule.onNodeWithText("+20.03 ppm, ±1.15").assertIsDisplayed(); rule.onNodeWithText("2 h 0 min").assertIsDisplayed(); rule.onNodeWithText("33 min").assertIsDisplayed(); shot(name)
     }
 
+    @Test @Config(qualifiers = "w360dp-h1700dp-port-420dpi") fun dieHard() = hard("die-hard", "Settings", "Measure how your phone drifts", "Die hard mode", "left out")
+    @Test @Config(qualifiers = "sv-w360dp-h1700dp-port-420dpi") fun dieHardInSwedish() = hard("die-hard-swedish", "Inställningar", "Mät hur din telefon drar sig", "Entusiastläge", "utelämnad")
+    private fun hard(name: String, settings: String, open: String, mode: String, out: String) {
+        start(); tap(settings); rule.onNodeWithText(open).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); run(200); assertEquals(Panel.DIEHARD, m.panel); assertFalse(m.dieHard)
+        rule.onAllNodesWithText(mode).onLast().performClick(); run(200); assertTrue(m.dieHard); shot("$name-empty"); m.celsius = 24.0; val key = Integer.toHexString("none".hashCode())
+        listOf(8.2 to 8.4, 22.5 to 19.2, 34.1 to 15.8).forEachIndexed { i, (c, p) -> m.drifts.add(0, DriftReport("2027-01-0${i + 2} 15:01", Drift(Rate.F25, 7_200_000.0, p * 7.2, 9.0), 230.0, Conditions(c, 1.0, c - 2, c + 1, 10.0, .8, 0.0, key))) }
+        run(200); assertEquals(3, m.curve.points.size); shot(name); m.leaveOut(m.drifts[0]); run(200); assertEquals(2, m.curve.points.size); rule.onNodeWithText(out, substring = true).assertExists()
+        m.session.rec(); run(1000); assertNull(m.panel); m.toggle(Panel.DIEHARD); assertNull("not during a take", m.panel); m.chooseDieHard(false); assertTrue(m.dieHard)
+    }
+
     @Test fun rateShowsWhereItComesFrom() {
         start(); m.mixer = false; m.openSlate(); run(4000); node("25 frames per second, from the recorder").assertIsDisplayed(); rule.onNodeWithText("frame", substring = true).assertIsDisplayed()
         m.chooseSlateRate(Rate.F24); run(4000); node("24 frames per second, set by you").assertIsDisplayed(); shot("slate-rate-by-hand")

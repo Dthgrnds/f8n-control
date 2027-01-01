@@ -353,7 +353,34 @@
     <string name="folders_rename">Döp om mappar</string>
     <string name="folders_delete">Radera mappar</string>
     <string name="folders_mark">Märk som raderbar</string>
-    <string name="folders_help">Inget här fungerar än. Först måste vi ta reda på hur inspelaren gör, med en riktig inspelare.</string>
+    <string name="folders_help">Inget här fungerar än. Först måste vi ta reda på hur inspelaren gör, med en riktig inspelare. Vi är inte säkra på att allt kommer att fungera, och delar kan dras tillbaka.</string>
     <string name="settings_recording">Inställningar. Under inspelning bara utseendet</string>
     <string name="settings_rest_locked">Övriga inställningar är låsta under inspelning.</string>
+    <string name="hard_title">Entusiastläge</string>
+    <string name="hard_help">För dig som vill mäta din egen telefon. Appen läser telefonens temperatur medan inspelaren är borta och lär sig hur fort klockan går när det är kallt eller varmt.</string>
+    <string name="hard_none">Inget är mätt än. Anslut, håll dig borta i minst två timmar och anslut igen.</string>
+    <string name="hard_one">En mätning till, sedan kan klappan korrigeras.</string>
+    <string name="hard_cold">Inget är mätt under 15 °C än.</string>
+    <string name="hard_warm">Inget är mätt över 30 °C än.</string>
+    <string name="hard_all">Kallt, mellan och varmt är mätt. Fler mätningar gör gränserna snävare.</string>
+    <string name="hard_says">Vid %1$s °C drar sig telefonen %2$s ppm. Med 95 %% säkerhet hamnar nästa mätning mellan %3$s och %4$s.</string>
+    <string name="hard_chart">Avdrift över temperatur</string>
+    <string name="hard_legend" formatted="false">Linjen är den troligaste avdriften. De streckade linjerna rymmer 95 % av nästa mätningar. Dra längs diagrammet för att läsa av det. 1 ppm är 3,6 ms i timmen.</string>
+    <string name="hard_now">Telefonen är %1$s °C nu.</string>
+    <string name="hard_correct">Korrigera klappan när den går själv</string>
+    <string name="hard_correct_help">Kräver två mätningar. Där kurvan är osäker korrigeras inget och det vanliga felet visas. Det är nytt och bör kontrolleras mot din inspelare innan du litar på det.</string>
+    <string name="hard_left_out">utelämnad</string>
+    <string name="hard_other">annan inspelare eller tidkodskälla</string>
+    <string name="hard_no_heat">okänd temperatur</string>
+    <string name="hard_changed">tidkoden ändrades</string>
+    <string name="hard_short">för kort</string>
+    <string name="hard_tap">Tryck på en mätning för att utelämna den, eller för att använda den igen.</string>
+    <string name="hard_how">Så mäter du</string>
+    <string name="hard_how_1">Anslut till inspelaren i 20 sekunder och koppla sedan från. Låt inspelaren vara på, i rumstemperatur. Anslut igen efter minst två timmar. Starta inte om telefonen däremellan.</string>
+    <string name="hard_how_2">Kallt: lägg telefonen, inte inspelaren, i kylen i en försluten påse. Låt den bli varm innan du öppnar påsen, annars kan det bildas vatten i telefonen. Varmt: högst omkring 35 °C. Aldrig ugn, element eller het bil.</string>
+    <string name="drift_corrected">Korrigerat av appen</string>
+    <string name="drift_celsius">Telefonens temperatur</string>
+    <string name="drift_unknown">okänd</string>
+    <string name="drift_asleep">Telefonen sov</string>
+    <string name="hard_open">Mät hur din telefon drar sig</string>
 </resources>

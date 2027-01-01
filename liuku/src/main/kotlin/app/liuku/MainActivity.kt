@@ -42,6 +42,7 @@ class LiukuViewModel(app: Application) : AndroidViewModel(app) {
         ui.updates = Updates(app.getSharedPreferences("settings", Context.MODE_PRIVATE), BuildConfig.VERSION_CODE, "Liuku", "liuku.app")
         ui.boot = android.provider.Settings.Global.getInt(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0)
         ui.time = { SystemClock.elapsedRealtimeNanos() / 1e6 }
+        ui.heat = Heat(app)
         connection.leave()
         val ear = EarRadio(app)
         ui.listen = Listen(ear, "Liuku ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}", SystemClock::elapsedRealtime).also { ear.events = it }

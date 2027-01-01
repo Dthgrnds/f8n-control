@@ -41,7 +41,12 @@ class DriftText(private val r: Resources, private val report: DriftReport) {
         add(r.getString(R.string.drift_rate) to f("%+.2f ppm, ±%.2f", d.ppm, d.ppmUncertain))
         add(r.getString(R.string.drift_hour) to f("%+.1f ms, %+.3f frame", d.msPerHour, d.framesPerHour))
         if (d.clear) add(r.getString(R.string.drift_one) to duration(r, d.msPerFrame))
-        add(r.getString(R.string.drift_estimate) to f("±%.0f ms, ", ceil(report.estimateMs)) + r.getString(if (abs(d.driftMs) <= report.estimateMs) R.string.drift_enough else R.string.drift_too_low))
+        add(r.getString(R.string.drift_estimate) to f("±%.0f ms, ", ceil(report.estimateMs)) + r.getString(if (abs(d.driftMs - (report.conditions?.correctedMs ?: 0.0)) <= report.estimateMs) R.string.drift_enough else R.string.drift_too_low))
+        report.conditions?.let { c ->
+            if (c.correctedMs != 0.0) add(r.getString(R.string.drift_corrected) to f("%+.1f ms", c.correctedMs))
+            add(r.getString(R.string.drift_celsius) to if (c.known) f("%.1f °C (%.0f–%.0f)", c.celsius, c.low, c.high) else r.getString(R.string.drift_unknown))
+            add(r.getString(R.string.drift_asleep) to f("%.0f %%", c.asleep * 100))
+        }
     }
     val advice get() = if (!d.changed && d.ppmUncertain > 2) r.getString(R.string.drift_advice, duration(r, d.msForGoodResult)) else null
     fun text() = (listOf(report.endedAt, headline) + rows().map { "${it.first}: ${it.second}" } + listOfNotNull(advice)).joinToString("\n")

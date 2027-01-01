@@ -127,7 +127,7 @@ const fault = { weak: false, critical: false, lost: false, slow: false, ignore: 
 const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, fault.slow ? 1000 : 180) }
 // --- Phone ---
 const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, toneMs: 80, toneVol: 100, dark: true,
-  view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, lang: '', mate: null, rate: null, drift: null, sharedDrift: 0,
+  view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, lang: '', mate: null, rate: null, drift: null, sharedDrift: 0, hard: false, hardPoints: [], hardAt: 23, correcting: false,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
 // Teaching the app what another controller's faders, knobs and buttons do.
 const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null, preset: -1, pick: null }
@@ -281,14 +281,16 @@ const actions = {
   mfault: v => { const [k, f] = v.split('-'), m = member(k); m[f] = !m[f]; $('fh').textContent = m[f] ? f === 'lost' ? `Only ${m.label} is marked. The others go on, and REC and STOP still work for them.` : `Now press REC. The others start, and ${m.label} turns yellow. It is never started again by itself.` : '' },
   panel: p => {
     if (p === 'SLATE') { ui.panel = null; ui.frozen = null; ui.full = fault.mixer ? 'unplug' : 'slate'; return }
-    if (!((p === 'FOLDERS' || p === 'RECORDERS') && recording())) ui.panel = ui.panel === p ? null : p
+    if (!((p === 'FOLDERS' || p === 'RECORDERS' || p === 'DIEHARD') && recording())) ui.panel = ui.panel === p ? null : p
     ui.pick = ui.view = ui.mate = null
   },
   view: n => { ui.view = takes[takes.indexOf(shown()) + +n] || ui.view; ui.pick = ui.expand = null },
   report: () => { ui.shared = now() + 6000 },
   phantom: () => { ui.panel = 'PHANTOM' }, letgo: () => { if (canRec()) { ui.panel = ui.open = ui.renaming = null; ui.free = true } }, again: () => ui.free = false, volts: n => { const c = rec.ch[n - 1]; c.phantom = !c.phantom },
   update: () => { ui.asked = now() }, daily: () => ui.daily = !ui.daily, lang: v => ui.lang = v, dailyNo: () => ui.daily = false,
-  fine: v => ui.fine += +v, rate: v => { ui.rate = v === '' ? null : +v; newClock() }, hour: () => { if (lost() && !rec.rolling) { skew += 3600000; source.silent(now()) } }, driftreport: () => { ui.sharedDrift = now() + 6000 },
+  fine: v => ui.fine += +v, rate: v => { ui.rate = v === '' ? null : +v; newClock() }, hard: () => { ui.hard = !ui.hard }, correcting: () => { ui.correcting = !ui.correcting }, hardat: v => { ui.hardAt = +v },
+  measured: v => { const c = +v + Math.random() * 4 - 2; ui.hardPoints.push({ celsius: c, spread: .5, ppm: 19 - .03 * (c - 25) ** 2 + Math.random() * 2 - 1, uncertain: 1.2 }) }, unmeasured: () => { ui.hardPoints = [] },
+  hour: () => { if (lost() && !rec.rolling) { skew += 3600000; source.silent(now()) } }, driftreport: () => { ui.sharedDrift = now() + 6000 },
   slate: () => ui.full = 'slate', back: () => { ui.full = null; ui.frozen = null }, edit: () => ui.full = 'edit',
   clap: () => clap(), whole: v => ui.whole = v === '1', now: () => { if (recording() && shown() === cur) addMark(Math.max(0, cur.len - 2)) },
   src: v => { const [id, k] = v.split('-'), d = mark(id); d.src = d.src === k ? null : k; if (d.src && d.ch.length) ui.expand = null },
@@ -373,9 +375,11 @@ function panel() {
 <h3>MIDI controller</h3><div class="ch"><button data-a="learn" style="min-height:52px" ${fault.mixer ? '' : 'disabled'}><b style="font-size:15px">Teach the controls</b><span style="font-size:12px;color:var(--dim)">${fault.mixer ? 'For other mixers and controllers' : 'Plug in a USB MIDI mixer or controller first.'}</span></button></div>
 <h3>Several recorders (experimental)</h3><div class="ch"><button data-a="panel:RECORDERS" style="min-height:48px"><b style="font-size:15px">Add or change recorders</b></button></div>
 <h3>Help us support more recorders</h3><div class="ch"><button data-a="listen" style="min-height:56px"><b style="font-size:15px">Listen to a recorder</b><span style="font-size:12px;color:var(--dim)">For any Bluetooth recorder. Liuku only listens, and you send us a report.</span></button></div>
+<h3>Die hard mode</h3><div class="ch"><button data-a="panel:DIEHARD" style="min-height:48px" class="${ui.hard ? 'on' : ''}"><b style="font-size:15px">Measure how your phone drifts</b></button></div>
 <h3>Language</h3><div class="ch two"><button data-a="lang:" style="min-height:48px" class="${ui.lang ? '' : 'on'}">English</button><button data-a="lang:sv" style="min-height:48px" class="${ui.lang ? 'on' : ''}">Svenska</button></div>${ui.lang ? '<span style="color:var(--dim);font-size:13px">In the app, all texts are now in Swedish. This demo is only in English.</span>' : ''}
 <h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${!!ui.daily}">Check once a day</button></div>
 <span style="color:var(--dim);font-size:13px" role="status">${ui.asked === null ? 'Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.' : now() < ui.asked + 1000 ? 'Checking…' : 'You have the newest version.'}</span>`
+  if (ui.panel === 'DIEHARD') return dieHard()
   if (ui.panel === 'PHANTOM') { const c = rec.ch[(ui.open || 1) - 1]
     return `<h3>Channel ${c.n}: 48 V is ${c.phantom ? 'ON' : 'off'}</h3><span>Phantom power can only be changed in the recorder's own INPUT menu, and that menu is closed while Liuku is connected. Let go of the recorder, change it there, and connect again.</span><button class="btn" data-a="letgo" ${canRec() ? '' : 'disabled'}>Let go of the recorder</button>${canRec() ? '' : '<small>Not during a take.</small>'}` }
   if (ui.panel === 'SIMULATOR') return `<h3>Simulated faults</h3><div class="ch two">${faultButtons()}</div>`
@@ -488,6 +492,11 @@ const HELP = [
   ['[data-a=daily]', 'Check once a day', 'The app looks by itself when it is opened, at most once a day. Without internet nothing is said. Turn it off if the app should never use the internet by itself.'],
   ['.film', 'Frame rate', 'Pictures per second, in a frame of film. The sign tells where it comes from. Chain: the recorder. Broken chain: the recorder, which is not connected now. Person: set by hand. Red: not the same as the recorder.'],
   ['[data-a^="rate:"]', 'Choose frame rate', '"From recorder" is right nearly always. Set it by hand only if the recorder does not tell it.'],
+  ['.set [data-a="panel:DIEHARD"], #panel [data-a="panel:DIEHARD"]', 'Measure how your phone drifts', 'Every phone\'s clock runs a little wrong, and differently when it is cold or warm. Here the app learns how yours runs.'],
+  ['[data-a=hard]', 'Die hard mode', 'The app reads the phone\'s own temperature every ten minutes or so while the recorder is away. Nothing leaves the phone.'],
+  ['#curve', 'Drift over temperature', 'The dots are measurements, with their uncertainty. The line is the most likely drift. 95 % of the next measurements should fall between the dashed lines. They move apart where nothing has been measured.'],
+  ['#hardAt', 'Choose a temperature', 'Reads the curve at that temperature. In the app, drag along the chart.'], ['#madeUp', 'Made-up measurements', 'Only in the demo. Add a few at different temperatures, and see the limits come closer.'],
+  ['[data-a=correcting]', 'Correct the slate', 'Takes away the drift that the curve expects, while the slate runs without the recorder. The error shown gets smaller only as far as the measurements support it.'],
   ['#drift', 'Drift report', 'How far the phone\'s clock ran ahead of or behind the recorder\'s while they were apart: in milliseconds, in frames, in ppm (millionths) and for each hour. The figure after ± is how uncertain the measurement is.'],
   ['[data-a=driftreport]', 'Share drift reports', 'Sends the reports as text, for example by e-mail.'], ['[data-a=hour]', 'Let 1 hour pass', 'Only in the demo. Lose contact, let an hour or two pass, and take up contact again. After about 12 seconds the drift is shown.'],
   ['[data-a=learn]', 'Teach the controls', 'For MIDI mixers and controllers other than the M-VAVE SMC-Mixer. You choose a function and move the control you want for it. The app remembers one layout for each controller. Greyed out when no controller is plugged in.'],
@@ -529,13 +538,14 @@ const PAGES = {
   listen: ['Listen to a recorder', 'For recorders that Liuku does not know yet. The app listens, and the tester sends us the report.'],
   RECORDERS: ['Several recorders', 'The recorders of this session. Experimental: not tried on real recorders yet.'], mate: ['One recorder', 'State of one recorder, and buttons for it alone.'],
   LEARN: ['Teach the controls', 'Choose what each fader, knob and button on your own MIDI controller does. Nothing reaches the recorder while this is open, and it closes if a take begins.'],
+  DIEHARD: ['Die hard mode', 'For those who want to measure their own phone and get a more exact slate.'],
   PHANTOM: ['Phantom power', 'Whether 48 volts are on for this input, and how to change it.'], free: ['Let go of the recorder', 'The recorder\'s own menu can be used now. Liuku shows nothing new until you connect again.'],
   unplug: ['Unplug picture', 'Shows that the cable may be pulled out before you carry the phone to the camera.'], slate: ['Digital slate', 'Hold it in front of the camera at the start of a take and press CLAP.'], edit: ['Slate text', 'What stands on the slate besides scene, take and frame rate.'],
 }
 let asking = false, asked = null
 const helpText = h => typeof h[2] === 'function' ? h[2]() : h[2]
 const page = () => ui.full || (ui.panel === 'EAR' && ui.pick ? 'pick' : ui.panel) || (several() && ui.mate !== null ? 'mate' : ui.free ? 'free' : ui.renaming ? 'rename' : ui.layout === 'OUTPUTS' ? 'OUTPUTS' : ui.open ? 'open' : 'main')
-const ROOTS = { listen: '.lis', RECORDERS: '.mate', mate: '.mate', LEARN: '.learn', PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', FOLDERS: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
+const ROOTS = { listen: '.lis', RECORDERS: '.mate', mate: '.mate', LEARN: '.learn', DIEHARD: '#panel', PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', FOLDERS: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
 function legend() { // every part that can be seen on this page
   const at = page(), root = document.querySelector(ROOTS[at]), said = new Set(); if (!root) return
   $('lt').textContent = PAGES[at][0]; $('lp').textContent = PAGES[at][1]
@@ -638,6 +648,19 @@ function driftArea() {
   return out + `<div id="drift"><b>${!d.clear ? `Less than ${Math.ceil(d.uncertain)} ms, too little to measure.` : `The phone's clock ran ${d.drift > 0 ? 'ahead' : 'behind'} by ${Math.abs(d.drift).toFixed(1)} ms.`}</b>${rows.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('')}<span class="hint">+ means that the phone runs fast and the slate shows too late a time. ppm is millionths: 1 ppm is 3.6 ms an hour.</span></div>
 <button class="btn" data-a="driftreport" style="flex:none">Share drift reports</button>${now() < ui.sharedDrift ? '<span class="hint" role="status">In the app, the phone\'s share menu opens with the reports as text.</span>' : ''}` + demo
 }
+function dieHard() { // as in DieHard.kt
+  const p = ui.hardPoints, dim = t => `<span style="color:var(--dim);font-size:14px">${t}</span>`, sw = (a, on, t) => `<div class="ch"><button data-a="${a}" class="${on ? 'on' : ''}" aria-pressed="${on}" style="min-height:48px"><b style="font-size:15px">${on ? '✓ ' : ''}${t}</b></button></div>`
+  const out = '<h3>Die hard mode</h3>' + dim("For those who want to measure their own phone. The app reads the phone's temperature during each absence and learns how fast its clock runs when it is cold or warm.") + sw('hard', ui.hard, 'Die hard mode')
+  if (!ui.hard) return out
+  const curve = new DriftCurve(p), b = curve.at(ui.hardAt), words = `At ${ui.hardAt} °C the phone drifts ${signed(b.ppm, 1)} ppm. With 95 % certainty the next measurement falls between ${signed(b.low, 1)} and ${signed(b.high, 1)}.`
+  const next = !p.length ? 'Nothing measured yet. Connect, stay away for two hours or more, and connect again.' : p.length === 1 ? 'One more measurement, and the slate can be corrected.' : !p.some(q => q.celsius < 15) ? 'Nothing measured below 15 °C yet.' : !p.some(q => q.celsius > 30) ? 'Nothing measured above 30 °C yet.' : 'Cold, middle and warm are measured. More measurements make the limits narrower.'
+  return out + (p.length ? `<div id="curve">${driftChart(curve, ui.hardAt, 'Drift over temperature. ' + words)}</div><div class="ch" id="hardAt">${[5, 14, 23, 32, 41].map(c => `<button data-a="hardat:${c}" class="${ui.hardAt === c ? 'on' : ''}" style="min-height:44px">${c}°</button>`).join('')}</div><b>${words}</b>` + dim('The line is the most likely drift. The dashed lines hold 95 % of the next measurements. 1 ppm is 3.6 ms an hour.') : '') +
+    `<span>${next}</span><div id="madeUp" style="display:grid;gap:8px">${dim('Only in the demo: add a made-up measurement, and see how the limits change. In the app, each takes two hours or more.')}<div class="ch">${[[8, 'Fridge'], [23, 'Room'], [33, 'Warm']].map(([c, t]) => `<button data-a="measured:${c}" style="min-height:48px"><b style="font-size:15px">${t}</b><span style="font-size:12px">${c} °C</span></button>`).join('')}<button data-a="unmeasured" style="min-height:48px" ${p.length ? '' : 'disabled'}>Clear</button></div></div>` +
+    sw('correcting', ui.correcting, 'Correct the slate while it runs by itself') + dim('Needs two measurements. Where the curve is uncertain, nothing is corrected and the ordinary error is shown. New, and should be checked against your recorder before you rely on it. The demo does not correct its slate.') +
+    p.map(q => `<div style="border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;gap:10px"><b>${q.celsius.toFixed(0)} °C</b><span>${signed(q.ppm, 1)} ppm, ±${q.uncertain.toFixed(1)}</span></div>`).join('') +
+    '<b>How to measure</b>' + dim('Connect to the recorder for 20 seconds, then disconnect. Leave the recorder on, at room temperature. After two hours or more, connect again. Do not restart the phone in between.') +
+    dim('Cold: put the phone, not the recorder, in the fridge, in a sealed bag. Let it warm up before you open the bag, or water can form in the phone. Warm: no more than about 35 °C. Never an oven, a radiator or a hot car.')
+}
 const CHAIN = '<rect x="-1" y="8" width="13" height="8" rx="4" transform="rotate(-45 12 12)"/><rect x="12" y="8" width="13" height="8" rx="4" transform="rotate(-45 12 12)"/>'
 function film() {
   const by = ui.rate !== null ? 'user' : lost() ? 'held' : 'rec', bad = slateRate() !== source.rate
@@ -711,7 +734,7 @@ function draw() {
   }
   rec.ch.forEach(c => { c.meter = c.n === 8 ? 0 : Math.max(0, Math.min(127, Math.round(52 + 38 * Math.sin(t / 1000 * 2.1 + c.n * 1.7) + 14 * Math.sin(t / 1000 * 9 + c.n)))); if (c.meter >= 25) c.at = t; seen[c.n] = c.at && t - c.at <= 3000 })
   if (ui.layout !== 'OUTPUTS') ui.channels = ui.layout
-  if (locked && (ui.panel === 'SETTINGS' && !ui.rolled || ui.panel === 'LEARN' || ui.panel === 'RECORDERS' || ui.panel === 'FOLDERS') || ui.panel === 'LEARN' && !fault.mixer) ui.panel = null
+  if (locked && (ui.panel === 'SETTINGS' && !ui.rolled || ui.panel === 'LEARN' || ui.panel === 'RECORDERS' || ui.panel === 'FOLDERS' || ui.panel === 'DIEHARD') || ui.panel === 'LEARN' && !fault.mixer) ui.panel = null
   ui.rolled = locked
   if (locked || l) ui.renaming = null
   if (l) ui.free = false

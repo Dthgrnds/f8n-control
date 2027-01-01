@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 19, 2027-01-01. Describes Liuku 0.11.0.
+Version 20, 2027-01-01. Describes Liuku 0.11.0 and what comes after it.
+
+**New since version 19:** Die hard mode (S-21, pictures 65 and 66), a page under the gear icon with a chart. Not released yet.
 
 **New since version 18:** a folder icon has taken the half circle's place in the icon row, for the SD card (S-20, picture 63). It is under construction: greyed out, and nothing in it works. The appearance (S-06) is now the top of the settings, and the gear can be opened during a take, with only the appearance in it (pictures 11 and 64). A small arrow shows when a panel has more below. Pictures that are not mentioned here still show the half circle.
 
@@ -553,6 +555,19 @@ PLANNED, FREE. The app will need these:
 - **Ghost mark on the fader** (C-04): where the physical fader is when it does not agree with the recorder.
 
 ---
+
+### S-21 Die hard mode
+
+Pictures 65 (off) and 66 (three measurements). Opened from the settings; not during a take. For the few who want to measure how their own phone's clock drifts
+when it is cold or warm.
+
+- **Chart:** temperature along the bottom, drift in ppm up the side. Dots are measurements with their uncertainty, the line is the most likely drift, and the two
+  dashed lines hold 95 % of the next measurements. They must be seen to move apart where nothing is measured. A finger along the chart reads a temperature, and
+  the sentence below says the same in words.
+- **What to measure next**, in one sentence.
+- **Correct the slate:** a choice of its own, off from the start.
+- **The list:** a tap leaves a measurement out, or takes it back. One that is not used is crossed out, with the reason.
+- **Free to change:** everything but the meaning. It must work in black, white and red.
 
 ## 9. Rules that apply everywhere
 

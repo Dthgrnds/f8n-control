@@ -24,6 +24,13 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2027-01-01, built, not released: Die hard mode,** in both apps, asked for by the user. Off from the start, under the gear icon (in Samtaka on the home page).
+  - The phone's battery temperature is read every ten minutes or so by an alarm, also while the phone sleeps, for a day after the last contact. No new permission. Nothing leaves the phone.
+  - Each drift report gets the mean temperature, its spread, the longest time without a reading and how much the phone slept. Without a reading for 30 minutes the temperature counts as unknown.
+  - `DriftCurve.kt`: a parabola with 95 % limits for the next measurement. In 15,000 simulated cases 94 to 96 % fell inside; that holds only as far as real phones behave like the made-up ones.
+  - `Correction`: off until chosen. Needs two measurements, and is used only where the limits are within ±30 ppm. The offset is never touched, so the drift is measured as before.
+  - The curve belongs to one phone and one recorder. Liuku cannot see whether the recorder's timecode comes from outside, so such a measurement must be left out by hand; Samtaka does it by itself.
+  - **Not tried:** on a phone, or against a real recorder.
 - **2027-01-01, version 0.11.0:** a folder icon for the SD card, asked for by the user. Under construction: nothing in it works, and nothing is sent.
   - **Waits for a Bluetooth log** of F8 Control with the F8n Pro (`CAPTURE-CARD.md`). Only what it shows is built. F6-Remote (Lifo Suello) is used only to compare with.
   - **No command for deleting is known,** neither on the F8n Pro nor in the F6-Remote notes. If there is none, that part cannot be built.
