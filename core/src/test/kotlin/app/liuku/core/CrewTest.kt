@@ -37,6 +37,30 @@ class CrewTest {
         crew.rec(); run(1000); assertTrue(crew.allRolling)
     }
 
+    @Test fun stopWhileTheOthersAreAnswering() {
+        run(1000); crew.rec(); run(250); assertEquals(Roll.STARTING, memberA.roll); crew.stop(); run(3000)
+        assertEquals(listOf(1, 1, 1), f2.map { it.takes }); assertEquals(List(4) { Roll.STOPPED }, rolls()); assertFalse(crew.canStop); assertTrue(crew.canRec)
+    }
+
+    @Test fun oneDoesNotStop() {
+        run(1000); crew.rec(); run(1000); a.refuseStop = true; crew.stop(); run(100); assertEquals(Roll.STOPPING, memberA.roll)
+        run(6000); assertEquals(Roll.NOT_STOPPED, memberA.roll); assertTrue(crew.running); assertFalse(crew.canRec); assertTrue(crew.canStop)
+        a.refuseStop = false; run(2000); assertEquals(Roll.NOT_STOPPED, memberA.roll, "never by itself"); crew.stop(); run(500); assertFalse(crew.running); assertTrue(crew.canRec)
+    }
+
+    @Test fun whoHasTheTake() {
+        crew.members[3].follow = Follow.ROLLS; a.refuseRec = true; run(1000); crew.start(crew.members[3]); run(3000); crew.rec(); run(2500)
+        f2[1].linkUp = false; run(4000)
+        assertEquals(listOf(Part("F8n", Part.Has.RECORDED), Part("A", Part.Has.MISSING), Part("B", Part.Has.LOST), Part("C", Part.Has.RECORDED, 2)), crew.parts())
+        assertEquals(2, crew.view().rolling); crew.stop(); run(500)
+        assertEquals(Roll.STOPPED, memberA.roll, "the old warning is gone"); assertFalse(crew.running, "B is unknown, but the take is over"); assertEquals(Roll.MAY_BE_RECORDING, crew.members[2].roll)
+    }
+
+    @Test fun recOnTheRecorderItself() {
+        run(1000); a.pressRec(); run(200); assertTrue(crew.running); assertTrue(crew.canRec); crew.rec(); run(1000); assertTrue(crew.allRolling); assertEquals(1, a.takes)
+        crew.stop(); run(500); assertFalse(crew.running)
+    }
+
     @Test fun stopBeforeTheOthersHaveStarted() {
         f8.slow = true; run(1000); crew.rec(); run(300); crew.stop(); run(5000)
         assertEquals(listOf(0, 0, 0), f2.map { it.takes }, "nobody starts after STOP")

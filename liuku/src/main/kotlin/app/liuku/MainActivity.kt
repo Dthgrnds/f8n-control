@@ -111,6 +111,6 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
-    override fun onStart() { super.onStart(); if (!model.ui.view.recording && model.ui.slating == Slating.NONE) model.ui.updates?.daily(); registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
+    override fun onStart() { super.onStart(); if (!model.ui.recording && model.ui.slating == Slating.NONE) model.ui.updates?.daily(); registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
     override fun onStop() { unregisterReceiver(battery); super.onStop() }
 }

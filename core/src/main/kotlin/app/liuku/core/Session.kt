@@ -81,6 +81,8 @@ class Session(val driver: RecorderDriver) {
         driver.send(Command.Rec); recAt = now
         view = view.copy(rec = Answer.PRESSED)
     }
+    /** An old "not confirmed" is no longer news. */
+    fun forget() { if (view.rec == Answer.MISSING) { recAt = null; view = view.copy(rec = Answer.NONE) } }
     private fun answer(at: Long?, limit: Long) = when {
         at == null -> Answer.NONE
         now - at >= limit -> Answer.MISSING

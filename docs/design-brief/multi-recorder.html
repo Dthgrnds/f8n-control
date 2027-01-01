@@ -50,7 +50,7 @@ svg.s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 
 <header class="band"><div class="top"><div>
 <h1>Several recorders, one REC button</h1>
-<p>Liuku controls one recorder today. Next, it will control a main recorder (Zoom F8n Pro, or F6) together with small one-channel recorders worn by the actors (Zoom F2-BT). This spec says what the screens must show and do. The look is yours.</p>
+<p>From version 0.8.0, Liuku controls a main recorder (Zoom F8n Pro, or F6) together with up to three more. They are meant to be small one-channel recorders worn by the actors (Zoom F2-BT), which can only be simulated so far. The screens are built as in these sketches, as an experiment before field testing. This spec says what they must show and do. The look is yours.</p>
 <p><b>The one thing to solve:</b> in one second, at arm's length, the user must know whether <b>every</b> recorder is recording, and if not, <b>which one</b>.</p>
 <div class="pick" id="pick" role="group" aria-label="Situation"></div><p id="why" aria-live="polite"></p></div><div id="live"></div></div>
 <nav><a href="#rules">Rules</a><a href="#screens">Screens</a><a href="#states">States</a><a href="#texts">Texts</a><a href="#questions">Questions</a><a href="#deliver">Deliver</a></nav></header>
@@ -122,8 +122,8 @@ svg.s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 
 <section class="band" id="questions"><h2>Questions</h2>
 <h3>For you</h3><ul><li>At 360 x 800 the recorder row leaves about 256 dp for panels. The channel picker with a third row and the list of recorders do not fit in that. Should they cover the recorder row or the mark buttons, or scroll? REC, STOP and the count must stay visible.</li><li>Is a row of tiles the best form? It is 80 dp that the channels lose. An alternative must still show every recorder's state at all times.</li><li>Red already means recording, armed, high level, warning and channel 1 (P-02 in the brief). Four red tiles make this worse. How do you solve it?</li><li>How does "3 of 4" stay visible through a take of several minutes without becoming tiring?</li></ul>
-<h3>For the product owner</h3><p>The sketches use the first answer until something else is decided.</p>
-<ul><li>If the main recorder does not start but the others do: the bar is red, says "3 of 4 rolling", and shows the time of the first one that started. Or should it never be red without the main recorder?</li><li>Largest number of recorders to design for: four. Or more?</li><li>Samtaka, the separate slate app, gets the same sign. It must then connect to the recorders itself. Can a recorder be connected to two phones at once? Not tested.</li></ul></section>
+<h3>Decided by the product owner, 1 January 2027</h3>
+<ul><li><b class="t">FIXED</b> If the main recorder does not start but the others do, the bar is red and says "3 of 4" in yellow.</li><li><b class="t">FIXED</b> At most four recorders, until something else is decided.</li><li><b class="t">FIXED</b> The sign on the slate is in Liuku only. In Samtaka it is on hold.</li></ul></section>
 
 <section class="band zone" id="deliver"><h2>What to deliver</h2>
 <ol><li><b>First:</b> M-01 in the black theme at 360 x 800, in two directions, for four situations: ready, all rolling, one not started, one without contact.</li><li><b>Then</b> the recorder tile (C-16) with all states and signs, in three themes, and the recording bar.</li><li><b>Last:</b> M-02 to M-05, landscape, tablet, and two and three recorders.</li></ol>

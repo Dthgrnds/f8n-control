@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 13, 2027-01-01. Describes Liuku 0.7.2.
+Version 14, 2027-01-01. Describes Liuku 0.8.0.
+
+**New since version 13:** several recorders with one REC button, experimental. The screens M-01 to M-05 in `multi-recorder.html` are now built (pictures 44 to 51), and the questions there to the product owner are answered. When the row of recorders leaves too little height, 2 x 4 channels become 1 x 8. Try it in `emulator.html`: "Add three simulated F2-BTs".
 
 **New since version 12:** a choice of language in the settings, above Updates: English, which is the default, and Svenska. Each language is written in its own name (S-07, picture 41).
 
@@ -50,13 +52,13 @@ This file is written for a UI designer and for an AI assistant working with the 
 | File | Content |
 |---|---|
 | `BRIEF.md` | This document |
-| `screens/` | 41 numbered pictures, all from the Android app except 23, which is from the demo |
+| `screens/` | 51 numbered pictures, all from the Android app except 23, which is from the demo |
 | `emulator.html` | The whole app in a web browser, with a simulated recorder. Open the file; no installation. **Try this before you design.** Press "What is this?" and tap any part to have it explained |
 | `tokens.json` | All colours, sizes and text sizes in use |
 | `strings.csv` | The app's texts in English and Swedish. |
-| `icons/` | The 44 present symbols as SVG |
+| `icons/` | The 45 present symbols as SVG |
 | `app-icon.png` | The app icon, new in 0.6.1 |
-| `multi-recorder.html` | Draft spec for several recorders with one REC button, with sketches. PLANNED. Open it in a web browser |
+| `multi-recorder.html` | Spec for several recorders with one REC button, with sketches. Built in 0.8.0, and experimental. Open it in a web browser |
 | `icon-rules.pdf` | The rules for the icons, in Swedish |
 
 ### Labels

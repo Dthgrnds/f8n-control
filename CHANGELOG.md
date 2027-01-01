@@ -2,6 +2,12 @@
 
 The same list as on https://liuku.app. Add to both for each new version.
 
+## 0.8.0 – 1 January 2027
+
+- Experimental: support for several recorders at the same time, with one REC button. It is available before field testing, so always check the recorders themselves.
+- Each recorder is confirmed separately, and the app shows which one is missing. At most four recorders. Open the gear and tap Add or change recorders.
+- For the Zoom F8n Pro, and the F6 with a BTA-1. The F2-BT cannot be connected yet, but you can try simulated ones.
+
 ## 0.7.2 – 1 January 2027
 
 - The app starts in English. Choose Swedish in the settings.

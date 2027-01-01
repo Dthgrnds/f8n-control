@@ -73,13 +73,17 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 #legend details{border-top:1px solid #8a8f96;padding:0}#legend summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#legend summary::before{content:"+";width:22px;font-size:20px}#legend details[open] summary::before{content:"–"}#legend p{padding:0 0 10px 22px}
 @media(max-width:380px){.dev{width:314px}}
 @media(prefers-reduced-motion:reduce){.cable{animation:none;transform:translateY(46px)}.done{animation:none}}
+#crew{flex:none;height:80px;padding:4px 4px 0;display:flex;gap:3px}#crew:empty{display:none}#phone .tile{flex:1;min-width:0;border-radius:6px;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:12px;font-weight:700;line-height:1.1;overflow:hidden;white-space:nowrap}.tile>span{display:flex;justify-content:space-between;align-items:center;gap:3px;width:100%}.tile b{font-size:17px;font-weight:900}.tile .k{margin-left:auto;display:flex;align-items:center;gap:3px}.tile .k i{width:12px;height:12px;border-radius:50%;border:2px solid}.tile .k i.f{background:currentColor}.tile .fig{font-size:11px;font-weight:400}.mm{display:block!important;position:relative;height:6px;width:100%;background:#000;overflow:hidden}.mm div{position:absolute;top:0;bottom:0}
+.cnt{font-weight:900;font-size:14px;line-height:16px}#phone #sim .cnt.y{background:#ffc52e;color:#000;border-radius:4px;padding:0 6px;display:inline-block}#sim.many{line-height:14px;font-size:12px!important}#sim.many span:last-child{margin-top:1px;padding:0 4px}
+.mate{position:absolute;inset:0;background:var(--bg);padding:4px;display:flex}.mate .large{gap:8px;padding:10px}.mate h3{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space-between}.mate h3 button{width:48px;height:40px;display:grid;place-items:center}.mate .mm{height:20px;flex:none}.mate .btn{min-height:48px;position:relative;overflow:hidden}.mate .ch .btn{min-height:52px}.mate .btn.sel{border:3px solid var(--ink)!important}.mate small{color:var(--dim);font-size:13px;line-height:1.35}.mate .line{display:flex;justify-content:space-between;align-items:center;text-align:left;flex:none}.mate .line span{font-weight:400}.mate input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:16px Roboto,system-ui;padding:0 10px;user-select:text;-webkit-user-select:text}.mate .abc .btn{flex:0 0 48px;font-size:18px!important}.st .n{border:2px solid;border-radius:6px;padding:3px 7px;font-size:15px;font-weight:900;margin-left:auto;white-space:nowrap}.pick .wide{grid-column:span 2;height:52px}
 .tl{margin-top:8px;gap:5px!important}.tl i{width:5px;flex:none}.tl button{min-width:0!important;padding-inline:0!important}
 </style></head><body><main>
-<div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
+<div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="crew"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
 <aside><h1>Liuku @VERSION@</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
 <p>Press <b>What is this?</b> and tap anything on the phone to have it explained. Press it again to use the phone as normal.</p>
 <p>Takes 1 to 3 are samples. The app keeps notes, disturbances and claps in the phone; here they are gone when the page closes.</p>
 <p>On the slate, the space bar works as the phone's volume key.</p>
+<h2>Several recorders (experimental)</h2><p>One REC starts all of them, and each is confirmed separately. Not tried on real recorders yet.</p><div class="opts" id="many" style="margin-top:8px"></div>
 <h2 id="lt"></h2><p id="lp"></p><div id="legend"></div>
 <h2>Try a fault</h2><div class="opts" id="faults"></div><p id="fh" role="status" style="margin-top:8px"></p>
 <h2>Differences from the app</h2><p>Upright phone and English only. A USB mixer cannot be connected here; its buttons for STOP, play and mute work with the app. Vibration and the phone's own battery are left out.</p></aside>
@@ -122,14 +126,14 @@ const fault = { weak: false, critical: false, lost: false, slow: false, ignore: 
 const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, fault.slow ? 1000 : 180) }
 // --- Phone ---
 const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, toneMs: 80, toneVol: 100, dark: true,
-  view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, lang: '', rate: null, drift: null, sharedDrift: 0,
+  view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, lang: '', mate: null, rate: null, drift: null, sharedDrift: 0,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
 // Teaching the app what another controller's faders, knobs and buttons do.
 const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null }
 const ROLES = [['FADER', 'Fader', 8, 1], ['PAN', 'Pan', 8, 1], ['TRIM', 'Trim', 8, 1], ['ARM', 'Arm', 8], ['PFL', 'PFL', 8], ['MUTE', 'Mute', 8], ['SHOW', 'Open channel', 8], ['REC', 'REC'], ['STOP', 'STOP'], ['PLAY', 'PLAY'], ['BACK', 'Earlier take'], ['AHEAD', 'Later take'], ['KNOBTRIM', 'Knobs set trim'], ['KNOBPAN', 'Knobs set pan']]
 const roleOf = k => ROLES.find(r => r[0] === k.split('-')[0]), roleName = k => roleOf(k)[1] + (roleOf(k)[2] ? ' ' + k.split('-')[1] : '')
 const seen = {}; let link = 'GOOD', betterAt = null
-const lost = () => fault.lost, recording = () => !lost() && rec.rolling, canRec = () => !lost() && !rec.rolling && !ui.free
+const lost = () => fault.lost, running = () => several() ? open() : !lost() && rec.rolling, recording = () => running() || several() && crew().some(m => m.follow && rollOf(m) === 'STARTING'), canRec = () => !lost() && !rec.rolling && !ui.free && !recording()
 const ORDER = ['GOOD', 'WEAK', 'CRITICAL', 'LOST']
 function watchLink(t) {
   const real = fault.lost ? 'LOST' : fault.critical ? 'CRITICAL' : fault.weak ? 'WEAK' : 'GOOD'
@@ -140,13 +144,99 @@ function watchLink(t) {
 const faderText = v => v <= 0 ? 'Mute' : v === 97 ? '0.0 dB' : v < 97 ? (-48 + (v - 1) * .5).toFixed(1) + ' dB' : `+${v - 97}.0 dB`
 const outText = v => v === 0 ? 'Mute' : (v >= 97 ? '+' : '') + (-48 + (v - 1) * .5).toFixed(1) + ' dB'
 const panText = v => v < 100 ? 'L' + (100 - v) : v > 100 ? 'R' + (v - 100) : 'C'
-const colour = n => ui.theme === 'RED' ? 'var(--ink)' : RAINBOW[n - 1]
+const colour = n => n > 10 || ui.theme === 'RED' ? 'var(--ink)' : RAINBOW[n - 1]
+
+// --- Several recorders, as in Crew.kt. The first is the main recorder; each answers on its own. ---
+const main = { k: 0, label: 'F8n', model: 'Simulated recorder', follow: true, released: false, cancel: false,
+  get rolling() { return rec.rolling }, set rolling(v) { rec.rolling = v; if (v) Object.assign(rec, { startedAt: now(), elapsed: 0, take: rec.take + 1 }) }, get at() { return rec.startedAt },
+  get lost() { return fault.lost || ui.free }, get refuse() { return fault.ignore }, get stuck() { return fault.ignoreStop }, get recAt() { return ui.recAt }, set recAt(v) { ui.recAt = v }, get stopAt() { return ui.stopAt }, set stopAt(v) { ui.stopAt = v } }
+let mates = [], queue = [], share = null, openTake = false
+const LETTERS = ['A', 'B', 'C']
+const crew = () => [main, ...mates], several = () => mates.length > 0, member = k => crew().find(m => m.k === +k)
+function rollOf(m) {
+  const t = now()
+  if (m.lost) return m.rolling ? 'MAYBE' : 'LOST'
+  if (m.rolling) return m.stopAt === null ? 'ROLLING' : t - m.stopAt < 3000 ? 'STOPPING' : 'NO_STOP'
+  return queue.includes(m) || m.recAt !== null && t - m.recAt < 1500 ? 'STARTING' : m.recAt !== null ? 'NO_START' : 'STOPPED'
+}
+const saves = m => m.rolling && !m.lost, count = () => crew().filter(saves).length
+const open = () => crew().some(m => m.follow && m.rolling && (!m.lost || !m.released))
+const mayRec = () => !several() ? canRec() : !share && !crew().some(m => m.follow && ['STARTING', 'STOPPING', 'NO_STOP'].includes(rollOf(m))) && crew().some(m => m.follow && !m.lost && !m.rolling)
+const mayStop = () => several() ? !!share || running() : running()
+const answer = (m, f) => { if (!m.lost) setTimeout(() => { if (!m.lost) f() }, m === main && fault.slow ? 1000 : 180 + crew().indexOf(m) * 110) }
+function startOne(m) { if (m.lost || m.rolling) return; m.recAt = now(); m.cancel = false; answer(m, () => { if (m.refuse || m.rolling) return; m.rolling = true; m.at = now(); m.recAt = null; if (m.cancel) stopOne(m) }) }
+function stopOne(m) { if (m.lost || !m.rolling) return; m.stopAt = now(); answer(m, () => { if (!m.stuck) { m.rolling = false; m.stopAt = null } }) }
+function startAll() {
+  share = { started: new Set(), marks: new Map(crew().filter(m => !m.follow && saves(m)).map(m => [m.label, (now() - m.at) / 1000])) }
+  queue = mates.filter(m => m.follow && !m.lost && !m.rolling); startOne(main)
+}
+function stopAll() { // one that answers REC only now is stopped once
+  if (openTake) cur.parts = parts()
+  queue = []; share = null
+  for (const m of crew()) if (m.follow) { m.cancel = m.recAt !== null && now() - m.recAt < 1500; m.recAt = null; stopOne(m); m.released = true }
+}
+const parts = () => !share ? cur.parts : crew().map(m => m.follow ? !share.started.has(m.label) ? m.label + ' missing' : m.rolling && m.lost ? m.label + ' contact lost' : m.label + ' ●' : share.marks.has(m.label) ? `${m.label} from ${time(share.marks.get(m.label))}` : m.label + ' missing').join(' &nbsp; ')
+function crewPoll(t) {
+  if (!several()) { if (share || openTake) { share = null; openTake = false } return }
+  if (queue.length && (rec.rolling || main.lost || ui.recAt === null || t - ui.recAt >= 1500)) { const next = queue; queue = []; next.forEach(startOne) }
+  for (const m of mates) if (m.lost) m.recAt = m.stopAt = null
+  for (const m of crew()) if (!m.lost && !m.rolling) m.released = false
+  if (share) crew().forEach(m => { if (m.follow && saves(m)) share.started.add(m.label) })
+  if (open()) {
+    if (!openTake) { openTake = true; ui.view = null; cur = newTake(rec.rolling ? rec.take : '–', { at: t }); takes.push(cur) }
+    if (cur.n === '–' && rec.rolling) cur.n = rec.take
+    cur.parts = parts()
+  } else if (!crew().some(m => m.follow && rollOf(m) === 'STARTING')) openTake = false, share = null
+}
+const WORD = { STOPPED: 'Ready', STARTING: 'Starting', ROLLING: 'REC', STOPPING: 'Stopping', NO_STOP: 'REC, no stop', NO_START: 'No start', LOST: 'No contact', MAYBE: 'Maybe REC' }
+const LONG = { NO_START: 'Did not start', NO_STOP: 'Did not stop. It is still recording.', MAYBE: 'No contact. The recorder may still be recording.', LOST: 'No contact. It was not recording when last heard.' }
+const LOOP = '<svg width="16" height="16" viewBox="0 0 24 24" aria-label="Rolls continuously"><path d="M12 12c-2-3-4-4.500-6-4.500a4.500 4.500 0 0 0 0 9c2 0 4-1.500 6-4.500s4-4.500 6-4.500a4.500 4.500 0 0 1 0 9c-2 0-4-1.500-6-4.500z"/></svg>'
+const level01 = (m, t) => m.lost ? 0 : m === main ? Math.max(...rec.ch.filter(c => c.armed).map(c => c.meter), 0) / 127 : Math.max(.05, .42 + .28 * Math.sin(t / 480 + m.k * 2.1) + .12 * Math.sin(t / 110 + m.k))
+const charge = m => m.lost ? '–' : m !== main ? '90 %' : fault.dc ? '12 V' : fault.low ? '9 %' : '82 %', hoursLeft = m => m.lost ? '–' : m !== main ? '10 h' : fault.low ? '4 min' : '12 h'
+function tile(m) {
+  const r = rollOf(m), night = ui.theme === 'RED', on = saves(m), dash = r === 'STARTING' || r === 'STOPPING', sel = ui.mate === m.k
+  const [bg, ink, edge] = on ? [night ? 'var(--ink)' : '#d3231a', night ? '#000' : '#fff', 'transparent'] : r === 'NO_START' ? night ? ['#000', 'var(--ink)', 'var(--ink)'] : ['#ffc52e', '#000', '#ffc52e'] : ['var(--panel)', 'var(--ink)', m.lost ? 'var(--high)' : dash ? 'var(--ink)' : 'var(--line)']
+  const width = sel || night && r === 'NO_START' ? 3 : dash ? 2 : 1, hatch = r === 'MAYBE' ? `repeating-linear-gradient(135deg,${night ? 'var(--line)' : '#d3231a73'} 0 6px,transparent 6px 14px),` : ''
+  return `<button class="tile" data-a="mate:${m.k}" aria-label="Recorder ${m.label}: ${WORD[r]}" aria-pressed="${sel}" style="background:${hatch}linear-gradient(${bg},${bg});color:${ink};outline:${width}px ${dash && !sel ? 'dashed' : 'solid'} ${sel || dash ? ink : edge};outline-offset:-${width}px"><span><b>${m.label}</b><span class="k">${m.follow ? '' : LOOP}${r === 'ROLLING' ? '<i class="f"></i>' : r === 'STOPPED' || dash ? `<i style="opacity:${dash ? .5 : 1}"></i>` : `<b>${m.lost ? '?' : '!'}</b>`}</span></span><span>${WORD[r]}</span><span class="mm" data-mm="${m.k}"></span><span class="fig"><span>${charge(m)}</span><span>${hoursLeft(m)}</span></span></button>`
+}
+function mateSheet(m) {
+  const r = rollOf(m), may = !recording(), can = !m.lost && !m.rolling && r !== 'STARTING', stop = saves(m) && r !== 'STOPPING', f = m.rolling && !m.lost ? Math.floor((now() - m.at) / 1000) : null
+  return `<div class="mate"><div class="large"><h3>${m.label} · ${esc(m.name || m.model)}<button data-a="mate:${m.k}" aria-label="Close">${glyph('CROSS')}</button></h3><b>${LONG[r] || WORD[r]}${f === null ? '' : ` &nbsp; ${Math.floor(f / 3600)}:${two(Math.floor(f / 60) % 60)}:${two(f % 60)}`}</b>
+<div class="ch"><button class="btn" data-a="one:${m.k}" ${can ? '' : 'disabled'}>Start only this</button><button class="btn" data-h="one${m.k}" ${stop ? '' : 'disabled'}><div class="fill" style="top:0;background:var(--armed);opacity:.55;width:0"></div>Stop only this</button></div><span class="mm" data-mm="${m.k}"></span>
+<div class="lv"><span>Recorder power<br><b>${charge(m)}</b></span><span>Recording time left<br><b>${hoursLeft(m)}</b></span></div>${m === main ? '' : `
+<div class="ch"><button class="btn ${m.follow ? 'sel' : ''}" data-a="follow:${m.k}-1" ${may ? '' : 'disabled'}>Follows REC</button><button class="btn ${m.follow ? '' : 'sel'}" data-a="follow:${m.k}-0" ${may ? '' : 'disabled'}>Rolls continuously</button></div><small>${!may ? 'Locked during a take.' : m.follow ? 'Starts and stops with the others.' : 'Start it once. REC and STOP leave it alone, and the app notes where each take begins in it.'}</small>
+<div class="ch abc"><input data-t="mate:${m.k}" maxlength="16" aria-label="Name, such as the actor's" placeholder="Name, such as the actor's">${LETTERS.map(l => `<button class="btn ${m.label === l ? 'sel' : ''}" data-a="letter:${m.k}-${l}" aria-label="Letter ${l}" ${may ? '' : 'disabled'}>${l}</button>`).join('')}</div><button class="btn" style="flex:none" data-a="unmate:${m.k}" ${may ? '' : 'disabled'}>Remove from this session</button>`}</div></div>`
+}
+const recorders = () => `<div class="mate"><div class="large"><h3>Several recorders (experimental)<button data-a="panel:RECORDERS" aria-label="Close">${glyph('CROSS')}</button></h3>${crew().map(m => `<button class="btn line" ${several() ? `data-a="mate:${m.k}"` : ''}>${m.label} · ${esc(m.name || m.model)}<span>${m === main ? 'Main recorder' : m.lost ? 'Not found. Searching…' : WORD[rollOf(m)]}</span></button>`).join('')}
+${mates.length < 3 ? '<b>Add a recorder</b><button class="btn line" data-a="addmate">Simulated F2-BT<span>Add</span></button>' : ''}<small>One REC starts all of them, and each is confirmed separately. Not tried on real recorders yet: always check the recorders themselves. Works with Zoom F8n Pro, and F6 with a BTA-1, at most four together. The F2-BT cannot be connected yet; without a recorder you can try simulated ones.</small></div></div>`
+function countText() {
+  const n = crew().length, c = count(), starts = crew().some(m => rollOf(m) === 'STARTING'), failed = crew().some(m => rollOf(m) === 'NO_START'), ready = crew().filter(m => !m.lost).length
+  if (running() && c === n) return `<div class="cnt">All ${n} rolling</div>`
+  if (running() || starts || failed) return `<div class="cnt ${starts ? '' : 'y'}">${c} of ${n}</div>`
+  return `<div class="cnt">${c ? 'No take' : ready === n ? n + ' ready' : `${ready} of ${n} ready`}</div>`
+}
+function crewText() { // [text, class]; the one that loses sound comes first
+  const those = r => crew().filter(m => rollOf(m) === r).map(m => m.label).join(', '), failed = those('NO_START')
+  if (failed) return [running() ? failed + ' did not start. Tap its tile to try again.' : 'REC not confirmed', 'y']
+  if (those('MAYBE')) return [`No contact with ${those('MAYBE')}. It may still be recording.`, 'y']
+  if (those('NO_STOP')) return [those('NO_STOP') + ' did not stop', 'y']
+  if (those('LOST') && running()) return ['No contact with ' + those('LOST'), 'y']
+  if (those('STARTING')) return [running() ? `Starting ${those('STARTING')}…` : 'Confirming connection…', 'w']
+  return [those('STOPPING') ? 'Confirming connection…' : '', 'w']
+}
+const addMate = name => { const label = LETTERS.find(l => !mates.some(m => m.label === l)); if (!label || recording()) return; mates.push({ k: ids++, label, model: 'Simulated F2-BT', name: name || '', follow: true, rolling: false, at: 0, recAt: null, stopAt: null, lost: false, refuse: false, released: false, cancel: false }); sortMates() }
+const sortMates = () => mates.sort((a, b) => a.label < b.label ? -1 : 1)
 
 const actions = {
+  mate: k => { const same = ui.mate === +k && !ui.panel; ui.panel = ui.pick = ui.renaming = null; ui.mate = same ? null : +k }, one: k => startOne(member(k)),
+  follow: v => { const [k, on] = v.split('-'); if (!recording()) member(k).follow = on === '1' }, addmate: () => addMate(),
+  letter: v => { const [k, l] = v.split('-'), m = member(k), o = mates.find(x => x.label === l); if (recording()) return; if (o) o.label = m.label; m.label = l; sortMates() },
+  unmate: k => { if (!recording()) { mates = mates.filter(m => m.k !== +k); ui.mate = null } }, many: () => { if (recording()) return; if (several()) { mates = []; ui.mate = null } else ['Anna', 'Erik', 'Mia'].forEach(addMate) },
+  mfault: v => { const [k, f] = v.split('-'), m = member(k); m[f] = !m[f]; $('fh').textContent = m[f] ? f === 'lost' ? `Only ${m.label} is marked. The others go on, and REC and STOP still work for them.` : `Now press REC. The others start, and ${m.label} turns yellow. It is never started again by itself.` : '' },
   panel: p => {
     if (p === 'SLATE') { ui.panel = null; ui.frozen = null; ui.full = fault.mixer ? 'unplug' : 'slate'; return }
-    if (!(p === 'SETTINGS' && recording())) ui.panel = ui.panel === p ? null : p
-    ui.pick = ui.view = null
+    if (!((p === 'SETTINGS' || p === 'RECORDERS') && recording())) ui.panel = ui.panel === p ? null : p
+    ui.pick = ui.view = ui.mate = null
   },
   view: n => { ui.view = takes[takes.indexOf(shown()) + +n] || ui.view; ui.pick = ui.expand = null },
   report: () => { ui.shared = now() + 6000 },
@@ -169,19 +259,19 @@ const actions = {
   },
   unteach: () => { if (learn.sure && now() < learn.sure) { learn.map = {}; learn.want = learn.sure = null; learn.say = '' } else learn.sure = now() + 3000 },
   shade: () => ui.panel = null, theme: t => ui.theme = t,
-  layout: l => { ui.layout = l; ui.open = ui.renaming = null }, outputs: () => { ui.panel = ui.pick = ui.open = ui.renaming = null; ui.layout = ui.layout === 'OUTPUTS' ? ui.channels || 'GRID' : 'OUTPUTS' }, hold: ms => ui.stopHold = +ms,
+  layout: l => { ui.layout = l; ui.open = ui.renaming = null }, outputs: () => { ui.mate = ui.panel = ui.pick = ui.open = ui.renaming = null; ui.layout = ui.layout === 'OUTPUTS' ? ui.channels || 'GRID' : 'OUTPUTS' }, hold: ms => ui.stopHold = +ms,
   rename: n => { if (canRec()) { ui.renaming = +n; ui.newName = rec.ch[n - 1].name } }, unname: () => ui.renaming = null,
   named: () => { const c = rec.ch[ui.renaming - 1], v = ui.newName.trim(); if (!v) return; ui.renaming = null; send(() => { if (!rec.rolling) c.name = v }) },
   open: n => ui.open = +n, close: () => ui.open = null,
   arm: n => { if (!recording()) send(() => { if (!rec.rolling) { const c = rec.ch[n - 1]; c.armed = !c.armed } }) },
   pfl: n => send(() => rec.ch.forEach(c => c.pfl = c.n === +n && !c.pfl)),
-  rec: () => { if (canRec() && !(ui.recAt !== null && now() - ui.recAt < 1500)) { ui.recAt = now(); send(() => { if (!fault.ignore && !rec.rolling) { ui.view = null; cur = newTake(rec.take + 1); takes.push(cur); Object.assign(rec, { rolling: true, startedAt: now(), elapsed: 0, take: cur.n }) } }) } },
+  rec: () => { if (several()) { if (mayRec()) startAll(); return } if (canRec() && !(ui.recAt !== null && now() - ui.recAt < 1500)) { ui.recAt = now(); send(() => { if (!fault.ignore && !rec.rolling) { ui.view = null; cur = newTake(rec.take + 1); takes.push(cur); Object.assign(rec, { rolling: true, startedAt: now(), elapsed: 0, take: cur.n }) } }) } },
   circle: () => { const k = cur, on = !k.circled; send(() => k.circled = on) },
   note: m => { const k = cur; send(() => k.note = k.note.includes(m) ? k.note.filter(x => x !== m) : [...k.note, m]) },
   fault: f => { fault[f] = !fault[f]; $('fh').textContent = fault[f] || f === 'mixer' ? FAULT_HELP[f] : ''; if (f === 'mixer') { if (ui.full) ui.plug = !fault.mixer; if (fault.mixer) ui.plug = false; if (ui.full === 'unplug') ui.full = 'slate' } if (f === 'weak' && fault.weak) fault.critical = false; if (f === 'critical' && fault.critical) fault.weak = false },
 }
 const FAULTS = { weak: 'Weak signal', critical: 'Very weak signal', lost: 'Link lost', slow: 'Slow answer', ignore: 'REC is ignored', ignoreStop: 'STOP is ignored', low: 'Low battery and card', dc: 'External power', mixer: 'Mixer connected' }
-const faultButtons = () => Object.entries(FAULTS).map(([k, t]) => `<button data-a="fault:${k}" aria-pressed="${fault[k]}" class="${fault[k] ? 'on' : ''}">${t}</button>`).join('')
+const faultButtons = () => Object.entries(FAULTS).map(([k, t]) => `<button data-a="fault:${k}" aria-pressed="${fault[k]}" class="${fault[k] ? 'on' : ''}">${t}</button>`).join('') + mates.map(m => [['lost', 'Link lost'], ['refuse', 'REC is ignored']].map(([f, t]) => `<button data-a="mfault:${m.k}-${f}" aria-pressed="${m[f]}" class="${m[f] ? 'on' : ''}">${m.label}: ${t}</button>`).join('')).join('')
 
 // --- Drawing. A part is only replaced when its text has changed, so buttons survive a press. ---
 const drawn = {}
@@ -206,10 +296,10 @@ function area() {
 ${level('Fader', 'fader', c.fader, 121, faderText)}${level('Pan', 'pan', c.pan, 200, panText)}${level('Trim', 'trim', c.trim, 65, v => `+${v + 10} dB`)}
 <div class="mks"><button class="mk ${!lost() && c.armed ? 'r' : ''}" data-a="arm:${c.n}" ${recording() ? 'disabled' : ''}>REC</button><button class="mk ${!lost() && c.pfl ? 'p' : ''}" data-a="pfl:${c.n}">PFL</button></div></div>`
   }
-  if (ui.layout === 'ROW') return strips(rec.ch, false)
+  if (ui.layout === 'ROW' || several() && ui.layout === 'GRID') return strips(rec.ch, false) // two rows do not fit below the recorders
   if (ui.layout === 'GRID') return strips(rec.ch.slice(0, 4), true) + strips(rec.ch.slice(4), true)
   const shown = rec.ch.filter(c => ui.armed.includes(c.n)), hidden = lost() ? [] : rec.ch.filter(c => seen[c.n] && !ui.armed.includes(c.n)).map(c => c.n)
-  const size = shown.length <= 5 ? 5 : Math.ceil(shown.length / 2), rows = []
+  const size = several() ? 8 : shown.length <= 5 ? 5 : Math.ceil(shown.length / 2), rows = []
   for (let i = 0; i < shown.length; i += size) rows.push(strips(shown.slice(i, i + size), true))
   return (hidden.length ? `<div class="warn">Signal on hidden channel ${hidden.join(', ')}</div>` : '') + (rows.join('') || '<div style="margin:auto;font-size:18px">No channel is armed</div>')
 }
@@ -231,6 +321,7 @@ function panel() {
 <h3>Digital slate: sound of the clap</h3><div class="ch">${[['SINE', '1 kHz'], ['SINE3', '3 kHz'], ['SWEEP', '2–4 kHz'], ['SLATE', 'Clapper']].map(([g, t], i) => `<button data-a="tone:${i}" class="${ui.tone === i ? 'on' : ''}" aria-label="${t}">${glyph(g, 26)}<span style="font-size:12px">${t}</span></button>`).join('')}</div>
 <div class="ch tl">${[40, 80, 160].map(n => `<button data-a="len:${n}" class="${ui.toneMs === n ? 'on' : ''}" aria-label="Length of the sound: ${n} milliseconds"><b>${n}</b><span style="font-size:12px">ms</span></button>`).join('')}<i></i>${[25, 50, 100].map(n => `<button data-a="vol:${n}" class="${ui.toneVol === n ? 'on' : ''}" aria-label="Volume of the sound: ${n} percent"><b>${n}</b><span style="font-size:12px">%</span></button>`).join('')}</div>
 <h3>MIDI controller</h3><div class="ch"><button data-a="learn" style="min-height:52px" ${fault.mixer ? '' : 'disabled'}><b style="font-size:15px">Teach the controls</b><span style="font-size:12px;color:var(--dim)">${fault.mixer ? 'For other mixers and controllers' : 'Plug in a USB MIDI mixer or controller first.'}</span></button></div>
+<h3>Several recorders (experimental)</h3><div class="ch"><button data-a="panel:RECORDERS" style="min-height:48px"><b style="font-size:15px">Add or change recorders</b></button></div>
 <h3>Language</h3><div class="ch two"><button data-a="lang:" style="min-height:48px" class="${ui.lang ? '' : 'on'}">English</button><button data-a="lang:sv" style="min-height:48px" class="${ui.lang ? 'on' : ''}">Svenska</button></div>${ui.lang ? '<span style="color:var(--dim);font-size:13px">In the app, all texts are now in Swedish. This demo is only in English.</span>' : ''}
 <h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${!!ui.daily}">Check once a day</button></div>
 <span style="color:var(--dim);font-size:13px" role="status">${ui.asked === null ? 'Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.' : now() < ui.asked + 1000 ? 'Checking…' : 'You have the newest version.'}</span>`
@@ -257,7 +348,15 @@ const HELP = [
   ['#time', 'Length of the take', 'Hours, minutes and seconds, written as on the recorder. Counts while the recorder is recording. A running counter is the proof that sound is being saved.'],
   ['#info', 'State, scene and take', () => lost() ? 'Unknown: without contact, the app does not guess what the recorder is doing.' : 'Whether the recorder is recording, and which scene and take. It says REC only when the recorder has confirmed it, not when you press the button.'],
   ['#sim', 'Timecode', 'The clock shared by sound and camera: hours, minutes, seconds, frames. SIMULATED means that no real recorder is connected. Tap it to try faults.'],
-  ['#bar', 'Recording bar', 'Turns red when the recorder has confirmed that it is recording.'],
+  ['.cnt', 'How many are recording', 'With several recorders: how many have confirmed that they record. Yellow: somebody is missing. "No take": only a recorder that rolls all the time is recording.'],
+  ['#bar', 'Recording bar', () => several() ? 'Turns red when any recorder that follows REC has confirmed that it is recording.' : 'Turns red when the recorder has confirmed that it is recording.'],
+  ['.tile', 'One recorder', () => 'Its letter, state, sound level, power and time left. Red: it has confirmed that it records. Dashed: waiting for an answer. Yellow with "!": it did not start. Striped with "?": no contact, and it may still be recording. Tap it for more.'],
+  ['.mm', 'Sound level', 'How loud this recorder hears it right now.'], ['[data-a^="one:"]', 'Start only this', 'Sends REC to this recorder alone. Use it for one that did not start with the others. The app never tries again by itself.'],
+  ['[data-h^=one]', 'Stop only this', 'Stops this recorder alone. Held as long as STOP.'], ['[data-a^="follow:"][data-a$="-1"]', 'Follows REC', 'Starts and stops with the others.'],
+  ['[data-a^="follow:"]', 'Rolls continuously', 'For a recorder hidden in clothes: start it once and let it run. REC and STOP leave it alone, and the app notes where each take begins in it.'],
+  ['[data-t^="mate:"]', 'Name', 'For example the actor who wears it. Kept in the phone.'], ['[data-a^="letter:"]', 'Letter', 'Which letter this recorder has on the screen. If another has it, they change places. Put the same letter on the recorder with tape.'],
+  ['[data-a^="unmate:"]', 'Remove', 'Takes this recorder out of the session. Nothing happens to its recordings.'], ['[data-a=addmate]', 'Add a recorder', 'In the app, recorders nearby are listed here.'],
+  ['[data-a="panel:RECORDERS"].btn, .set [data-a="panel:RECORDERS"]', 'Add or change recorders', 'Up to four recorders that start with one REC. Experimental: not tried on real recorders yet.'], ['.mate .line', 'A recorder in this session', 'Tap to open it.'], ['.mate h3 button', 'Close', 'Back to the channels.'],
   // Channels
   ['.strip .no', 'Channel number', 'One of the recorder\'s eight inputs, usually one microphone. Each channel always has the same colour and place.'],
   ['.strip .name[data-a], .head [data-a^="rename:"]', 'Channel name', 'What is connected, for example a boom (microphone on a pole) or a lav (small microphone hidden in clothes). Tap the name or the pen to change it. The new name is shown when the recorder has confirmed it. Locked during a take.'],
@@ -298,7 +397,7 @@ const HELP = [
   ['#row > :nth-child(5)', 'Phone\'s battery', 'Battery left in this phone. The warning grows at 50, 25, 15 and 10 %.'],
   // Appearance
   ['[data-a="theme:BLACK"]', 'Black', 'For normal use.'], ['[data-a="theme:WHITE"]', 'White', 'Easier to read in sunlight.'], ['[data-a="theme:RED"]', 'Red', 'For darkness. Red light disturbs your night vision least.'],
-  ['[data-a="layout:ROW"]', '1 x 8', 'All channels in one row, like the faders on the mixer. The app starts with this when the phone is held sideways.'], ['[data-a="layout:GRID"]', '2 x 4', 'Two rows, like the knobs on the recorder. The app starts with this when the phone is upright. It remembers one choice for each direction.'],
+  ['[data-a="layout:ROW"]', '1 x 8', 'All channels in one row, like the faders on the mixer. The app starts with this when the phone is held sideways.'], ['[data-a="layout:GRID"]', '2 x 4', () => 'Two rows, like the knobs on the recorder. The app starts with this when the phone is upright. It remembers one choice for each direction.' + (several() ? ' With several recorders, a phone that is not tall enough shows one row instead.' : '')],
   ['[data-a="layout:ARMED"]', 'Armed', 'Only the channels that are recorded, enlarged.'],
   // Settings
   ['[data-a="hold:0"]', 'STOP: instant', 'For the daring. Stops at the touch, so a stray touch can end a take.'], ['[data-a^="hold:"]', 'How long to hold STOP', 'Longer is safer, shorter is quicker. 0.5 s is enough for most.'],
@@ -321,6 +420,7 @@ const HELP = [
   ['[data-t=note]', 'Note for this take', 'Write anything about the take.'], ['#count', 'Characters', 'Length of the note. Notes are kept in the phone. The recorder cannot store them over Bluetooth, as far as is known.'],
   ['[data-a="view:-1"]', 'Earlier take', 'Goes back to the take before, to add what there was no time for.'], ['[data-a="view:1"]', 'Later take', 'Goes forward towards the latest take.'],
   ['[data-a=report]', 'Share sound report', 'Makes a table of all takes, with notes, disturbances and claps, that opens in Excel, Numbers and Google Sheets.'],
+  ['.parts', 'Who has the take', 'Dot: this recorder has it. "Missing": it did not record. "From": it was rolling all the time, and the take begins there in its file.'],
   ['.take', 'Another take', 'Length, note, disturbances and claps. Circle: good take. Cross: no good. Short wave: room tone. Folder: false take.'],
    ['.sheet header button', 'Close', 'Back to the channels.'],
   // Slate
@@ -328,7 +428,7 @@ const HELP = [
   ['.bk button', 'BACK', 'Leaves the slate. Small, so that it is not pressed by mistake.'], ['.bk', 'Empty on purpose', 'Touches beside BACK do nothing.'], ['.zeb', 'Stripes', 'Hold the phone here. Touches on the stripes do nothing.'],
   ['.flds', 'Slate text', 'Scene, take and frame rate come from the recorder. Tap to change the rest.'], ['#stc', 'Timecode', 'The recorder\'s clock, kept running by the phone. The camera films it, so that picture and sound can be matched.'],
   ['.st .e', 'Estimated error', 'How far the shown timecode may be from the recorder\'s, in ms and in frames. At 25 frames per second one frame is 40 ms. Green: under half a frame. Yellow: under one. Red: more.'],
-  ['#sst', 'Clock', '"In sync": follows the recorder. "Runs by itself": no contact, the phone keeps the time. "Frozen": stopped by a clap.'], ['.st .r', 'REC', 'The recorder has confirmed that it is recording.'],
+  ['#sst', 'Clock', '"In sync": follows the recorder. "Runs by itself": no contact, the phone keeps the time. "Frozen": stopped by a clap.'], ['.st .r', 'REC', () => several() ? 'Every recorder has confirmed that it is recording.' : 'The recorder has confirmed that it is recording.'], ['.st .n', 'Somebody is missing', 'How many recorders are recording, and which are not.'],
   ['.clap', 'CLAP', 'Plays the slate sound, flashes the screen and freezes the timecode, all at once. That moment is both seen and heard. Point the phone\'s speaker at the camera, and do not cover it. Press again to run on. The volume keys do the same.'],
   ['[data-a=update]', 'Check for updates', 'Asks liuku.app which version is newest. If there is a newer one, it is shown at the top of the settings and the gear gets a blue dot. The browser downloads it, and Android asks before it installs. The demo only pretends to ask.'],
   ['#updateAsk', 'Check for updates?', 'Asked until you have answered. Before that, the app never goes online by itself.'],
@@ -368,14 +468,15 @@ const PAGES = {
   pick: ['Channel picker', 'Which microphones were disturbed? The buttons lie as on the recorder: 1 to 4 above, 5 to 8 below.'],
   PEN: ['Notes', 'The note for this take, and all earlier takes.'], APPEARANCE: ['Appearance', 'Upper row: colours. Lower row: how channels are shown. It changes at once, also during a take.'],
   SETTINGS: ['Settings', 'How long to hold STOP, the sound of the slate, your MIDI controller, and updates. In the app, connecting and the Bluetooth log are here too.'], SIMULATOR: ['Simulated faults', 'Only for trying the app. It will not be in the finished one.'],
+  RECORDERS: ['Several recorders', 'The recorders of this session. Experimental: not tried on real recorders yet.'], mate: ['One recorder', 'State of one recorder, and buttons for it alone.'],
   LEARN: ['Teach the controls', 'Choose what each fader, knob and button on your own MIDI controller does. Nothing reaches the recorder while this is open, and it closes if a take begins.'],
   PHANTOM: ['Phantom power', 'Whether 48 volts are on for this input, and how to change it.'], free: ['Let go of the recorder', 'The recorder\'s own menu can be used now. Liuku shows nothing new until you connect again.'],
   unplug: ['Unplug picture', 'Shows that the cable may be pulled out before you carry the phone to the camera.'], slate: ['Digital slate', 'Hold it in front of the camera at the start of a take and press CLAP.'], edit: ['Slate text', 'What stands on the slate besides scene, take and frame rate.'],
 }
 let asking = false, asked = null
 const helpText = h => typeof h[2] === 'function' ? h[2]() : h[2]
-const page = () => ui.full || (ui.panel === 'EAR' && ui.pick ? 'pick' : ui.panel) || (ui.free ? 'free' : ui.renaming ? 'rename' : ui.layout === 'OUTPUTS' ? 'OUTPUTS' : ui.open ? 'open' : 'main')
-const ROOTS = { LEARN: '.learn', PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', APPEARANCE: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
+const page = () => ui.full || (ui.panel === 'EAR' && ui.pick ? 'pick' : ui.panel) || (several() && ui.mate !== null ? 'mate' : ui.free ? 'free' : ui.renaming ? 'rename' : ui.layout === 'OUTPUTS' ? 'OUTPUTS' : ui.open ? 'open' : 'main')
+const ROOTS = { RECORDERS: '.mate', mate: '.mate', LEARN: '.learn', PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', APPEARANCE: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
 function legend() { // every part that can be seen on this page
   const at = page(), root = document.querySelector(ROOTS[at]), said = new Set(); if (!root) return
   $('lt').textContent = PAGES[at][0]; $('lp').textContent = PAGES[at][1]
@@ -408,7 +509,7 @@ const closeButton = p => `<button data-a="panel:${p}" aria-label="Close">${glyph
 const step = (n, t) => `<button data-a="view:${n}" aria-label="${t}" ${takes[takes.indexOf(shown()) + n] ? '' : 'disabled'} style="${n < 0 ? 'transform:scaleX(-1)' : ''}">${glyph('ARROW')}</button>`
 const sheetHead = (p, small) => `<header>${step(-1, 'Earlier take')}<span style="text-align:center">12A Take ${shown().n}<small>${small}</small></span>${step(1, 'Later take')}${closeButton(p)}</header>`
 function addMark(from, to = from) { const d = { id: ids++, from, to, src: null, ch: [], text: '' }; shown().dist.push(d); ui.expand = d.id }
-const chips = d => `<span class="chips">${[...d.ch].sort().map(n => `<i style="background:${colour(n)}">${n}</i>`).join('')}</span>`
+const chips = d => `<span class="chips">${[...d.ch].sort((a, b) => a - b).map(n => `<i style="background:${colour(n)};${n > 10 ? 'color:var(--bg)' : ''}">${n > 10 ? LETTERS[n - 11] : n}</i>`).join('')}</span>`
 const when = d => time(d.from) + (d.to - d.from >= 1 ? '–' + time(d.to) : '')
 function disturbances() {
   const left = shown().dist.filter(d => !d.src).length
@@ -420,12 +521,12 @@ function disturbances() {
 <div class="tools"><button class="btn now" data-a="now" ${recording() && shown() === cur ? '' : 'disabled'}>Mark now</button><button class="btn ${ui.whole ? '' : 'on'}" data-a="whole:0">Last 60 s</button><button class="btn ${ui.whole ? 'on' : ''}" data-a="whole:1">Whole take</button></div>
 <div class="list">${[...shown().dist].sort((a, b) => b.id - a.id).map(row).join('') || '<p style="margin:auto;color:var(--dim)">Tap the timeline for a point. Drag for a range.</p>'}</div></div>${ui.pick && mark(ui.pick) ? picker(mark(ui.pick)) : ''}`
 }
-const picker = d => `<div class="pickback" data-a="picked"><div class="pick" data-a="">${rec.ch.map(c => `<button data-ch="${c.n}" aria-pressed="${d.ch.includes(c.n)}" ${c.armed ? '' : 'disabled'} style="${d.ch.includes(c.n) ? `background:${colour(c.n)};color:#000` : ''}">${c.n}<small>${c.armed ? '' : seen[c.n] ? 'Not armed' : 'Empty'}</small></button>`).join('')}<button class="ok" data-a="picked">OK</button></div></div>`
+const picker = d => `<div class="pickback" data-a="picked"><div class="pick" data-a="">${rec.ch.map(c => `<button data-ch="${c.n}" aria-pressed="${d.ch.includes(c.n)}" ${c.armed ? '' : 'disabled'} style="${d.ch.includes(c.n) ? `background:${colour(c.n)};color:#000` : ''}">${c.n}<small>${c.armed ? '' : seen[c.n] ? 'Not armed' : 'Empty'}</small></button>`).join('')}${mates.filter(m => !recording() || saves(m)).map(m => { const n = 11 + LETTERS.indexOf(m.label), on = d.ch.includes(n); return `<button class="wide" data-ch="${n}" aria-pressed="${on}" style="${on ? 'background:var(--ink);color:var(--bg)' : ''}">${m.label}</button>` }).join('')}<button class="ok" data-a="picked">OK</button></div></div>`
 const recorderNote = k => [...k.note, k.text.trim()].filter(Boolean).join(', ')
 function notes() {
   const old = [...takes].reverse().filter(k => k !== shown())
   return `<div class="sheet">${sheetHead('PEN', shown().note.join(', '))}<textarea data-t="note" aria-label="Note for this take" placeholder="Note for this take"></textarea><div id="count" style="color:var(--dim)"></div>
-<div class="list">${old.map(k => `<div class="take"><b>12A Take ${k.n}${k.circled ? glyph('CIRCLE', 18) : ''}${k.note.includes('NG') ? glyph('CROSS', 18) : ''}${k.note.includes('ROOM TONE') ? glyph('QUIET', 18) : ''}${k.moved ? glyph('FALSE_TAKE', 18) + 'False take' : ''}</b>${recorderNote(k) ? `<div>${esc(recorderNote(k))}</div>` : ''}<span>${time(k.len)}${k.dist.length ? `, ${k.dist.length} disturbance${k.dist.length > 1 ? 's' : ''}` : ''}${k.claps.length ? `, clap ${k.claps.join(', ')}` : ''}</span></div>`).join('')}<button class="btn" data-a="report" style="flex:none">Share sound report</button>${now() < ui.shared ? '<p role="status" style="margin:0;color:var(--dim)">In the app, the phone\'s share menu opens with a table of all takes, for example to send by e-mail.</p>' : ''}</div></div>`
+<div class="list">${old.map(k => `<div class="take"><b>12A Take ${k.n}${k.circled ? glyph('CIRCLE', 18) : ''}${k.note.includes('NG') ? glyph('CROSS', 18) : ''}${k.note.includes('ROOM TONE') ? glyph('QUIET', 18) : ''}${k.moved ? glyph('FALSE_TAKE', 18) + 'False take' : ''}</b>${recorderNote(k) ? `<div>${esc(recorderNote(k))}</div>` : ''}${k.parts ? `<div class="parts">${k.parts}</div>` : ''}<span>${time(k.len)}${k.dist.length ? `, ${k.dist.length} disturbance${k.dist.length > 1 ? 's' : ''}` : ''}${k.claps.length ? `, clap ${k.claps.join(', ')}` : ''}</span></div>`).join('')}<button class="btn" data-a="report" style="flex:none">Share sound report</button>${now() < ui.shared ? '<p role="status" style="margin:0;color:var(--dim)">In the app, the phone\'s share menu opens with a table of all takes, for example to send by e-mail.</p>' : ''}</div></div>`
 }
 const span = () => draft ? draft.span : ui.whole ? [0, Math.max(10, shown().len)] : [Math.max(0, shown().len - 60), Math.max(60, shown().len)]
 function timeline() {
@@ -440,7 +541,7 @@ function timeline() {
   for (const d of all) {
     let n = lanes.findIndex(end => end < d.from); if (n < 0) n = lanes.length
     lanes[n] = Math.max(d.to, d.from + (b - a) * .02)
-    const x0 = x(d.from), wide = Math.max(6, x(d.to) - x0), y = top + 4 + Math.min(n, 3) * 9, colours = d.ch.length ? [...d.ch].sort().map(c => ui.theme === 'RED' ? p[3] : RAINBOW[c - 1]) : [p[3]]
+    const x0 = x(d.from), wide = Math.max(6, x(d.to) - x0), y = top + 4 + Math.min(n, 3) * 9, colours = d.ch.length ? [...d.ch].sort((a, b) => a - b).map(c => c > 10 || ui.theme === 'RED' ? p[3] : RAINBOW[c - 1]) : [p[3]]
     if (x0 + wide < 0 || x0 > w) continue
     colours.forEach((k, i) => { g.fillStyle = k; g.fillRect(x0, y + i * 6 / colours.length, wide, 6 / colours.length) }) // below the waveform, never over it
   }
@@ -511,7 +612,7 @@ function full() {
   const f = (name, value, big) => `<div class="${big ? 'l' : ''}"><span>${name}</span><b>${esc(value || '–')}</b></div>`, d = new Date()
   return `<div class="slate ${ui.dark ? '' : 'inv'}" id="slate"><div class="zeb"></div><div class="mid"><div class="bk"><button data-a="back">BACK</button></div>
 <div class="body2"><button class="flds" data-a="edit" aria-label="Change the slate text">${f('Scene', rec.scene, 1)}${f('Take', String(rec.take), 1)}${f('Roll', ui.fields.Roll, 1)}${f('Production', ui.fields.Production)}${f('Director', ui.fields.Director)}${f('Camera', ui.fields.Camera)}${f('Date', `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`)}<div><span>Frame rate</span>${film()}</div></button>
-<div id="stc"></div><div class="st"><span class="e" id="serr"></span><span id="sst"></span>${recording() ? '<span class="r">REC</span>' : ''}${lost() ? glyph('BLUETOOTH_OFF') : ''}</div></div>
+<div id="stc"></div><div class="st"><span class="e" id="serr"></span><span id="sst"></span>${several() ? running() ? count() === crew().length ? `<span class="r" style="font-size:14px">● ALL ${crew().length} ROLLING</span>` : `<span class="n">${count()} of ${crew().length}, not ${crew().filter(m => !saves(m)).map(m => m.label).join(' ')}</span>` : '' : recording() ? '<span class="r">REC</span>' : ''}${lost() ? glyph('BLUETOOTH_OFF') : ''}</div></div>
 <button class="clap" data-c="1"><span>${ui.frozen ? 'RUN' : 'CLAP'}</span></button>${logo}</div><div class="zeb"></div></div>${ui.full === 'edit' ? `<div class="edit"><div style="display:flex;align-items:center;justify-content:space-between"><h3 style="margin:0">Slate text</h3><button class="btn on" data-a="slate" style="width:80px">OK</button></div><span>Scene, take and frame rate come from the recorder.</span>${Object.keys(ui.fields).map(k => `<label>${k}<input data-t="field:${k}" aria-label="${k}"></label>`).join('')}
 <div class="ch"><button data-a="dark:1" class="${ui.dark ? 'on' : ''}">Black slate</button><button data-a="dark:0" class="${ui.dark ? '' : 'on'}">White slate</button></div>
 <b>Frame rate</b><span class="hint">The recorder tells its frame rate. Set it by hand only if that fails.</span><div class="rates">${[['', 'From recorder'], ...RATES.map((q, i) => [i, q.label])].map(([v, t]) => `<button data-a="rate:${v}" class="${(ui.rate ?? '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -536,55 +637,63 @@ function drawPreviews(t) {
   if ($('count')) $('count').textContent = `${shown().text.length} characters. Kept in the app, not in the recorder.`
 }
 const cleanName = s => s.normalize('NFD').replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/[^a-zA-Z0-9 !#$()+,\-;=[\]^_{}~]/g, '').trimStart().slice(0, 16)
-const textOf = k => { const [a, b] = k.split(':'); return a === 'note' ? shown().text : a === 'field' ? ui.fields[b] : a === 'name' ? ui.newName : mark(b)?.text ?? '' }
-document.addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; const [a, b] = k.split(':'), v = e.target.value; if (a === 'note') shown().text = v; else if (a === 'field') ui.fields[b] = v; else if (a === 'name') { ui.newName = cleanName(v); if (v !== ui.newName) e.target.value = ui.newName } else if (mark(b)) mark(b).text = v })
+const textOf = k => { const [a, b] = k.split(':'); return a === 'mate' ? member(b)?.name ?? '' : a === 'note' ? shown().text : a === 'field' ? ui.fields[b] : a === 'name' ? ui.newName : mark(b)?.text ?? '' }
+document.addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; const [a, b] = k.split(':'), v = e.target.value; if (a === 'mate') member(b).name = v; else if (a === 'note') shown().text = v; else if (a === 'field') ui.fields[b] = v; else if (a === 'name') { ui.newName = cleanName(v); if (v !== ui.newName) e.target.value = ui.newName } else if (mark(b)) mark(b).text = v })
 function draw() {
-  const t = now(), blink = Math.floor(t / 500) % 2 === 0, l = lost(), on = recording()
+  const t = now(), blink = Math.floor(t / 500) % 2 === 0, l = lost()
+  crewPoll(t); const on = running(), locked = recording(), many = several()
   watchLink(t)
-  if (rec.rolling) {
-    rec.elapsed = Math.floor((t - rec.startedAt) / 1000); cur.len = (t - rec.startedAt) / 1000
+  if (rec.rolling) rec.elapsed = Math.floor((t - rec.startedAt) / 1000)
+  if (many ? on : rec.rolling) {
+    cur.len = (t - (many ? cur.at : rec.startedAt)) / 1000
     // Built from the meters. A lost link leaves a gap.
     while (cur.wave.length < cur.len * 10) cur.wave.push(l ? 0 : Math.max(.04, ...rec.ch.filter(c => c.armed).map(c => c.meter / 127)))
   }
   rec.ch.forEach(c => { c.meter = c.n === 8 ? 0 : Math.max(0, Math.min(127, Math.round(52 + 38 * Math.sin(t / 1000 * 2.1 + c.n * 1.7) + 14 * Math.sin(t / 1000 * 9 + c.n)))); if (c.meter >= 25) c.at = t; seen[c.n] = c.at && t - c.at <= 3000 })
   if (ui.layout !== 'OUTPUTS') ui.channels = ui.layout
-  if (on && (ui.panel === 'SETTINGS' || ui.panel === 'LEARN') || ui.panel === 'LEARN' && !fault.mixer) ui.panel = null
-  if (on || l) ui.renaming = null
+  if (locked && (ui.panel === 'SETTINGS' || ui.panel === 'LEARN' || ui.panel === 'RECORDERS') || ui.panel === 'LEARN' && !fault.mixer) ui.panel = null
+  if (locked || l) ui.renaming = null
   if (l) ui.free = false
   if (rec.rolling || l) ui.recAt = null
   if (!rec.rolling || l) ui.stopAt = null
-  if (!l && !on) ui.armed = rec.ch.filter(c => c.armed).map(c => c.n)
+  if (!l && !locked) ui.armed = rec.ch.filter(c => c.armed).map(c => c.n)
   const waited = ui.recAt === null ? -1 : t - ui.recAt, late = waited >= 1500, held = ui.stopAt === null ? -1 : t - ui.stopAt, stopLate = held >= 3000, waiting = waited >= 100 && !late || held >= 100 && !stopLate
   ;['bg','panel','line','ink','dim','armed','pfl','on','well','cap','low','mid','high'].forEach((k, i) => $('phone').style.setProperty('--' + k, PALETTES[ui.theme][i]))
-  put('icons', [['EAR', 'Disturbances', 'EAR'], ['PEN', 'Notes', 'PEN'], ['APPEARANCE', 'Appearance', 'HALF'], ['OUTPUTS', 'Outputs', 'OUTPUTS'], ['SETTINGS', 'Settings', 'GEAR'], ['SLATE', 'Digital slate', 'SLATE']].map(([p, t, g]) => { const k = p === 'SETTINGS' && on
+  put('icons', [['EAR', 'Disturbances', 'EAR'], ['PEN', 'Notes', 'PEN'], ['APPEARANCE', 'Appearance', 'HALF'], ['OUTPUTS', 'Outputs', 'OUTPUTS'], ['SETTINGS', 'Settings', 'GEAR'], ['SLATE', 'Digital slate', 'SLATE']].map(([p, t, g]) => { const k = p === 'SETTINGS' && locked
     return `<button data-a="${p === 'OUTPUTS' ? 'outputs' : 'panel:' + p}" aria-label="${t}" class="${ui.panel === p || ui.layout === p ? 'on' : ''}" ${k ? 'disabled' : ''}>${p === 'OUTPUTS' ? '<span class="out">OUT</span>' : ''}<span style="opacity:${k ? .35 : 1}">${glyph(g, 30)}</span>${k ? `<span class="lock">${glyph('LOCK', 17)}</span>` : ''}${p === 'EAR' && cur.dist.some(d => !d.src) ? `<span class="badge">${cur.dist.filter(d => !d.src).length}</span>` : ''}</button>` }).join(''))
   $('bar').className = on ? 'rec' : ''
-  put('bar', `${on ? '<i></i>' : ''}<span id="time"></span><span id="info"><b>${l ? 'Unknown' : on ? 'REC' : 'Stopped'}</b>12A&nbsp; Take ${rec.take}</span><button id="sim" data-a="panel:SIMULATOR"><div id="tc"></div><span>SIMULATED</span></button>`)
-  $('time').textContent = l ? '---:--:--' : `${String(Math.floor(rec.elapsed / 3600)).padStart(3, '0')}:${two(Math.floor(rec.elapsed / 60) % 60)}:${two(rec.elapsed % 60)}`
+  put('bar', `${on ? '<i></i>' : ''}<span id="time"></span><span id="info"><b>${l && !(many && on) ? 'Unknown' : on ? 'REC' : 'Stopped'}</b>12A&nbsp; Take ${rec.take}</span><button id="sim" class="${many ? 'many' : ''}" data-a="panel:SIMULATOR">${many ? countText() : ''}<div id="tc"></div><span>SIMULATED</span></button>`)
+  $('time').style.fontSize = many ? '23px' : ''; $('bar').style.gap = many ? '8px' : ''
+  const others = many && on && !rec.rolling, e = others ? Math.floor(Math.max(0, ...mates.filter(m => m.follow && saves(m)).map(m => t - m.at)) / 1000) : rec.elapsed
+  $('time').textContent = l && !others ? '---:--:--' : `${String(Math.floor(e / 3600)).padStart(3, '0')}:${two(Math.floor(e / 60) % 60)}:${two(e % 60)}`
+  put('crew', many ? crew().map(tile).join('') : '')
   const f = Math.floor(t / 40), s = Math.floor(f / 25)
   $('tc').textContent = l ? '--:--:--:--' : `${two(10 + Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 25)}`
   $('area').className = l ? 'lost' : ''
   put('area', area())
   for (const w of $('area').querySelectorAll('[data-m]')) { const v = l ? 0 : rec.ch[w.dataset.m - 1].meter / 127
     w.innerHTML = v ? [[0, .7, 'low'], [.7, .92, 'mid'], [.92, 1, 'high']].map(([a, b, c]) => v > a ? `<div style="background:var(--${c});bottom:${a * 100}%;height:calc(${(Math.min(v, b) - a) * 100}% - 1px)"></div>` : '').join('') : '' }
-  put('top', (l ? `<div id="over"><span style="opacity:.45">${glyph('BLUETOOTH_OFF', 190)}</span><b>No contact. The recorder may still be recording.</b></div>` : '') + (ui.panel === 'EAR' ? disturbances() : ui.panel === 'PEN' ? notes() : ui.panel === 'LEARN' ? learning() : ui.panel ? `<div id="shade" data-a="shade"><div id="panel" class="${ui.panel === 'SETTINGS' ? 'set' : ''}" data-a="">${panel()}</div></div>` : ''))
+  put('top', (l ? `<div id="over"><span style="opacity:.45">${glyph('BLUETOOTH_OFF', 190)}</span><b>No contact. The recorder may still be recording.</b></div>` : '') + (ui.panel === 'EAR' ? disturbances() : ui.panel === 'PEN' ? notes() : ui.panel === 'LEARN' ? learning() : ui.panel === 'RECORDERS' ? recorders() : !ui.panel && many && ui.mate !== null ? mateSheet(member(ui.mate)) : ui.panel ? `<div id="shade" data-a="shade"><div id="panel" class="${ui.panel === 'SETTINGS' ? 'set' : ''}" data-a="">${panel()}</div></div>` : ''))
+  for (const w of $('phone').querySelectorAll('[data-mm]')) { const v = level01(member(w.dataset.mm), t); w.innerHTML = [[0, .7, 'low'], [.7, .92, 'mid'], [.92, 1, 'high']].map(([a, b, c]) => v > a ? `<div style="background:var(--${c});left:${a * 100}%;width:${(Math.min(v, b) - a) * 100}%"></div>` : '').join('') }
   const button = (a, g, text, sel) => `<button data-a="${a}" class="${sel ? 'on' : ''}" aria-pressed="${sel}" ${l ? 'disabled' : ''}>${glyph(g, 22)}${text}</button>`
   put('marks', button('circle', 'CIRCLE', 'Circle', cur.circled) + button('note:NG', 'CROSS', 'NG', cur.note.includes('NG')) + button('note:ROOM TONE', 'QUIET', 'Room tone', cur.note.includes('ROOM TONE')) +
-    `<button data-h="false" ${canRec() ? '' : 'disabled'}>${glyph('FALSE_TAKE', 22)}${t < ui.hint ? 'Hold 3 s' : 'False take'}<div class="fill"></div></button>`)
+    `<button data-h="false" ${canRec() && cur.n !== '–' ? '' : 'disabled'}>${glyph('FALSE_TAKE', 22)}${t < ui.hint ? 'Hold 3 s' : 'False take'}<div class="fill"></div></button>`)
   $('marks').style.display = ui.panel === 'LEARN' ? 'none' : ''
-  put('zone', `<button id="rec" class="${waited >= 0 && !late ? 'wait' : ''}" data-a="rec" aria-label="Record" ${canRec() ? '' : 'disabled'}>REC</button><p class="${late || stopLate ? 'y' : waiting ? 'w' : ''}">${l || ui.free ? 'No contact: REC and STOP do not work' : waiting ? 'Confirming connection…' : late ? 'REC not confirmed' : stopLate ? 'STOP not confirmed' : ''}</p>
-<button id="stop" class="${held >= 0 && !stopLate ? 'wait' : ''}" data-h="stop" aria-label="Stop${ui.stopHold ? `, hold for ${ui.stopHold / 1000} seconds` : ''}" ${on ? '' : 'disabled'}><div class="fill"></div><span>STOP</span>${on && ui.stopHold ? `<em>hold for ${ui.stopHold / 1000}s</em>` : ''}</button>`)
+  const [told, tone] = many ? crewText() : [], can = mayStop(), stopping = many ? crew().some(m => rollOf(m) === 'STOPPING') : held >= 0 && !stopLate, starting = many ? crew().some(m => rollOf(m) === 'STARTING') : waited >= 0 && !late
+  put('zone', `<button id="rec" class="${starting ? 'wait' : ''}" data-a="rec" aria-label="Record" ${mayRec() ? '' : 'disabled'}>REC</button><p ${many ? 'style="font-size:14px"' : ''} class="${many ? tone : late || stopLate ? 'y' : waiting ? 'w' : ''}">${many ? told : l || ui.free ? 'No contact: REC and STOP do not work' : waiting ? 'Confirming connection…' : late ? 'REC not confirmed' : stopLate ? 'STOP not confirmed' : ''}</p>
+<button id="stop" class="${stopping ? 'wait' : ''}" data-h="stop" aria-label="Stop${ui.stopHold ? `, hold for ${ui.stopHold / 1000} seconds` : ''}" ${can ? '' : 'disabled'}><div class="fill"></div><span>STOP</span>${can && ui.stopHold ? `<em>hold for ${ui.stopHold / 1000}s</em>` : ''}</button>`)
   if (hold) {
     const p = hold.ms ? Math.min(1, (t - hold.at) / hold.ms) : 1
-    if (p >= 1) { const what = hold.what; hold = null; if (what === 'stop') { if (on && !(held >= 0 && !stopLate)) { ui.stopAt = t; send(() => { if (!fault.ignoreStop) rec.rolling = false }) } } else if (canRec()) send(() => { if (!rec.rolling) { cur.moved = true; const left = takes.filter(k => !k.moved); if (!left.length) { left.push(newTake(1)); takes.push(left[0]) } cur = left[left.length - 1]; Object.assign(rec, { take: cur.n, elapsed: 0 }) } }) }
+    if (p >= 1) { const what = hold.what; hold = null; if (what.startsWith('one')) stopOne(member(what.slice(3))); else if (what === 'stop' && many) { if (can) stopAll() } else if (what === 'stop') { if (on && !(held >= 0 && !stopLate)) { ui.stopAt = t; send(() => { if (!fault.ignoreStop) rec.rolling = false }) } } else if (canRec()) send(() => { if (!rec.rolling) { cur.moved = true; const left = takes.filter(k => !k.moved); if (!left.length || left[left.length - 1].n === '–') { left.push(newTake(1)); takes.push(left[0]) } cur = left[left.length - 1]; Object.assign(rec, { take: cur.n, elapsed: 0 }) } }) }
   }
   const p = hold ? Math.min(1, (t - hold.at) / hold.ms) * 100 : 0
   document.querySelector('#stop .fill').style.height = (hold && hold.what === 'stop' ? p : 0) + '%'
   document.querySelector('#marks .fill').style.width = (hold && hold.what === 'false' ? p : 0) + '%'
+  const one = document.querySelector('.mate .fill'); if (one) one.style.width = (hold && hold.what.startsWith('one') ? p : 0) + '%'
   const min = fault.low ? 4 : 754, bat = fault.low ? 9 : 82, col = { GOOD: '#4c9bff', WEAK: '#ffb02e', CRITICAL: '#ff4438', LOST: '#ff4438' }[link], inv = link === 'CRITICAL' && blink
   put('row', item(l ? 'SD_CARD' : 'SD_CARD_1', l ? '–' : min >= 60 ? `${Math.floor(min / 60)}:${two(min % 60)} h` : min + ' min', l ? 0 : alertLevel(min, 60, 30, 15, 5), blink) + (ui.plug ? item('PLUG', '', 1, blink) : item(fault.mixer ? 'MIXER' : 'MIXER_OFF', '', fault.mixer ? 1 : 3, blink)) +
     `<span style="color:${inv ? '#000' : col};${inv ? 'background:' + col : ''}">${glyph(l ? 'BLUETOOTH_OFF' : 'BLUETOOTH', 24)}</span>` + item('BATTERY', l ? '–' : fault.dc ? '11.8 V' : bat + ' %', l ? 0 : fault.dc ? 1 : alertLevel(bat, 50, 25, 10, 5), blink) + item('PHONE', '64 %', 0, blink))
-  put('faults', faultButtons())
+  put('faults', faultButtons()); put('many', `<button data-a="many" aria-pressed="${many}" class="${many ? 'on' : ''}" ${locked ? 'disabled' : ''}>${many ? 'Back to one recorder' : 'Add three simulated F2-BTs'}</button>`)
   drawPreviews(t)
   legend()
 }
@@ -595,7 +704,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (el && !el.disabled) run(el)
 })
 let picking = null
-const choose = (n, on) => { const d = mark(ui.pick); if (rec.ch[n - 1].armed) d.ch = on ? [...new Set([...d.ch, n])] : d.ch.filter(x => x !== n); draw() }
+const choose = (n, on) => { const d = mark(ui.pick); if (n > 10 || rec.ch[n - 1].armed) d.ch = on ? [...new Set([...d.ch, n])] : d.ch.filter(x => x !== n); draw() }
 function setLevel(key, v) {
   if (key.startsWith('out')) send(() => rec.outputs[key[3]] = v)
   else { const c = rec.ch[ui.open - 1]; send(() => c[key] = v) }
@@ -607,7 +716,7 @@ document.addEventListener('pointerdown', e => {
   if (k && !k.disabled) { picking = { on: !mark(ui.pick).ch.includes(+k.dataset.ch) }; choose(+k.dataset.ch, picking.on); return }
   if (e.target.id === 'line') { const b = e.target.getBoundingClientRect(), v = span(), at = Math.min(cur.len, v[0] + (e.clientX - b.left) / b.width * (v[1] - v[0])); draft = { from: at, to: at, x: e.clientX, b, span: v }; return }
   const h = e.target.closest('[data-h]'), s = e.target.closest('[data-s]')
-  if (h && !h.disabled) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'stop' ? ui.stopHold : 3000 }
+  if (h && !h.disabled) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'false' ? 3000 : ui.stopHold }
   if (s && !lost()) { const v = levelNow(s.dataset.s); drag = { key: s.dataset.s, max: +s.dataset.max, w: s.clientWidth, x: e.clientX, from: v, v } }
 })
 document.addEventListener('pointermove', e => {
@@ -624,7 +733,7 @@ document.addEventListener('keydown', e => {
   const s = e.target.closest('[data-s]'), h = e.target.closest('[data-h]')
   if (s && /^Arrow/.test(e.key) && !lost()) { e.preventDefault(); const k = s.dataset.s; setLevel(k, Math.max(0, Math.min(+s.dataset.max, levelNow(k) + (/Right|Up/.test(e.key) ? 1 : -1)))); setTimeout(() => document.querySelector(`[data-s=${k}]`)?.focus(), 220) }
   if (/^(Enter| )$/.test(e.key)) {
-    if (h && !h.disabled && !e.repeat) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'stop' ? ui.stopHold : 3000 }
+    if (h && !h.disabled && !e.repeat) hold = { what: h.dataset.h, at: now(), ms: h.dataset.h === 'false' ? 3000 : ui.stopHold }
     if (e.target.matches('.strip')) { e.preventDefault(); run(e.target) }
   }
 })

@@ -18,7 +18,7 @@ enum class Theme { BLACK, WHITE, RED }
 class Colours(val bg: Color, val panel: Color, val line: Color, val ink: Color, val dim: Color,
               val armed: Color, val pfl: Color, val onMark: Color, val well: Color, val cap: Color,
               val low: Color, val mid: Color, val high: Color, private val channels: List<Color>?) {
-    fun channel(n: Int) = channels?.get(n - 1) ?: ink
+    fun channel(n: Int) = channels?.getOrNull(n - 1) ?: ink
 }
 
 private val rainbow = listOf(0xFFE24B4A, 0xFFEF7F1A, 0xFFE8C020, 0xFF639922, 0xFF17B0A8, 0xFF378ADD, 0xFF6A5FD0, 0xFFD4537E).map(::Color)
@@ -79,6 +79,7 @@ enum class Glyph(val lines: String, val fill: String = "") {
     GRID("M4 4v6.500M9.300 4v6.500M14.700 4v6.500M20 4v6.500M4 13.500V20M9.300 13.500V20M14.700 13.500V20M20 13.500V20"),
     ARMED("M4 5v14M20 5v14M9.500 17V7h3.300a2.700 2.700 0 0 1 0 5.500H9.500M12.500 12.500l3 4.500"),
     OUTPUTS("M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"),
+    LOOP("M12 12c-2-3-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1-6-4"),
     BLACK("", "M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"),
     WHITE("M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"),
     MOON("M19 14.500A8 8 0 1 1 10.500 4.200a6.500 6.500 0 0 0 8.500 10.300z");

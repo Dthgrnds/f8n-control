@@ -18,6 +18,70 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
     private var openedAt = 0L
     private var wasLive = false
     private val log = ArrayDeque<String>()
+
+    // --- More recorders (experimental). Each has its own radio link and its own driver, so nothing that happens to one can reach another ---
+    private inner class MateLink(val address: String) : BleWire.Events {
+        val wire = BleWire(app, this)
+        val driver = F8nDriver(wire) { d, t -> note(d, "$tag $t") }
+        private val tag get() = ui.crewView.members.find { it.key == address }?.label ?: "+"
+        private var openedAt = 0L; private var live = false
+        fun open() { openedAt = now(); live = false; wire.open(address) }
+        fun close() { wire.drop(); driver.closed(); live = false }
+        fun tick(t: Long) {
+            wire.tick(t)
+            if (driver.connected && !live) { live = true; note("INFO", "$tag live") }
+            val last = driver.lastFrameAt
+            if (wire.linked && (live && last != null && t - last > 8000 || !live && t - openedAt > 40_000)) { note("INFO", "$tag silent"); close() }
+        }
+        override fun onFound(address: String, name: String) = Unit
+        override fun onScanFailed() = Unit
+        override fun onOpen() { note("INFO", "$tag open"); driver.opened(now(), wire.throughAdapter) }
+        override fun onBytes(bytes: ByteArray) = driver.received(bytes, now())
+        override fun onReady() = driver.pump(now())
+        override fun onNote(text: String) = note("INFO", "$tag $text")
+        override fun onClosed(reason: String) { note("INFO", "$tag closed: $reason"); driver.closed(); live = false }
+    }
+    private val mates = LinkedHashMap<String, MateLink>()
+    /** Only searches. Shared, as Android allows few searches a minute. */
+    private val seeker = BleWire(app, object : BleWire.Events {
+        override fun onFound(address: String, name: String) = heard(address, name)
+        override fun onScanFailed() { seekAt = now() + 30_000 }
+        override fun onOpen() = Unit
+        override fun onBytes(bytes: ByteArray) = Unit
+        override fun onReady() = Unit
+        override fun onClosed(reason: String) = Unit
+        override fun onNote(text: String) = Unit
+    })
+    private var seeking = false
+    private var seekAt = 0L
+    private var seekUntil = 0L
+    private val opening get() = mates.values.any { it.wire.linked && !it.driver.connected }
+
+    override fun seek(on: Boolean) { seeking = on; if (on) ui.nearby = emptyList() else seeker.stopFinding(); seekAt = 0 }
+    override fun add(address: String, name: String) {
+        if (!F8nDriver.supports(name)) { ui.mateProblem = R.string.not_supported; return }
+        val link = MateLink(address); mates[address] = link
+        ui.nearby = ui.nearby.filter { it.first != address }; ui.addMate(address, "", link.driver); seekAt = 0
+    }
+    override fun forget(address: String) { mates.remove(address)?.close() }
+    private fun heard(address: String, name: String) {
+        val m = mates[address]
+        if (m != null) { if (!m.wire.linked && !opening) { seeker.stopFinding(); m.open() } }
+        else if (seeking && address != known && ui.nearby.none { it.first == address }) ui.nearby += address to name
+    }
+    /** The ones used last come back by themselves, once the main recorder is there. */
+    private fun gather() { if (ui.simulator == null) ui.savedMates().forEach { s -> if (s.key !in mates) { val l = MateLink(s.key); mates[s.key] = l; ui.addMate(s.key, s.name, l.driver, s.label, s.follow) } } }
+    private fun tend(t: Long) {
+        mates.values.toList().forEach { m ->
+            m.tick(t)
+            if (m.driver.refused) { note("INFO", "one more is not a recorder we know"); m.close(); ui.removeMate(m.address); ui.mateProblem = R.string.not_supported }
+        }
+        // The main recorder's own search comes first, and hears the others too.
+        val want = ui.setup == null && wire.on && !wire.scanning && !opening && (seeking || mates.values.any { !it.wire.linked })
+        if (!want) { if (seeker.scanning) seeker.stopFinding(); return }
+        if (!seeker.scanning && t >= seekAt) { seekUntil = t + 12_000; seekAt = t + 42_000; seeker.find() }
+        else if (seeker.scanning && t >= seekUntil && !seeking) seeker.stopFinding()
+    }
     private var streams = 0
 
     val known get() = prefs.getString("recorder", null)
@@ -37,6 +101,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
     override fun connect(address: String) {
         if ((ui.setup as? Setup.Finding)?.found?.find { it.first == address }?.let { !F8nDriver.supports(it.second) } == true) { end(); ui.setup = Setup.Problem(R.string.not_supported); return }
         wanted = address
+        if (address in mates) ui.removeMate(address) // it is the main recorder now
         if (address != known) ui.otherRecorder()
         prefs.edit().putString("recorder", address).apply()
         ui.setup = Setup.Connecting
@@ -45,14 +110,16 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
         wire.open(address)
     }
 
-    override fun simulate() { end(); ui.use(SimulatedDriver()); ui.setup = null }
+    override fun simulate() { end(); mates.clear(); ui.use(SimulatedDriver()); ui.setup = null }
     /** Nothing simulated may be seen here, or it could be taken for the recorder. */
     override fun leave() { end(); ui.use(driver); ui.setup = Setup.Start }
     /** The recorder's own menu is closed while an app is connected. This opens it for a while. */
     override fun letGo() { val simulated = ui.simulator != null; end(); ui.use(driver); ui.setup = Setup.Released(simulated) }
     fun denied() { ui.setup = Setup.Problem(R.string.no_permission) }
 
+    private fun endMates() { seeking = false; seeker.stopFinding(); mates.values.forEach { it.close() } }
     fun end() {
+        endMates()
         wanted = null; wasLive = false; ui.lostAt = null
         wire.stopFinding(); wire.drop(); driver.closed()
         LinkService.set(app, false)
@@ -63,7 +130,8 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
         val t = now()
         wire.tick(t)
         if (ui.driver !== driver) return
-        if (driver.connected && !wasLive) { wasLive = true; ui.setup = null; ui.lostAt = null; note("INFO", "live") }
+        tend(t)
+        if (driver.connected && !wasLive) { gather(); wasLive = true; ui.setup = null; ui.lostAt = null; note("INFO", "live") }
         if (driver.refused) { note("INFO", "not a recorder we know"); end(); prefs.edit().remove("recorder").apply(); ui.setup = Setup.Problem(R.string.not_supported); return }
         val last = driver.lastFrameAt
         if (wire.linked && wasLive && last != null && t - last > 8000) { wire.drop(); onClosed("silent") }
@@ -74,6 +142,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
 
     // --- Radio ---
     override fun onFound(address: String, name: String) {
+        if (ui.setup == null && address != wanted) heard(address, name)
         if (address == wanted) { openedAt = now(); wasLive = false; if (ui.setup != null) { connect(address) } else wire.open(address); return }
         val s = ui.setup as? Setup.Finding ?: return
         if (s.found.none { it.first == address }) ui.setup = s.copy(found = s.found + (address to name))

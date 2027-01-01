@@ -26,7 +26,8 @@ import app.liuku.core.*
 @Composable
 fun ChannelArea(m: UiModel, modifier: Modifier) {
     val v = m.view
-    Box(modifier) {
+    BoxWithConstraints(modifier) {
+        val oneRow = m.several && maxHeight < 340.dp // the row of recorders has taken the room for two rows of channels
         Column(Modifier.fillMaxSize().alpha(if (v.lost) .35f else 1f), Arrangement.spacedBy(4.dp)) {
             val all = v.recorder.channels
             val open = m.open
@@ -34,7 +35,7 @@ fun ChannelArea(m: UiModel, modifier: Modifier) {
                 m.renaming != null -> all[m.renaming!! - 1].let { key(it.number) { NameEditor(m, it) } }
                 m.layout == Layout.OUTPUTS -> Outputs(m)
                 open != null -> Large(m, all[open - 1])
-                m.layout == Layout.ROW -> Strips(m, all)
+                m.layout == Layout.ROW || oneRow && m.layout == Layout.GRID -> Strips(m, all)
                 m.layout == Layout.GRID -> all.chunked(if (all.size <= 6) 3 else 4).forEach { Strips(m, it, Modifier.weight(1f)) }
                 else -> {
                     val shown = all.filter { it.number in m.armed }
@@ -42,7 +43,7 @@ fun ChannelArea(m: UiModel, modifier: Modifier) {
                     if (hidden.isNotEmpty()) Text(stringResource(R.string.hidden_signal, hidden.joinToString(", ")),
                         Modifier.fillMaxWidth().background(C.pfl, RoundedCornerShape(6.dp)).padding(8.dp, 4.dp), C.onMark, 14.sp, fontWeight = FontWeight.Bold)
                     if (shown.isEmpty()) Box(Modifier.fillMaxSize(), Alignment.Center) { Text(stringResource(R.string.none_armed), color = C.ink, fontSize = 18.sp) }
-                    else shown.chunked(if (shown.size <= 5) 5 else (shown.size + 1) / 2).forEach { Strips(m, it, Modifier.weight(1f)) }
+                    else shown.chunked(if (oneRow) 8 else if (shown.size <= 5) 5 else (shown.size + 1) / 2).forEach { Strips(m, it, Modifier.weight(1f)) }
                 }
             }
         }
@@ -83,8 +84,8 @@ private fun Strip(m: UiModel, ch: Channel, width: Dp, modifier: Modifier) {
             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                 Fader(ch, m.ghosts[ch.number - 1], Modifier.fillMaxSize().alpha(if (off) .35f else 1f))
                 if (off) Text(stringResource(if (ch.number in m.view.signal) R.string.not_armed else R.string.empty),
-                    (if (big) Modifier else Modifier.upwards()).background(C.panel, RoundedCornerShape(4.dp)).padding(4.dp, 2.dp), C.ink, if (big) 15.sp else 16.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, lineHeight = 18.sp)
+                    (if (big) Modifier else Modifier.upwards()).background(C.panel, RoundedCornerShape(4.dp)).padding(4.dp, 2.dp), C.ink, if (big) 15.sp else if (m.several && m.sideways) 10.sp else 16.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, lineHeight = if (!big && m.several && m.sideways) 12.sp else 18.sp)
             }
             if (ch.number in m.view.muted) Text(stringResource(R.string.muted), Modifier.background(C.ink, RoundedCornerShape(3.dp)).padding(horizontal = if (big) 3.dp else 1.dp), C.panel, if (big) 14.sp else 11.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
             else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

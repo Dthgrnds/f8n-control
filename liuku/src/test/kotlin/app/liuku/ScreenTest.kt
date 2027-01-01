@@ -140,7 +140,7 @@ class PortraitTest : ScreenBase() {
             override fun connect(address: String) { asked = address }
             override fun simulate() { asked = "sim" }
             override fun leave() { asked = "leave" }
-            override fun letGo() { asked = "letGo" }
+            override fun letGo() { asked = "letGo" }; override fun seek(on: Boolean) {}; override fun add(address: String, name: String) {}; override fun forget(address: String) {}
             override fun shareLog() = android.content.Intent()
             override fun shareReport(csv: String) = android.content.Intent()
             override fun shareText(text: String) = android.content.Intent()
@@ -258,7 +258,7 @@ class PortraitTest : ScreenBase() {
             override fun connect(address: String) {}
             override fun simulate() {}
             override fun leave() {}
-            override fun letGo() { asked = "letGo"; m.setup = Setup.Released(false) }
+            override fun letGo() { asked = "letGo"; m.setup = Setup.Released(false) }; override fun seek(on: Boolean) {}; override fun add(address: String, name: String) {}; override fun forget(address: String) {}
             override fun shareLog() = android.content.Intent()
             override fun shareReport(csv: String) = android.content.Intent()
             override fun shareText(text: String) = android.content.Intent()

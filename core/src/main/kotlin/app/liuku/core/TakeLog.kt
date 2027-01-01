@@ -41,6 +41,8 @@ data class Take(
     val disturbances: List<Disturbance> = emptyList(),
     val claps: List<String> = emptyList(),
     val wave: Wave = Wave(),
+    /** Who has it, when there were several recorders. */
+    val parts: List<Part> = emptyList(),
 ) {
     val note get() = (marks.sorted().map { it.text } + text.trim()).filter { it.isNotEmpty() }.joinToString(NoteMark.SEPARATOR)
     val withoutSource get() = disturbances.count { it.source == null }
@@ -110,6 +112,9 @@ class TakeLog(private val store: TakeStore? = null, private val clock: () -> Lon
     /** The recorder counts whole seconds. Small differences are only delay. */
     private fun adjust(s: Int?) { if (s != null) change(current) { if (it.length < s - 1.5 || it.length > s + 2.5) it.copy(length = s.toDouble()) else it } }
 
+    /** Who has the take that runs now. Their letters can then be chosen for a disturbance. */
+    fun parts(p: List<Part>) { if (open && p.isNotEmpty()) change(current) { t -> t.copy(parts = p, armed = t.armed + p.filter { it.has != Part.Has.MISSING }.mapNotNull { Mate.channel(it.label) }) } }
+
     /**
      * The take that marks and notes belong to. Before the first recording of the day that is the one the recorder shows.
      */
@@ -158,6 +163,7 @@ object TakeText {
         put("circled", t.circled); put("false", t.falseTake); put("marks", t.marks.joinToString(",") { it.name }); put("text", t.text); put("armed", t.armed.sorted().joinToString(","))
         t.claps.forEach { put("clap", it) }
         t.disturbances.forEach { put("disturbance", it.id, it.from, it.to, it.source?.name, it.channels.sorted().joinToString(","), it.text) }
+        t.parts.forEach { put("part", it.label, it.has.name, it.from) }
         put("wave", java.util.Base64.getEncoder().encodeToString(t.wave.bytes()))
     }
 
@@ -175,12 +181,23 @@ object TakeText {
                 "marks" -> k.copy(marks = NoteMark.entries.filter { it.name in v.split(',') }.toSet()); "text" -> k.copy(text = v); "armed" -> k.copy(armed = numbers(v))
                 "clap" -> k.copy(claps = k.claps + v)
                 "disturbance" -> k.copy(disturbances = k.disturbances + Disturbance(v.toInt(), p[2].toDouble(), p[3].toDouble(), Source.entries.find { it.name == p[4] }, numbers(p[5]), p[6]))
+                "part" -> k.copy(parts = k.parts + Part(v, Part.Has.valueOf(p[2]), p[3].toIntOrNull()))
                 "wave" -> k.copy(wave = Wave(java.util.Base64.getDecoder().decode(v)))
                 else -> k
             } }.getOrDefault(k)
         }
         return t
     }
+}
+
+private fun Part.english() = label + when (has) { Part.Has.RECORDED -> if (from != null) " from ${Report.clockOf(from.toDouble())}" else " recorded"; Part.Has.MISSING -> " missing"; Part.Has.LOST -> (if (from != null) " from ${Report.clockOf(from.toDouble())}," else "") + " contact lost" }
+
+/** The small recorders count as channels 11, 12 and 13 in a disturbance, and are called A, B and C. */
+object Mate {
+    const val FIRST = 11
+    val LABELS = listOf("A", "B", "C")
+    fun channel(label: String) = LABELS.indexOf(label).takeIf { it >= 0 }?.let { FIRST + it }
+    fun name(channel: Int) = LABELS.getOrNull(channel - FIRST) ?: "$channel"
 }
 
 /** The sound report: one line for each take and disturbance, for a spreadsheet. */
@@ -191,11 +208,13 @@ object Report {
 
     fun csv(takes: List<Take>, day: (Long) -> String, source: (Source) -> String): String = buildString {
         fun row(vararg v: Any?) { append(v.joinToString(",", transform = ::cell)); append("\r\n") }
-        row("Date", "Scene", "Take", "Start timecode", "Length", "Circle", "False take", "Note", "Claps", "Disturbance from", "to", "Source", "Channels", "Description")
+        // One more column, last, only for those who have several recorders.
+        val several = takes.any { it.parts.isNotEmpty() }
+        row("Date", "Scene", "Take", "Start timecode", "Length", "Circle", "False take", "Note", "Claps", "Disturbance from", "to", "Source", "Channels", "Description", *if (several) arrayOf("Recorders") else emptyArray())
         for (t in takes) {
             val head = arrayOf<Any?>(day(t.id), t.scene, t.number, t.timecode, clockOf(t.length), if (t.circled) "yes" else "", if (t.falseTake) "yes" else "")
-            row(*head, t.note, t.claps.joinToString(" "), "", "", "", "", "")
-            t.disturbances.sortedBy { it.from }.forEach { row(*head, "", "", clockOf(it.from), clockOf(it.to), it.source?.let(source), it.channels.sorted().joinToString(" "), it.text) }
+            row(*head, t.note, t.claps.joinToString(" "), "", "", "", "", "", *if (several) arrayOf(t.parts.joinToString(", ") { it.english() }) else emptyArray())
+            t.disturbances.sortedBy { it.from }.forEach { row(*head, "", "", clockOf(it.from), clockOf(it.to), it.source?.let(source), it.channels.sorted().joinToString(" ", transform = Mate::name), it.text) }
         }
     }
 }
