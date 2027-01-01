@@ -24,6 +24,12 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2027-01-01, version 0.11.0:** a folder icon for the SD card, asked for by the user. Under construction: nothing in it works, and nothing is sent.
+  - **Waits for a Bluetooth log** of F8 Control with the F8n Pro (`CAPTURE-CARD.md`). Only what it shows is built. F6-Remote (Lifo Suello) is used only to compare with.
+  - **No command for deleting is known,** neither on the F8n Pro nor in the F6-Remote notes. If there is none, that part cannot be built.
+  - **Marked as to be deleted:** the marks are kept in the phone. When the card is nearly full, and only between takes, the app suggests the marked folders, and the user
+    confirms. It never deletes during a take or by itself, as a wrong mark or a full card cannot be undone. Formatting the card stays out.
+  - **The appearance** moved to the top of the settings. It can still be changed during a take; the rest is locked.
 - **2027-01-01, version 0.9.0:** listening to recorders that the app does not know (`Listening.kt`, `Listen.kt`, `Ear.kt`, `ListenScreen.kt`), asked for by the user.
   - **No commands.** `Ear.kt` has no code that writes to a characteristic, and a test checks that. It writes only the standard subscription, which every app needs to get messages.
   - **What it can hear** is only what the recorder sends to the phone by itself. It cannot hear what Zoom's app sends, so the log in `TESTERS.md` is still needed before REC.

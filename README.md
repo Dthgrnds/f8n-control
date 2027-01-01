@@ -12,7 +12,7 @@
 
 > **Test version:** Liuku controls a real F8n Pro over Bluetooth, tried on one recorder so far. The F6 is new and has not been tried on a real one yet. Tested phones: Google Pixel 8 Pro, Samsung Galaxy S22 5G and S9. **Try it on a spare card before you use it on a job.**
 
-> The download is version 0.10.2. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
+> The download is version 0.11.0. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
 >
 > **From 0.5.0 the app is signed with its own permanent key.** Uninstall an older version first, as Android does not update across the change. Share the sound report before that: marks and notes in the phone are lost. This happens only once.
 
@@ -26,7 +26,7 @@
 
 <img src="docs/images/liuku-several.png" width="250" alt="Four recorders, three recording and one that did not start">
 
-One REC starts all recorders, each is confirmed on its own, and the app shows which one is missing. It has not been tried on real recorders together, so always check the recorders themselves. Try it without a recorder: tap **Try without a recorder**, then the gear and **Add or change recorders**.
+One REC starts all recorders, each is confirmed on its own, and the app shows which one is missing. It has not been tried on real recorders together, so always check the recorders themselves. Try it without a recorder: tap **Try without a recorder**, then the gear icon and **Add or change recorders**.
 
 ## Install
 
@@ -56,6 +56,7 @@ You can also compare two versions.
 | Zoom F6 with BTA-1, 6 channels | New in 0.4.0; not yet tried on a real F6 |
 | Circle, False take | Only on the simulated recorder |
 | Black, white and red themes; phone, tablet, landscape | Works |
+| Folders and takes on the SD card: browse, rename, create, delete | Under construction. The menu is there, greyed out |
 | English, and Swedish if you choose it in the settings | New in 0.7.2: English is used whatever the phone's language is |
 | Other USB MIDI mixers and controllers: teach the app what each fader, knob and button does | New in 0.7.0; not yet tried with a real one |
 | [Ready-made layouts](docs/CONTROLLERS.md) for 21 controllers from Akai, Asparion, Behringer, Icon, Korg, midiplus, Novation, PreSonus, Samson and Studiologic | New in 0.9.0; not yet tried with real ones |

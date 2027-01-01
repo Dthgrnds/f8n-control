@@ -88,7 +88,7 @@ class SeveralTest : SeveralBase() {
         tapTile("C"); rule.onNodeWithText("Remove from this session").hit(); run(300); assertFalse(m.several); node("Channel 1").assertIsDisplayed()
     }
 
-    @Test fun lockedDuringATake() { four(); f2[0].refuseRec = true; tap("Record"); run(2500); m.toggle(Panel.SETTINGS); assertNull(m.panel); m.follow("simulated-2", Follow.ROLLS); m.removeMate("simulated-2"); assertEquals(4, m.crewView.members.size); assertEquals(Follow.REC, m.crewView.members[2].follow) }
+    @Test fun lockedDuringATake() { four(); f2[0].refuseRec = true; tap("Record"); run(2500); m.toggle(Panel.RECORDERS); assertNull(m.panel); m.follow("simulated-2", Follow.ROLLS); m.removeMate("simulated-2"); assertEquals(4, m.crewView.members.size); assertEquals(Follow.REC, m.crewView.members[2].follow) }
 
     @Test fun theMixerStartsAll() {
         four(); m.plug("SMC-Mixer"); run(100); m.surface(SurfaceEvent.Button(Smc.REC)); run(1000); assertTrue(m.crewView.all)

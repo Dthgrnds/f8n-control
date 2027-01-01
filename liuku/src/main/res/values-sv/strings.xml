@@ -4,7 +4,6 @@
     <string name="notes">Anteckningar</string>
     <string name="appearance">Utseende</string>
     <string name="settings">Inställningar</string>
-    <string name="settings_locked">Inställningar, låsta under inspelning</string>
     <string name="slate">Digital klappa</string>
     <string name="back">BACK</string>
     <string name="clap">CLAP</string>
@@ -344,4 +343,17 @@
     <string name="preset_d700">Välj en preset för Mackie Control på den. Listan följde med kontrollen. Reglarna följer inspelaren.</string>
     <string name="preset_mixface">Använd DAW-läget över USB, med Ableton Live som typ under DAW Port and Type. Rattarna panorerar.</string>
     <string name="break_not_now">Inte bredvid en inspelare. Koppla från den, välj ”Prova utan inspelare” och låt den stå still.</string>
+    <string name="folders">Mappar på SD-kortet, under uppbyggnad</string>
+    <string name="folders_title">SD-kort</string>
+    <string name="under_construction">Under uppbyggnad</string>
+    <string name="folders_browse">Bläddra i mappar</string>
+    <string name="folders_play">Spela tagningar</string>
+    <string name="folders_rename_take">Döp om tagningar</string>
+    <string name="folders_new">Ny mapp</string>
+    <string name="folders_rename">Döp om mappar</string>
+    <string name="folders_delete">Radera mappar</string>
+    <string name="folders_mark">Märk som raderbar</string>
+    <string name="folders_help">Inget här fungerar än. Först måste vi ta reda på hur inspelaren gör, med en riktig inspelare.</string>
+    <string name="settings_recording">Inställningar. Under inspelning bara utseendet</string>
+    <string name="settings_rest_locked">Övriga inställningar är låsta under inspelning.</string>
 </resources>

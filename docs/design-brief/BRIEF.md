@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 18, 2027-01-01. Describes Liuku 0.10.2, which looks the same as 0.10.1.
+Version 19, 2027-01-01. Describes Liuku 0.11.0.
+
+**New since version 18:** a folder icon has taken the half circle's place in the icon row, for the SD card (S-20, picture 63). It is under construction: greyed out, and nothing in it works. The appearance (S-06) is now the top of the settings, and the gear can be opened during a take, with only the appearance in it (pictures 11 and 64). A small arrow shows when a panel has more below. Pictures that are not mentioned here still show the half circle.
 
 **New since version 17:** the red buttons in Våg have new words (S-19, pictures 61 and 62).
 
@@ -211,7 +213,7 @@ The dark area around REC and STOP is a dead zone where touches do nothing.
 | Name, language | Liuku | English first, Swedish second | Tone of the texts |
 | Order on the main screen | The icon row on top, information row at the bottom, the four mark buttons, separate REC/STOP zone | The exact order between them (S-01) | Heights, proportions, dividers |
 | REC and STOP | Text on the buttons; "hold for 1s" inside STOP in italics; dark dead space around them | 72 dp, 30 dp dead space, round/square, red/light, opposite ends | Surface, pressed look, fill animation |
-| Icon row | Six symbols without text, in the given order | 48 dp targets, the half circle for appearance | How the symbols are drawn |
+| Icon row | Six symbols without text, in the given order | 48 dp targets | How the symbols are drawn |
 | Channel strip | Shows fader, pan, armed, PFL. Rainbow colours for 1–8 | Number most prominent; name and meter; the exact colours | The whole layout inside the strip |
 | Unarmed channels | Stay in place, greyed out, with a text | "Empty" without signal, "Not armed" with signal | How they are toned down |
 | Channel views | 1 x 8, 2 x 4 and Armed; outputs on a view of their own | Outputs behind a symbol of their own in the icon row | Layout of each view |
@@ -240,10 +242,10 @@ There is one main screen. Everything else opens on top of it and closes back to 
 S-01 Main screen
 ├── Ear          → S-08 Disturbances ──→ S-09 Channel picker
 ├── Pen          → S-10 Notes and takes
-├── Half circle  → S-06 Appearance (theme, channel view)
-│                    └── 1 x 8, 2 x 4, Armed   change the channel area
+├── Folder       → S-20 SD card (under construction; locked while recording)
 ├── Loudspeaker  → S-05 Outputs
-├── Gear         → S-07 Settings (locked while recording)
+├── Gear         → S-07 Settings, with S-06 Appearance at the top
+│                    └── while recording only S-06
 ├── Clapperboard → S-11 Unplug picture → S-12 Slate → S-13 Slate text
 └── A channel    → S-04 Large channel
 
@@ -364,7 +366,7 @@ Three sliders of the same kind: L/R, MAIN, SUB. A view of its own (FIXED). *Why:
 BUILT. Picture: `11`
 
 Two rows of choices: theme (black, white, red) and channel view (1 x 8, 2 x 4, Armed). It changes at once; no "Save".
-*Why it is separate from Settings:* light changes many times a day, and this must work during a take. Settings are locked then.
+From 0.11.0 this is the top of the settings. Light changes many times a day, so it must work during a take, when the rest of the settings is locked.
 
 ### S-07 Settings
 
@@ -383,8 +385,8 @@ BUILT. Pictures: `19`, `41` a new version is found, `42` the question about upda
 - **A new version** gives a small blue dot on the gear and a box at the top with a Download button. It is never shown during a take or on the slate (FIXED). The look is FREE.
 - The slate settings are symbols, not text (FIXED). *Why:* no translation needed.
 - A tap on a tone setting plays it at once.
-- **The whole panel is locked while recording.** *Why:* the preview tone would end up in the take.
-- *Why there are so few settings:* what the recorder already does well stays there. File format, delete and format card are deliberately left out, as mistakes there are serious.
+- **All but the appearance is locked while recording.** An open panel closes when a take begins. *Why:* the preview tone would end up in the take.
+- *Why there are so few settings:* what the recorder already does well stays there. File format and format card are deliberately left out, as mistakes there are serious.
 
 ### S-08 Disturbances
 
@@ -536,6 +538,14 @@ BUILT (0.10.0). Pictures: `60` (the way in, at the bottom of the settings), `61`
 - Two large bright red BREAK OVER? EXIT HERE! buttons are FIXED: top and bottom when upright, far left and right when sideways. They are always in sight.
 - It opens only beside the simulator, so it can never disturb a recording. It is not in the demo.
 
+### S-20 SD card
+
+UNDER CONSTRUCTION (0.11.0), FREE. Picture: `63`. The icon is greyed out, and so are the seven functions: browse folders, play takes, rename takes, new folder, rename folders, delete folders, mark as to be deleted.
+
+- Locked while recording (FIXED).
+- Deleting always needs a question with the folder's name and what is in it, and is never next to a button that is used often (FIXED).
+- A folder marked as to be deleted keeps its mark in sight. When the card is nearly full, the app suggests deleting it, between takes. It never deletes by itself (FIXED, see `LIUKU.md`).
+
 ### Not designed at all yet
 
 PLANNED, FREE. The app will need these:
@@ -601,7 +611,7 @@ It gets worse at once, but better only after 3 seconds. *Why:* the user must be 
 | Appearance: theme | Yes | Yes | Yes |
 | Appearance: channel view | Yes | No | Yes |
 | Outputs: open | Yes | Yes | Yes, but not change |
-| Settings | Yes | No | Yes |
+| Settings, other than the appearance | Yes | No | Yes |
 | Slate | Yes | Yes | Yes, on its own clock |
 
 \* Only on the simulated recorder so far. The real one refuses Circle, and its note belongs to the *next* take. The marks will probably be kept in the app's own take list. Until then they look not available with a real recorder, and so does False take.

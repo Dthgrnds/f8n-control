@@ -4,7 +4,6 @@
     <string name="notes">Notes</string>
     <string name="appearance">Appearance</string>
     <string name="settings">Settings</string>
-    <string name="settings_locked">Settings, locked while recording</string>
     <string name="slate">Digital slate</string>
     <string name="back">BACK</string>
     <string name="clap">CLAP</string>
@@ -347,4 +346,17 @@
     <string name="preset_d700">Choose a Mackie Control preset on it. The list came with the controller. The faders follow the recorder.</string>
     <string name="preset_mixface">Use DAW mode over USB, with Ableton Live as type under DAW Port and Type. Knobs pan.</string>
     <string name="break_not_now">Not beside a recorder. Disconnect it, choose “Try without a recorder” and let it stand still.</string>
+    <string name="folders">SD card folders, under construction</string>
+    <string name="folders_title">SD card</string>
+    <string name="under_construction">Under construction</string>
+    <string name="folders_browse">Browse folders</string>
+    <string name="folders_play">Play takes</string>
+    <string name="folders_rename_take">Rename takes</string>
+    <string name="folders_new">New folder</string>
+    <string name="folders_rename">Rename folders</string>
+    <string name="folders_delete">Delete folders</string>
+    <string name="folders_mark">Mark as to be deleted</string>
+    <string name="folders_help">Nothing here works yet. First we must learn how the recorder does it, with a real one.</string>
+    <string name="settings_recording">Settings. While recording, only the appearance</string>
+    <string name="settings_rest_locked">The other settings are locked while recording.</string>
 </resources>

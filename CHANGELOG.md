@@ -2,6 +2,12 @@
 
 The same list as on https://liuku.app. Add to both for each new version.
 
+## 0.11.0 – 1 January 2027
+
+- A folder icon for the SD card. The menu is under construction and nothing in it works yet. It shows what is planned: browse, play and rename takes, and create, rename and delete folders.
+- The colours and channel views have moved to the settings: tap the gear icon. During a take you can still change the colours there.
+- A small arrow shows when a menu has more below.
+
 ## 0.10.2 – 1 January 2027
 
 - Våg could close at once on some phones, such as the Samsung Galaxy S22. That should be fixed.

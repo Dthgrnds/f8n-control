@@ -29,7 +29,7 @@ From version 0.9.0. Liuku sends no commands to the recorder: it connects, and no
 the recorder's own buttons, so use a card with nothing important on it.
 
 1. Put the adapter in if the recorder needs one, turn the recorder on, and turn Bluetooth on in its menu if it has such a choice. Close Zoom's app.
-2. Install [Liuku](https://liuku.app/beta/). Open the gear, and tap **Listen to a recorder** under "Help us support more recorders".
+2. Install [Liuku](https://liuku.app/beta/). Tap the gear icon, then **Listen to a recorder** under "Help us support more recorders".
 3. Tap **Find recorder**, choose yours, and do the five things the app asks for, one at a time.
 4. Write the model, and the firmware version from the recorder's menu. Tap **Read the report** if you want to see all of it.
 5. Tap **Send by email**. Your own email app opens with the report attached, addressed to listening@liuku.app. Nothing is sent before you send it.

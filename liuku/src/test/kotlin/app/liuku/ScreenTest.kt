@@ -47,13 +47,15 @@ abstract class ScreenBase {
     protected fun shot(name: String) { run(100); rule.onRoot().captureRoboImage("build/screens/$name.png") }
     protected fun node(label: String) = rule.onNodeWithContentDescription(label)
     protected fun tap(label: String) { node(label).performClick(); run(300) }
+    /** Scrolls the open panel. performScrollTo waits for a clock that stands still here. */
+    protected fun scroll(dp: Int) { rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy)).onLast().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dp * 2.625f) }; run(600) }
     protected fun record() { tap("Record"); run(300); assertTrue(m.view.recording) }
 }
 
 class PortraitTest : ScreenBase() {
     @Test fun everythingFitsWithoutScrolling() {
         start()
-        listOf("Disturbances", "Notes", "Appearance", "Settings", "Digital slate", "False take", "Record", "Stop",
+        listOf("Disturbances", "Notes", "SD card folders, under construction", "Settings", "Digital slate", "False take", "Record", "Stop",
             "Recording time left", "Phone battery").forEach { node(it).assertIsDisplayed() }
         (1..8).forEach { node("Channel $it").assertIsDisplayed() }
         listOf("Disturbances", "Settings", "Digital slate").forEach { node(it).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp) }
@@ -64,10 +66,10 @@ class PortraitTest : ScreenBase() {
 
     @Test fun themesAndViews() {
         start()
-        tap("Appearance"); shot("appearance")
+        tap("Settings"); shot("appearance")
         rule.onNodeWithText("White").performClick(); run(100)
         rule.onNodeWithText("2 x 4").performClick(); run(100)
-        tap("Appearance"); shot("grid-white")
+        tap("Settings"); shot("grid-white")
         m.choose(Layout.ARMED); shot("armed-white")
         rule.onNodeWithText("Signal on hidden channel 6, 7").assertIsDisplayed()
         m.choose(Theme.RED); m.choose(Layout.ROW); shot("row-red")
@@ -155,7 +157,7 @@ class PortraitTest : ScreenBase() {
         m.setup = Setup.Finding(listOf("AA" to "F8n Pro"), false); run(100); shot("connect-found")
         rule.onNodeWithText("F8n Pro").performClick(); assertEquals("AA", asked)
         m.setup = Setup.Problem(R.string.no_permission); run(100); shot("connect-problem"); rule.onNodeWithText("Try without a recorder").assertExists()
-        m.use(sim); m.setup = null; run(200); tap("Settings"); shot("settings"); rule.onNodeWithText("Share Bluetooth log").assertIsDisplayed()
+        m.use(sim); m.setup = null; run(200); tap("Settings"); shot("settings"); scroll(150); shot("settings-more"); rule.onNodeWithText("Share Bluetooth log").assertIsDisplayed()
     }
 
     /** The first movement once sent level 0, which mutes the channel. */
@@ -192,7 +194,7 @@ class PortraitTest : ScreenBase() {
 
     @Test fun clapSoundIsHeardWhenChosen() {
         val played = mutableListOf<Tone>(); m.play = { played += it }
-        start(); assertEquals(ClapSound.TONE_1K, m.tone.sound); tap("Settings"); rule.onNodeWithText("2–4 kHz").assertIsDisplayed(); shot("settings-sound")
+        start(); assertEquals(ClapSound.TONE_1K, m.tone.sound); tap("Settings"); scroll(250); rule.onNodeWithText("2–4 kHz").assertIsDisplayed(); shot("settings-sound")
         rule.onNodeWithText("Clapper").performClick(); run(100); assertEquals(listOf(Tone(ClapSound.CLAPPER)), played)
         tap("Length of the sound: 160 milliseconds"); tap("Volume of the sound: 50 percent"); assertEquals(Tone(ClapSound.CLAPPER, 160, 50), m.tone); assertEquals(m.tone, played.last()); shot("settings-tone")
         tap("Settings"); record(); m.choose(Tone(ClapSound.SWEEP)); assertEquals(3, played.size)
@@ -234,7 +236,7 @@ class PortraitTest : ScreenBase() {
         m.chooseSlateRate(null); run(4000); sim.linkUp = false; run(6000); node("25 frames per second, from the recorder, which is not connected now").assertIsDisplayed()
     }
 
-    @Test @Config(qualifiers = "w360dp-h1500dp-port-420dpi") fun updates() = updates("update", "Settings", "Check for updates", "Could not check", "Version 9.9.0 is available", "Settings, there is a new version", "Settings, locked while recording", "Check for updates?", "No")
+    @Test @Config(qualifiers = "w360dp-h1500dp-port-420dpi") fun updates() = updates("update", "Settings", "Check for updates", "Could not check", "Version 9.9.0 is available", "Settings, there is a new version", "Settings. While recording, only the appearance", "Check for updates?", "No")
     @Test @Config(qualifiers = "sv-w360dp-h1500dp-port-420dpi") fun updatesInSwedish() = updates("update-swedish", "Inställningar", "Sök uppdatering", "Det gick inte", "Version 9.9.0 finns", "Inställningar, det finns en ny version", null, "Söka efter uppdateringar?", "Nej")
     private fun updates(name: String, settings: String, ask: String, failed: String, found: String, news: String, locked: String?, question: String, no: String) {
         var answer: String? = null
@@ -464,7 +466,12 @@ class PortraitTest : ScreenBase() {
 
     @Test fun settingsAreLockedAndChannelsStayPutDuringATake() {
         start(); record()
-        node("Settings, locked while recording").assertIsNotEnabled()
+        node("SD card folders, under construction").assertIsNotEnabled()
+        tap("Settings. While recording, only the appearance"); shot("settings-recording")
+        rule.onNodeWithText("The other settings are locked while recording.").assertExists()
+        rule.onNodeWithText("How long to hold STOP").assertDoesNotExist(); rule.onNodeWithText("on a break?").assertDoesNotExist()
+        rule.onNodeWithText("Red").performClick(); run(100); assertEquals(Theme.RED, m.theme); assertTrue(m.view.recording)
+        m.closePanel()
         m.choose(Layout.GRID); assertEquals(Layout.ROW, m.layout)
         m.choose(Layout.OUTPUTS); m.choose(Layout.ROW); assertEquals(Layout.ROW, m.layout)
     }
@@ -477,8 +484,16 @@ class PortraitTest : ScreenBase() {
         tap("Close"); node("Channel 1").assertIsDisplayed()
     }
 
+    @Test fun foldersAreUnderConstructionAndSendNothing() {
+        start(); tap("SD card folders, under construction"); shot("folders")
+        rule.onNodeWithText("Under construction").assertIsDisplayed()
+        listOf("Browse folders", "Play takes", "Rename takes", "New folder", "Rename folders", "Delete folders", "Mark as to be deleted").forEach { rule.onNodeWithText(it).assertIsDisplayed().assertIsNotEnabled() }
+        m.rec(); run(600); assertNull(m.panel); m.toggle(Panel.FOLDERS); assertNull(m.panel)
+    }
+    @Test fun settingsCloseWhenATakeBegins() { start(); tap("Settings"); m.rec(); run(600); assertTrue(m.view.recording); assertNull(m.panel) }
+
     @Test fun tapOutsideAPanelOnlyClosesIt() {
-        start(); tap("Appearance")
+        start(); record(); m.toggle(Panel.SETTINGS); run(200) // the short panel
         node("Channel 4").performTouchInput { click(bottomCenter - Offset(0f, 20f)) }; run(200)
         assertNull(m.panel); assertNull(m.open)
     }

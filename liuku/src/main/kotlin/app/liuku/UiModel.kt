@@ -16,7 +16,7 @@ enum class Layout { ROW, GRID, ARMED, OUTPUTS }
 enum class Slating { NONE, UNPLUG, OPEN }
 /** The recorder fills in the rest of the slate. */
 enum class SlateField { PRODUCTION, ROLL, DIRECTOR, CAMERA }
-enum class Panel { DISTURBANCES, NOTES, APPEARANCE, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN, RECORDERS }
+enum class Panel { DISTURBANCES, NOTES, FOLDERS, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN, RECORDERS }
 
 /** What the learning panel shows. */
 data class Learning(val standard: Boolean, val map: MidiMap, val wanted: Target?, val say: Learner.Say, val learned: Target?, val before: Target?, val heard: Midi?,
@@ -383,7 +383,9 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (!driver.simulated && !next.lost && now - savedAt >= 10_000) { savedAt = now; saveClock() }
         if (!next.lost && (!next.recording || armed.isEmpty())) armed = next.recorder.channels.filter { it.armed == true }.map { it.number }
         if (!next.canRename) renaming = null
-        if (recording && (panel == Panel.SETTINGS || panel == Panel.LEARN || panel == Panel.RECORDERS)) panel = null
+        // A panel closes when a take begins. Settings can be opened again during it, with only the appearance in them.
+        if (recording && (panel == Panel.SETTINGS && !rolled || panel == Panel.LEARN || panel == Panel.RECORDERS || panel == Panel.FOLDERS)) panel = null
+        rolled = recording
         if (panel != Panel.LEARN) endLearn()
         if (resting && !mayRest) { closeBreak(); rested() }
         if (secondBuzz != 0L && now >= secondBuzz) { secondBuzz = 0; buzz() }
@@ -402,8 +404,9 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         phonePercent = percent; charging = plugged
     }
 
+    private var rolled = false
     fun toggle(p: Panel) {
-        if ((p == Panel.SETTINGS || p == Panel.RECORDERS) && recording) return
+        if ((p == Panel.FOLDERS || p == Panel.RECORDERS) && recording) return
         mate = null
         if (panel == p) closePanel() else { panel = p; picking = null }
     }

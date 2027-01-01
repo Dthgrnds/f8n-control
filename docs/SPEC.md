@@ -76,13 +76,13 @@ Layout from top to bottom. **[P]** Everything must fit without scrolling on a 36
 |---|---|---|
 | 1 | Ear with crackling sound waves | Disturbance timeline (7) |
 | 2 | Paper and pen | Notes (7.5) |
-| 3 | Half-filled circle **[P]** | Appearance panel (10.1) |
+| 3 | Folder, greyed out until it works (0.11.0) | SD card. Before that the half-filled circle, for the appearance |
 | 4 | Gear | Settings (10.2) |
 | 5 | Clapperboard | Digital slate (11) |
 
 - **[P]** The ear and the pen replace the earlier Note button on the main screen. The freed space goes to the channel area.
 - **[P]** Touch targets at least 48 dp. Every icon has a content description for screen readers.
-- **[P]** While recording, the gear is visibly locked. The other four always work.
+- While recording, the folder is visibly locked, and the gear shows only the appearance (0.11.0). The others always work.
 - **[P]** The ear shows a small badge with the number of disturbances that have no source yet.
 
 ## 5. Channels
@@ -254,7 +254,7 @@ The worse of the two measurements decides the state.
 
 - **[D]** Switch between black and white background.
 - **[P]** Third theme: red for darkness. The rainbow colours do not work there, so numbers and shapes must be enough.
-- **[P]** The half-filled circle opens a small panel with two rows of icons: theme (black, white, red) and channel view (1 x 8, 2 x 4, Armed). A tap outside closes it.
+- **[D]** At the top of the settings since 0.11.0, and can be reached during a take. Two rows of icons: theme (black, white, red) and channel view (1 x 8, 2 x 4, Armed).
 
 ### 10.2 Settings
 
@@ -265,9 +265,9 @@ The worse of the two measurements decides the state.
   - white text on black background, or black text on white background
 - **[D]** Four sounds, and three steps each for length (40, 80, 160 ms) and volume (25, 50, 100 %) (0.7.1). A tap on a choice plays it as a preview.
 - **[P]** Also in version 1: STOP hold time.
-- **[P]** Settings are locked while recording. A preview tone would otherwise end up in the take.
+- **[P]** Settings, except the appearance, are locked while recording. A preview tone would otherwise end up in the take.
 - **[P]** Good defaults without a setting in version 1: keep screen on, automatic reconnection, vibration at confirmed start and stop.
-- **[P]** Not in the app: sample rate, file format, delete, format card. Phantom power is shown but cannot be changed (see LIUKU.md, 0.4.0).
+- **[P]** Not in the app: sample rate, file format, format card. Deleting folders is planned (LIUKU.md, 0.11.0). Phantom power is shown but cannot be changed (see LIUKU.md, 0.4.0).
 - **[P]** Use symbols where they are clear. Put all remaining UI text in string resources, English first, Swedish second.
 - **[D]** The app starts in English whatever the phone's language is. Other languages are chosen in the settings (0.7.2).
 

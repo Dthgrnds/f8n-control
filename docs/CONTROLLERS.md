@@ -1,7 +1,7 @@
 # Ready-made layouts for MIDI controllers
 
 From version 0.9.0. Only the M-VAVE SMC-Mixer has been tried with the app. **None of the controllers below has been tried with a real unit.**
-If a control does the wrong thing, teach it in the app (gear, "Teach the controls"), and tell us at hello@liuku.app.
+If a control does the wrong thing, teach it in the app (gear icon, "Teach the controls"), and tell us at hello@liuku.app.
 
 Liuku recognises the controller by its USB name and uses its layout at once. You can also choose one by hand, and change any control afterwards.
 All layouts expect factory settings. The code is in `Presets.kt`.

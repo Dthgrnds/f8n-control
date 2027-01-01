@@ -64,9 +64,14 @@ private fun Work(m: UiModel, modifier: Modifier) = Box(modifier.fillMaxWidth()) 
     if (m.panel == Panel.DISTURBANCES) Disturbances(m) else if (m.panel == Panel.NOTES) Notes(m) else if (m.panel == Panel.LEARN) LearnPanel(m) else if (m.panel == Panel.RECORDERS) RecordersSheet(m) else m.panel?.let { p ->
         // The tap that closes a panel must not also reach what is underneath.
         Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(remember { MutableInteractionSource() }, null) { m.closePanel() }) {
-            Column(Modifier.align(Alignment.TopCenter).padding(8.dp).widthIn(max = 520.dp).clip(RoundedCornerShape(14.dp)).background(C.bg)
+            val scroll = key(p) { rememberScrollState() }
+            Box(Modifier.align(Alignment.TopCenter).padding(8.dp)) {
+            Column(Modifier.widthIn(max = 520.dp).clip(RoundedCornerShape(14.dp)).background(C.bg)
                 .border(1.dp, C.line, RoundedCornerShape(14.dp)).clickable(remember { MutableInteractionSource() }, null) {}
-                .verticalScroll(rememberScrollState()).padding(14.dp), Arrangement.spacedBy(12.dp)) { PanelContent(m, p) }
+                .verticalScroll(scroll).padding(14.dp), Arrangement.spacedBy(12.dp)) { PanelContent(m, p) }
+            // Otherwise nobody knows that there is more below.
+            if (scroll.canScrollForward) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp).size(64.dp, 24.dp).background(C.bg, RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)), Alignment.Center) { Sign(Glyph.ARROW, C.ink, 20.dp, modifier = Modifier.rotate(90f)) }
+            }
         }
     }
     if (m.several && m.panel == null) m.mateView?.let { key(it.key) { MateSheet(m, it) } }
@@ -77,17 +82,18 @@ private fun IconRow(m: UiModel) {
     val locked = m.recording
     Row(Modifier.fillMaxWidth().height(52.dp)) {
         listOf(Triple(Panel.DISTURBANCES, Glyph.EAR, R.string.disturbances), Triple(Panel.NOTES, Glyph.PEN, R.string.notes),
-            Triple(Panel.APPEARANCE, Glyph.HALF, R.string.appearance), null,
-            Triple(Panel.SETTINGS, Glyph.GEAR, if (locked) R.string.settings_locked else R.string.settings),
+            Triple(Panel.FOLDERS, Glyph.FOLDER, R.string.folders), null,
+            Triple(Panel.SETTINGS, Glyph.GEAR, if (locked) R.string.settings_recording else R.string.settings),
             Triple(Panel.SLATE, Glyph.SLATE, R.string.slate)).forEach { item ->
             val p = item?.first; val g = item?.second ?: Glyph.OUTPUTS // null stands for the outputs, which are a page and no panel
             val news = p == Panel.SETTINGS && !locked && m.updates?.found != null
             val label = stringResource(if (news) R.string.settings_update else item?.third ?: R.string.view_outputs)
-            val lock = p == Panel.SETTINGS && locked
+            val lock = p == Panel.FOLDERS && locked
+            val grey = lock || p == Panel.FOLDERS // under construction
             val on = if (p == null) m.layout == Layout.OUTPUTS else m.panel == p
             Box(Modifier.weight(1f).fillMaxHeight().background(if (on) C.panel else Color.Transparent).press(!lock && (p != null || m.setup == null), label) { if (p == null) m.toggleOutputs() else if (p == Panel.SLATE) m.openSlate() else m.toggle(p) }
                 .semantics { contentDescription = label }, Alignment.Center) {
-                Sign(g, C.ink.copy(alpha = if (lock) .35f else 1f), if (p == null) 27.dp else 30.dp, modifier = if (p == null) Modifier.offset(y = 7.dp) else Modifier)
+                Sign(g, C.ink.copy(alpha = if (grey) .35f else 1f), if (p == null) 27.dp else 30.dp, modifier = if (p == null) Modifier.offset(y = 7.dp) else Modifier)
                 if (p == null) Text("OUT", Modifier.offset((-6).dp, (-14).dp).clearAndSetSemantics {}, C.ink, with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.toSp() }, fontWeight = FontWeight.Black)
                 val open = if (p == Panel.DISTURBANCES) m.latestTake?.withoutSource ?: 0 else 0
                 if (open > 0) Text("$open", Modifier.offset(13.dp, (-13).dp).background(C.armed, CircleShape).padding(horizontal = 5.dp).clearAndSetSemantics {}, C.onMark, 12.sp, fontWeight = FontWeight.Black, lineHeight = 17.sp)
@@ -268,7 +274,20 @@ private fun Item(size: Dp, g: Glyph, label: String, text: String, level: Int, bl
 private fun PanelContent(m: UiModel, p: Panel) {
     @Composable fun title(id: Int) = Text(stringResource(id), color = C.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     when (p) {
-        Panel.APPEARANCE -> {
+        // Nothing here works yet. Which commands the recorder has for it is not known (docs/CAPTURE-CARD.md).
+        Panel.FOLDERS -> {
+            title(R.string.folders_title)
+            Text(stringResource(R.string.under_construction), color = C.ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
+            listOf(R.string.folders_browse, R.string.folders_play, R.string.folders_rename_take, R.string.folders_new, R.string.folders_rename, R.string.folders_delete, R.string.folders_mark).chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { id -> val t = stringResource(id); Choice(false, false, t, Modifier.weight(1f), {}) { Text(t, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) } }
+                }
+            }
+            Text(stringResource(R.string.folders_help), color = C.dim, fontSize = 14.sp, lineHeight = 19.sp)
+        }
+        Panel.SETTINGS -> {
+            if (!m.recording) { m.updates?.found?.let { NewVersion(it) }; m.updates?.takeIf { !it.answered }?.let { UpdateQuestion(it) } }
+            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { title(R.string.appearance) }; Logo(C.ink, 20.sp) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(Triple(Theme.BLACK, Glyph.BLACK, R.string.theme_black), Triple(Theme.WHITE, Glyph.WHITE, R.string.theme_white), Triple(Theme.RED, Glyph.MOON, R.string.theme_red)).forEach { (t, g, id) ->
                     Option(g, stringResource(id), m.theme == t, true, Modifier.weight(1f)) { m.choose(t) }
@@ -280,11 +299,9 @@ private fun PanelContent(m: UiModel, p: Panel) {
                     Option(g, stringResource(id), m.layout == l, m.mayChoose(l), Modifier.weight(1f)) { m.choose(l) }
                 }
             }
-        }
-        Panel.SETTINGS -> {
-            m.updates?.found?.let { NewVersion(it) }
-            m.updates?.takeIf { !it.answered }?.let { UpdateQuestion(it) }
-            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { title(R.string.stop_hold) }; Logo(C.ink, 20.sp) }
+            // A test tone would end up in the take.
+            if (m.recording) { Text(stringResource(R.string.settings_rest_locked), color = C.dim, fontSize = 14.sp, lineHeight = 19.sp); return }
+            title(R.string.stop_hold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Tuning.STOP_HOLD_MS.forEach { ms ->
                     val text = if (ms == 0) stringResource(R.string.instant) else stringResource(R.string.seconds, if (ms % 1000 == 0) "${ms / 1000}" else "${ms / 1000.0}")
