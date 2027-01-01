@@ -1,0 +1,69 @@
+# Changelog
+
+The same list as on https://liuku.app. Add to both for each new version.
+
+## 0.7.2 – 1 January 2027
+
+- The app starts in English. Choose Swedish in the settings.
+- Free to use, change and share, also on paid jobs, but not to sell. The full license is on GitHub.
+
+## 0.7.1 – 1 January 2027
+
+- Choose the length of the slate's sound, 40, 80 or 160 ms, and its volume, 25, 50 or 100 %.
+- The app no longer sends commands to recorders it does not know.
+
+## 0.7.0 – 31 December 2026
+
+- Teach the app other USB MIDI mixers and controllers: tap a function, then use the control you want for it. Each controller has its own layout.
+- The M-VAVE SMC-Mixer works as before.
+
+## 0.6.3 – 31 December 2026
+
+- 1 kHz is the usual sound of the slate, and a classic clapper is the fourth choice.
+
+## 0.6.2 – 31 December 2026
+
+- The app asks before it looks for updates. Until you say yes, it never goes online by itself.
+- New privacy page.
+
+## 0.6.1 – 31 December 2026
+
+- Final app icon and lettering.
+
+## 0.6.0 – 31 December 2026
+
+- The app can look for a newer version. It never downloads or installs by itself.
+
+## 0.5.1 – 31 December 2026
+
+- New app icon.
+
+## 0.5.0 – 31 December 2026
+
+- The slate shows its estimated error in frames too, and where the frame rate comes from.
+- Drift report: how far the phone and the recorder drifted apart while they had no contact.
+- The app has its own permanent signing key. Uninstall older versions before you install this one or a later one.
+
+## 0.4.0 – 31 December 2026
+
+- The digital slate, with timecode from the recorder.
+- Notes, and disturbances marked on a timeline, with a sound report to share.
+- 48 V is shown on each channel.
+- Zoom F6 with a BTA-1 adapter. Not tried on a real F6 yet.
+
+## 0.3.0 to 0.3.5 – 31 December 2026
+
+- The M-VAVE SMC-Mixer works over USB: faders, pan, trim, arm, PFL, mute and transport.
+- Change track names from the phone.
+- Hold STOP for half a second, or choose instant, 1 or 2 seconds.
+- Upright shows two rows of four channels, sideways one row of eight.
+
+## 0.2.0 to 0.2.2 – 31 December 2026
+
+- The app controls a real Zoom F8n Pro over Bluetooth for the first time.
+- STOP is confirmed by the recorder, like REC.
+- A button of its own for the outputs L/R, MAIN and SUB.
+
+## 0.1.0 to 0.1.3 – 30 December 2026
+
+- First version of the main screen, with a simulated recorder.
