@@ -1,6 +1,6 @@
 # Liuku: design brief
 
-Version 18, 2027-01-01. Describes Liuku 0.10.1.
+Version 18, 2027-01-01. Describes Liuku 0.10.2, which looks the same as 0.10.1.
 
 **New since version 17:** the red buttons in Våg have new words (S-19, pictures 61 and 62).
 

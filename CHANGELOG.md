@@ -2,6 +2,10 @@
 
 The same list as on https://liuku.app. Add to both for each new version.
 
+## 0.10.2 – 1 January 2027
+
+- Våg could close at once on some phones, such as the Samsung Galaxy S22. That should be fixed.
+
 ## 0.10.1 – 1 January 2027
 
 - Clearer words on the way out of Våg.

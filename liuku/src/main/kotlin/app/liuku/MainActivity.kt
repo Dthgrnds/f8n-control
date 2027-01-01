@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewModelScope
 import android.Manifest
 import android.content.pm.ActivityInfo
@@ -45,7 +46,7 @@ class LiukuViewModel(app: Application) : AndroidViewModel(app) {
         val ear = EarRadio(app)
         ui.listen = Listen(ear, "Liuku ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}", SystemClock::elapsedRealtime).also { ear.events = it }
         ui.midi = { if (!ui.resting) mixer.send(it) }
-        ui.closeBreak = BreakPass::revoke
+        ui.closeBreak = { connection.note("INFO", "break ended by Liuku: setup=${ui.setup} idle=${connection.idle} link=${ui.view.link} ${ui.view.recorder.rolling}"); BreakPass.revoke() }
         val speaker = Speaker(app) { connection.note("INFO", it) }
         ui.play = speaker::play; ui.soundDelay = { speaker.delayMs }
         mixer.start()
@@ -80,12 +81,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val connection = model.connection
         model.ui.links = object : Links by connection {
-            override fun find() { if (allowed) connection.find() else ask.launch(needed) }
+            override fun find() { endBreak("search"); if (allowed) connection.find() else ask.launch(needed) }
             override fun shareLog() = connection.shareLog().also(::startActivity)
             override fun shareReport(csv: String) = connection.shareReport(csv).also(::startActivity)
             override fun shareText(text: String) = connection.shareText(text).also(::startActivity)
         }
-        model.ui.openBreak = { BreakPass.open(this, model.ui.language != "sv", model.ui::breakOver) }
+        model.ui.openBreak = { model.connection.note("INFO", "break"); BreakPass.open(this, model.ui.language != "sv") { model.connection.note("INFO", "break over"); model.ui.breakOver() } }
         model.ui.listen?.let { l ->
             l.permit = { then -> if (allowed) then() else { permitted = then; ask.launch(needed) } }
             l.mail = { subject, report -> connection.mailReport(subject, report).let { try { startActivity(it) } catch (_: ActivityNotFoundException) { startActivity(connection.shareListening(report)) } } }
@@ -125,7 +126,15 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStart() { super.onStart(); if (!model.ui.recording && model.ui.slating == Slating.NONE) model.ui.updates?.daily(); registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
-    /** When Liuku is in front again the break is over, however it ended, so it can never be left blocked. */
-    override fun onResume() { super.onResume(); if (model.ui.resting) { BreakPass.revoke(); model.ui.breakOver() } }
+    /**
+     * When Liuku is in front again the break is over, however it ended, so it can never be left blocked. Some phones pass through here
+     * while Våg opens on top, so it must still be in front, and have the focus, a moment later.
+     */
+    override fun onResume() { super.onResume(); inFront() }
+    override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus) inFront() }
+    private fun inFront() {
+        if (model.ui.resting) window.decorView.postDelayed({ if (lifecycle.currentState == Lifecycle.State.RESUMED && hasWindowFocus()) endBreak("Liuku is in front") }, 1500)
+    }
+    private fun endBreak(why: String) { if (model.ui.resting) { model.connection.note("INFO", "break over: $why"); BreakPass.revoke(); model.ui.breakOver() } }
     override fun onStop() { unregisterReceiver(battery); super.onStop() }
 }

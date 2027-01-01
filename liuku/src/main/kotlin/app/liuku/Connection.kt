@@ -166,6 +166,9 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
     }
 
     // --- Log: only shared when the user asks ---
+    /** How the app ended last time, as Android tells it, such as a crash. */
+    private val lastExit get() = if (Build.VERSION.SDK_INT < 30) "" else runCatching {
+        app.getSystemService(android.app.ActivityManager::class.java).getHistoricalProcessExitReasons(app.packageName, 0, 1).joinToString("") { "last exit: reason ${it.reason} ${it.description.orEmpty()}\n" } }.getOrDefault("")
     fun note(direction: String, text: String) {
         // Meters and timecode never stop; keep a sample so they do not push everything else out.
         if ((text.startsWith("83") || text.startsWith("87")) && streams++ % 25 != 0 || text == "80 01 00") return
@@ -174,7 +177,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
     }
 
     override fun shareLog(): Intent = share("liuku-log.txt", "text/plain",
-        "Liuku ${app.packageManager.getPackageInfo(app.packageName, 0).versionName}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}\n" + log.joinToString("\n"))
+        "Liuku ${app.packageManager.getPackageInfo(app.packageName, 0).versionName}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}\n$lastExit" + log.joinToString("\n"))
     /** The mark at the start tells a spreadsheet that the text is UTF-8. */
     override fun shareReport(csv: String): Intent = share("liuku-sound-report.csv", "text/csv", "\uFEFF" + csv)
 

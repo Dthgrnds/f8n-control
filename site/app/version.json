@@ -1,9 +1,9 @@
 {
-  "versionCode": 27,
-  "version": "0.10.1",
+  "versionCode": 28,
+  "version": "0.10.2",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "Clearer words on the way out of Våg.",
-    "sv": "Tydligare ord på vägen ut ur Våg."
+    "en": "Våg could close at once on some phones. That should be fixed.",
+    "sv": "Våg kunde stängas direkt på vissa telefoner. Det ska vara rättat."
   }
 }
