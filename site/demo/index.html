@@ -21,29 +21,31 @@ select{flex:0 0 190px;appearance:none;padding:0 40px 0 14px;background-image:url
 .pick p{flex:1 1 260px;margin:0;color:var(--soft)}.both .pick{align-items:flex-start}.both .pick p{min-height:6em}
 iframe{border:0;width:100%;height:1500px;display:block}
 @media(max-width:780px){#views.both{grid-template-columns:minmax(0,1fr)}.both section+section{border-left:0;border-top:2px solid var(--ink)}.both .pick p{min-height:0}}
-#name,#other,#code{max-width:850px;margin:36px auto 40px;padding:0 16px}#name h2,#other h2{margin:0 0 8px;padding-top:16px;border-top:2px solid var(--ink);font:700 24px/1.2 system-ui;letter-spacing:-.5px}#name p,#other p,#code p{margin:0 0 10px;max-width:66ch}
+#other .shot{display:block;width:100%;max-width:560px;height:auto;margin:12px 0 14px;border:1.5px solid var(--ink);border-radius:10px}
+#name,#other,#brands,#code{max-width:850px;margin:36px auto 40px;padding:0 16px}#name h2,#other h2,#brands h2{margin:0 0 8px;padding-top:16px;border-top:2px solid var(--ink);font:700 24px/1.2 system-ui;letter-spacing:-.5px}#name p,#other p,#brands p,#code p{margin:0 0 10px;max-width:66ch}
 #other a,#code a,.also a{color:inherit;text-underline-offset:3px}.also{max-width:850px;margin:14px auto 0;padding:0 16px}
 </style></head><body>
 <header><div><svg viewBox="-47 -54 94 108" aria-hidden="true"><path stroke-width="3" d="M0-52 45-26v52L0 52l-45-26v-52z"/><path stroke-width="6" d="M-19-14H19M0-14V20"/></svg>TILVIK</div><h1>liuku</h1><button id="mode" aria-pressed="false">Compare versions</button></header>
 <p class="also">Only need a slate? <a href="https://samtaka.app/demo/"><b>Samtaka</b></a> is a smaller, standalone app with just that.</p>
 <div id="views"><section><div class="pick"><select id="v0" aria-label="Version"></select><p id="n0"></p></div><iframe id="f0" title="Demo"></iframe></section>
 <section id="second" hidden><div class="pick"><select id="v1" aria-label="Version to compare with"></select><p id="n1"></p></div><iframe id="f1" title="Demo to compare with"></iframe></section></div>
-<section id="other"><h2>Only need a slate?</h2><p><a href="https://samtaka.app/demo/">Samtaka</a> is a smaller, standalone app with just the digital slate. It reads the recorder's timecode over Bluetooth, and never changes anything on the recorder.</p>
+<section id="other"><h2>Only need a slate?</h2><a href="https://samtaka.app/demo/"><img class="shot" loading="lazy" src="../samtaka.png" width="1137" height="524" alt="Samtaka on a phone lying down: a slate with large timecode, scene and take"></a><p><a href="https://samtaka.app/demo/">Samtaka</a> is a smaller, standalone app with just the digital slate. It reads the recorder's timecode over Bluetooth, and never changes anything on the recorder.</p>
 <p>The same slate is built into Liuku. The recorder talks to one app at a time, so use Samtaka on a phone of its own when somebody else has the recorder in hand. <a href="https://samtaka.app/demo/"><b>Go to Samtaka</b></a></p></section>
 <section id="code"><p>The source code of Liuku is on <a href="https://github.com/Dthgrnds/f8n-control">GitHub</a>.</p></section>
 <section id="name"><h2>The name</h2><p><i>Liuku</i> is Finnish for "slide" or "glide". It is also the start of <i>liukusäädin</i>, a fader.</p>
 <p>Say <b>LEE-oo-koo</b>, with the stress on the first part. Run LEE and oo together.</p></section>
+<section id="brands"><h2>Not affiliated with any brand</h2><p>Liuku is an independent app, made by Tilvik. It is not affiliated with, sponsored by or endorsed by Ableton, Akai Professional, Asparion, Behringer, Google, Icon Pro Audio, Korg, Mackie, midiplus, M-VAVE, Novation, PreSonus, Samson, Samsung, Studiologic, Tascam or Zoom. Their names and trademarks belong to them. We use the names only to say which devices Liuku is made for, or may work with.</p></section>
 <script>{
 // Newest first. Files are never changed after they are saved.
 const VERSIONS = [
   ['liuku-0.10.2', 'Liuku 0.10.2', 'The same demo as 0.9.0. What is new is only in the app.'],
   ['liuku-0.10.1', 'Liuku 0.10.1', 'The same demo as 0.9.0. What is new is only in the app.'],
   ['liuku-0.10.0', 'Liuku 0.10.0', 'The same demo as 0.9.0. What is new is only in the app.'],
-  ['liuku-0.9.0', 'Liuku 0.9.0', 'Ready-made layouts for 21 MIDI controllers, and Listen to a recorder. Both are behind the gear.'],
+  ['liuku-0.9.0', 'Liuku 0.9.0', 'Ready-made layouts for 21 MIDI controllers, and Listen to a recorder. Tap the gear icon to find them.'],
   ['liuku-0.8.0', 'Liuku 0.8.0', 'Experimental: several recorders with one REC button. Press Add three simulated F2-BTs beside the phone.'],
   ['liuku-0.7.2', 'Liuku 0.7.2', 'Choose the language in the settings. It starts in English.'],
-  ['liuku-0.7.1', 'Liuku 0.7.1', 'Choose how long and how loud the slate\'s sound is. Open the gear.'],
-  ['liuku-0.7.0', 'Liuku 0.7.0', 'Teach the app what the faders, knobs and buttons on your own MIDI controller do. Open the gear.'],
+  ['liuku-0.7.1', 'Liuku 0.7.1', 'Choose how long and how loud the slate\'s sound is. Tap the gear icon.'],
+  ['liuku-0.7.0', 'Liuku 0.7.0', 'Teach the app what the faders, knobs and buttons on your own MIDI controller do. Tap the gear icon.'],
   ['liuku-0.6.3', 'Liuku 0.6.3', 'The slate sound is 1 kHz unless you choose another, and a classic clapper is new.'],
   ['liuku-0.6.2', 'Liuku 0.6.2', 'The app asks before it looks for updates. Until you say yes, it never goes online by itself.'],
   ['liuku-0.6.1', 'Liuku 0.6.1', 'The final app icon, and its lettering in the app. Everything else is as in 0.6.0.'],
@@ -66,14 +68,29 @@ const show = (i, n) => { $('v' + i).value = n; $('n' + i).textContent = VERSIONS
 // its newer label, and the frame is made as tall as its content.
 const OLD = 'What is this?', LABEL = 'Learn what each feature does'
 const HELP = '#help{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px 0 18px;margin-bottom:4px;border:0;border-radius:25px;background:#c8a87a;color:#0a0a0a;box-shadow:0 4px 0 #8f7347,0 8px 14px #0003;transition:transform .08s,box-shadow .08s}#help::before{content:"";flex:none;width:24px;height:24px;background:url(\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%230a0a0a%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M9 9.3a3 3 0 1 1 4.3 2.7c-.9.45-1.3 1-1.3 2M12 17.4v.1%22/%3E%3C/svg%3E\') center/contain no-repeat}#help:hover{background:#d3b68c}#help:active,#help[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 #8f7347}#help[aria-pressed=true]{background:#0a0a0a;color:#fff;font-size:15px;white-space:nowrap}#help[aria-pressed=true]::before{filter:invert(1)}@media(prefers-reduced-motion:reduce){#help{transition:none}}'
+// The long list of explanations is folded, and fades out under a button.
+const FOLD = '.fold{position:relative}.fold.short #legend{max-height:300px;overflow:hidden;overflow:clip;-webkit-mask-image:linear-gradient(#000 45%,#0000 92%);mask-image:linear-gradient(#000 45%,#0000 92%)}.fold>button{display:block;min-height:46px;margin:12px auto 0;padding:0 24px;border:1.5px solid #0a0a0a;border-radius:23px;background:#fff;color:#0a0a0a;font:700 16px system-ui;cursor:pointer}.fold.short>button{position:absolute;left:50%;bottom:6px;margin:0;transform:translateX(-50%);box-shadow:0 2px 10px #0003}.fold>button:focus-visible{outline:3px solid #c8a87a;outline-offset:2px}.fold>button[hidden]{display:none}'
+const fold = (d, w) => {
+  const list = d.getElementById('legend')
+  if (!list) return
+  const box = d.createElement('div'), more = d.createElement('button')
+  let open = false
+  list.before(box); box.className = 'fold'; box.append(list, more); more.type = 'button'; more.setAttribute('aria-controls', 'legend')
+  const set = () => { const long = list.scrollHeight > 380 || open && list.children.length > 8; box.classList.toggle('short', long && !open); more.hidden = !long; more.textContent = open ? 'Show less' : 'Show more'; more.setAttribute('aria-expanded', open) }
+  more.onclick = () => { open = !open; set(); if (!open) box.previousElementSibling.scrollIntoView({ block: 'nearest' }) }
+  // Someone who uses the keyboard must not land on a row that cannot be seen.
+  list.addEventListener('focusin', e => { if (!open && box.classList.contains('short') && e.target.getBoundingClientRect().bottom > list.getBoundingClientRect().top + 190) { open = true; set() } })
+  new w.MutationObserver(set).observe(list, { childList: true }); list.addEventListener('toggle', set, true); set()
+}
 const dress = f => {
   try {
     const d = f.contentDocument, m = d.querySelector('main')
     if (!m) return
-    d.head.append(Object.assign(d.createElement('style'), { textContent: 'html,body{background:none!important}' + HELP }))
+    d.head.append(Object.assign(d.createElement('style'), { textContent: 'html,body{background:none!important}' + HELP + FOLD }))
     const help = d.getElementById('help'), label = () => { if (help.textContent === OLD) help.textContent = LABEL }
     if (help) { label(); new f.contentWindow.MutationObserver(label).observe(help, { childList: true }) }
     for (const b of d.querySelectorAll('aside b')) if (b.textContent === OLD) b.textContent = LABEL
+    fold(d, f.contentWindow)
     const fit = () => { if (m.offsetHeight) f.style.height = m.offsetHeight + 'px' }
     f.fit?.disconnect(); f.fit = new ResizeObserver(fit); f.fit.observe(m); fit()
   } catch {}

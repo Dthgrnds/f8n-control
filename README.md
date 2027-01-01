@@ -62,7 +62,8 @@ You can also compare two versions.
 | USB fader mixer (M-Vave SMC-Mixer) | Faders and arrow buttons work; the other buttons are being tried |
 
 More: [progress and decisions](docs/LIUKU.md), [specification](docs/SPEC.md).
-Unofficial; not affiliated with Zoom or M-Vave.
+
+**Not affiliated with any brand.** Liuku is an independent app, made by Tilvik. It is not affiliated with, sponsored by or endorsed by Ableton, Akai Professional, Asparion, Behringer, Google, Icon Pro Audio, Korg, Mackie, midiplus, M-VAVE, Novation, PreSonus, Samson, Samsung, Studiologic, Tascam or Zoom. Their names and trademarks belong to them. We use the names only to say which devices Liuku is made for, or may work with.
 
 ## For developers
 

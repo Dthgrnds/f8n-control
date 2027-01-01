@@ -11,7 +11,7 @@ def make(src, dst, *pairs):
         s = s.replace(a, b)
     open(dst, 'w').write(s)
 make('site/beta/index.html', 'site/index.html',
-    ('<title>Liuku beta', '<title>Liuku'), ('../tilvik.svg', 'tilvik.svg'), ('../demo/', 'demo/'), ('../midi/', 'midi/'), ('../video/', 'video/'), ('../controllers/', 'controllers/'), ('href="Liuku-', 'href="beta/Liuku-'), ('https://samtaka.app/beta/', 'https://samtaka.app/'))
+    ('<title>Liuku beta', '<title>Liuku'), ('../tilvik.svg', 'tilvik.svg'), ('../samtaka.png', 'samtaka.png'), ('../demo/', 'demo/'), ('../midi/', 'midi/'), ('../video/', 'video/'), ('../controllers/', 'controllers/'), ('href="Liuku-', 'href="beta/Liuku-'), ('https://samtaka.app/beta/', 'https://samtaka.app/'))
 make('site/beta/privacy.html', 'site/privacy.html',
     ('<title>Liuku beta', '<title>Liuku'), ('../tilvik.svg', 'tilvik.svg'), ('../demo/', 'demo/'), ('href="index.html"', 'href="./"'))
 P

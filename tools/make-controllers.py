@@ -115,7 +115,7 @@ body=f'''<header>{logo}<p><a href="../">liuku</a></p><a class="back" href="../">
 <p>Liuku 0.9.0 has layouts for {len(names)} controllers. <b>Only the M-VAVE SMC-Mixer has been tried with the app.</b> The others are made from the makers' documents and public lists, so test yours before you use it on a job. The drawings are simplified, so the real unit can look a little different.</p>
 <ul class="jump">{''.join(f'<li><b>{m}</b>'+''.join(f'<a href="#{slug(n)}">{E(n[len(m):].strip())}</a>' for n in by[m])+'</li>' for m in MAKERS)}</ul>
 <h2>Get started</h2>
-<ol><li>Set up the controller as described below. All layouts expect factory settings.</li><li>Plug it into your Android phone with a USB cable.</li><li>Liuku recognises most of them and chooses the layout. If not, open the gear in Liuku, tap <b>Teach the controls</b> and choose yours under <b>Ready-made layouts</b>.</li></ol>
+<ol><li>Set up the controller as described below. All layouts expect factory settings.</li><li>Plug it into your Android phone with a USB cable.</li><li>Liuku recognises most of them and chooses the layout. If not, tap the gear icon in Liuku, then <b>Teach the controls</b> and choose yours under <b>Ready-made layouts</b>.</li></ol>
 <h3>Good to know</h3>
 <ul><li><b>STOP on a controller stops the recording at once.</b> You do not have to hold it, as you do on the phone.</li>
 <li>Strips 1 to 8 are channels 1 to 8, from left to right. With a Zoom F6, only the first 6 are used.</li>
@@ -128,11 +128,13 @@ body=f'''<header>{logo}<p><a href="../">liuku</a></p><a class="back" href="../">
 <h2>Each controller</h2>
 <p>{NC} means that Liuku has the function, but we have not confirmed which button it is or what is printed on it.</p>
 {''.join(one(n) for m in MAKERS for n in by[m])}<h2>Is yours not here?</h2>
-<p>You can teach Liuku most USB MIDI controllers. Open the gear, tap <b>Teach the controls</b>, tap a function and then use the control you want for it. Nothing reaches the recorder while you teach. You can also change any control in a ready-made layout.</p>
+<p>You can teach Liuku most USB MIDI controllers. Tap the gear icon, then <b>Teach the controls</b>, tap a function and then use the control you want for it. Nothing reaches the recorder while you teach. You can also change any control in a ready-made layout.</p>
 <p>These do not work with the ready-made layouts: nanoKONTROL Studio, X-Touch One, the first FaderPort, and extra units linked to a controller. You can use one controller at a time.</p>
 <h2>Help us test</h2>
 <p>Do you have one of these? Tell us on <a href="https://discord.gg/vY9xqfrtb" target="_blank" rel="noopener">Discord</a> what works, what does not, and what is printed on the buttons marked {NC}.</p>
-<p>Liuku is made by Tilvik. It is not affiliated with the makers of the controllers, or with Zoom. <a href="../">Download Liuku</a></p>
+<h2>Not affiliated with any brand</h2>
+<p>Liuku is an independent app, made by Tilvik. It is not affiliated with, sponsored by or endorsed by Ableton, Akai Professional, Asparion, Behringer, Google, Icon Pro Audio, Korg, Mackie, midiplus, M-VAVE, Novation, PreSonus, Samson, Samsung, Studiologic, Tascam or Zoom. Their names and trademarks belong to them. We use the names only to say which devices Liuku is made for, or may work with.</p>
+<p><a href="../">Download Liuku</a></p>
 </main>'''
 os.makedirs(site+'/controllers',exist_ok=True)
 open(site+'/controllers/index.html','w',encoding='utf-8').write(f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>MIDI controllers for Liuku</title>\n<meta name="description" content="How to set up your MIDI controller with Liuku, and what each fader, knob and button does.">\n<meta name="robots" content="noindex,nofollow">\n<link rel="icon" href="../demo/liuku.png">\n<style>\n{css}\n</style></head><body>\n{body}\n</body></html>\n')
