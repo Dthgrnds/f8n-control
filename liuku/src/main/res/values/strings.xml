@@ -228,7 +228,7 @@
     <string name="learn_move">Move it slowly from one end to the other.</string>
     <string name="learn_turn">Turn it slowly clockwise.</string>
     <string name="learn_press">Press the button and let go.</string>
-    <string name="learn_start">Tap a function below, then use the control you want for it. Nothing reaches the recorder meanwhile.</string>
+    <string name="learn_start">Tap a function below, then use the control you want for it, or choose a ready-made layout at the bottom. Nothing reaches the recorder meanwhile.</string>
     <string name="learn_start_standard">The standard layout is used (Mackie Control). Tap a function below to teach it a control. Nothing reaches the recorder meanwhile.</string>
     <string name="learn_not_button">That was a fader or knob. Press a button.</string>
     <string name="learn_learned">%1$s learned.</string>
@@ -323,4 +323,18 @@
     <string name="listen_read">Read the report</string>
     <string name="listen_share">Save or share</string>
     <string name="listen_again">Listen again</string>
+    <string name="preset_title">Ready-made layouts</string>
+    <string name="preset_help">For controllers with factory settings. Liuku picks one by itself when it knows the controller. You can change any control afterwards.</string>
+    <string name="preset_known">Recognised. Its layout is ready.</string>
+    <string name="preset_midimix">Hold SOLO and press MUTE for PFL. It has no REC or STOP: teach two other buttons, or use the phone.</string>
+    <string name="preset_nano">Choose scene 1. The upper button is PFL and the lower one arms.</string>
+    <string name="preset_nano2">Hold SET MARKER and CYCLE while you plug it in (CC mode). S is PFL, M mutes, R arms.</string>
+    <string name="preset_mf8">Choose preset 1 on the controller (Mackie Control).</string>
+    <string name="preset_lc">Choose factory template 1. Lower knobs set the level, upper ones pan, and the pads arm.</string>
+    <string name="preset_lcxl">Choose factory template 1. Top knobs set trim, bottom ones pan. Upper buttons arm, lower ones mute.</string>
+    <string name="preset_lc3">Use a custom mode with factory settings. Lower knobs set the level, upper ones pan, and the buttons arm.</string>
+    <string name="preset_lcxl3">Use a custom mode with factory settings. Upper buttons arm, lower ones mute. REC and PLAY on it are not used.</string>
+    <string name="preset_xtouch">Set it to Mackie Control (MC) over USB: hold SELECT on channel 1 while you turn it on. The faders follow the recorder.</string>
+    <string name="preset_xcompact">Hold MC while you turn it on, until MC MODE is lit. The faders follow the recorder.</string>
+    <string name="preset_xmini">Hold MC while you plug it in, until MC MODE is lit. Knobs set the level, press one for PFL. Upper buttons arm.</string>
 </resources>

@@ -128,5 +128,5 @@ fun valueToPosition(value: Int, max: Int) = (value * 127 + max / 2) / max
 fun isSmcMixer(name: String) = listOf("SINCO", "SMC").any { name.contains(it, ignoreCase = true) }
 
 /** Order in which to try external MIDI devices, as indices into [names]: known mixer names first. */
-fun mixerCandidates(names: List<String>): List<Int> =
-    names.indices.sortedByDescending { isSmcMixer(names[it]) }
+fun mixerCandidates(names: List<String>, known: (String) -> Boolean = { false }): List<Int> =
+    names.indices.sortedByDescending { if (isSmcMixer(names[it])) 2 else if (known(names[it])) 1 else 0 }

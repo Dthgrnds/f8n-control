@@ -26,6 +26,12 @@ private val Role.label get() = when (this) {
     Role.KNOBS_TRIM -> R.string.learn_knobs_trim; Role.KNOBS_PAN -> R.string.learn_knobs_pan
 }
 
+private val Preset.hint get() = when (this) {
+    Preset.MIDIMIX -> R.string.preset_midimix; Preset.NANOKONTROL -> R.string.preset_nano; Preset.NANOKONTROL2 -> R.string.preset_nano2; Preset.GRAPHITE_MF8 -> R.string.preset_mf8
+    Preset.LAUNCH_CONTROL -> R.string.preset_lc; Preset.LAUNCH_CONTROL_XL -> R.string.preset_lcxl; Preset.LAUNCH_CONTROL_3 -> R.string.preset_lc3; Preset.LAUNCH_CONTROL_XL_3 -> R.string.preset_lcxl3
+    Preset.X_TOUCH -> R.string.preset_xtouch; Preset.X_TOUCH_COMPACT -> R.string.preset_xcompact; Preset.X_TOUCH_MINI -> R.string.preset_xmini
+}
+
 @Composable
 private fun name(t: Target) = stringResource(t.role.label).let { if (t.role.each) "$it ${t.strip + 1}" else it }
 
@@ -35,7 +41,7 @@ fun LearnEntry(m: UiModel) {
     val go = stringResource(R.string.learn); val who = m.controller
     Choice(false, who != null, go, Modifier.fillMaxWidth(), { m.openLearn() }) {
         Text(go, color = C.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text(who ?: stringResource(R.string.learn_none), color = C.dim, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2)
+        Text(who?.let { w -> w + (io.github.f8ncontrol.core.isSmcMixer(w) || Preset.of(w) == null).let { if (it) "" else "\n" + stringResource(R.string.preset_known) } } ?: stringResource(R.string.learn_none), color = C.dim, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
@@ -54,7 +60,11 @@ fun LearnPanel(m: UiModel) {
         }
         val news = said(l)
         if (wanted != null) Text(stringResource(when { wanted.role == Role.FADER -> R.string.learn_move; wanted.role.turns -> R.string.learn_turn; else -> R.string.learn_press }), color = C.ink, fontSize = 15.sp, lineHeight = 19.sp)
-        else if (news == null) Text(stringResource(if (l.standard) R.string.learn_start_standard else R.string.learn_start), color = C.ink, fontSize = 14.sp, lineHeight = 17.sp)
+        else if (news == null) {
+            val p = l.preset.takeIf { !l.own }
+            if (p != null) { Text(p.title, color = C.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold); Text(stringResource(p.hint), color = C.ink, fontSize = 13.sp, lineHeight = 16.sp) }
+            else Text(stringResource(if (l.standard) R.string.learn_start_standard else R.string.learn_start), color = C.ink, fontSize = 14.sp, lineHeight = 17.sp)
+        }
         if (news != null) Text(news, color = if (l.say == Learner.Say.NOT_A_BUTTON) C.high else C.ink, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
         l.heard?.let { h -> Text(sign(h) + (l.map.act(h.copy(value = if (h.value == 0) 1 else h.value))?.let { "  →  " + name(it.target) } ?: ""), color = C.dim, fontSize = 13.sp, maxLines = 1) }
@@ -72,6 +82,12 @@ fun LearnPanel(m: UiModel) {
         val off = stringResource(R.string.learn_remove, name(wanted))
         Choice(false, true, off, Modifier.fillMaxWidth(), { m.unlearn(wanted) }) { Text(off, color = C.ink, fontSize = 15.sp) }
     }
+    Text(stringResource(R.string.preset_title), color = C.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.preset_help), color = C.dim, fontSize = 13.sp, lineHeight = 17.sp)
+    Preset.entries.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        pair.forEach { p -> Sure(p.title, l.own || l.preset != p, Modifier.weight(1f), chosen = !l.own && l.preset == p) { m.take(p) } }
+        if (pair.size == 1) Spacer(Modifier.weight(1f))
+    } }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Sure(stringResource(R.string.learn_standard), !l.standard, Modifier.weight(1f)) { m.layout(true) }
         Sure(stringResource(R.string.learn_clear), l.map.uses.isNotEmpty(), Modifier.weight(1f)) { m.layout(false) }
@@ -102,9 +118,9 @@ private fun Cell(m: UiModel, l: Learning, t: Target, text: String, modifier: Mod
 
 /** Taught controls are lost, so it takes a second tap. */
 @Composable
-private fun Sure(text: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Sure(text: String, enabled: Boolean, modifier: Modifier, chosen: Boolean = false, onClick: () -> Unit) {
     var asked by remember { mutableStateOf(false) }
     LaunchedEffect(asked) { if (asked) { kotlinx.coroutines.delay(3000); asked = false } }
     val shown = if (asked) stringResource(R.string.learn_sure) else text
-    Choice(asked, enabled, shown, modifier, { if (asked) { asked = false; onClick() } else asked = true }) { Text(shown, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) }
+    Choice(asked || chosen, enabled || chosen, shown, modifier, { if (chosen) Unit else if (asked) { asked = false; onClick() } else asked = true }) { Text(shown, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) }
 }

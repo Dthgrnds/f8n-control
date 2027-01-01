@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -347,8 +348,8 @@ class PortraitTest : ScreenBase() {
     private fun cc(n: Int, v: Int) = m.receive(Midi(Midi.Kind.CC, 0, n, v))
     private fun note(n: Int) { m.receive(Midi(Midi.Kind.NOTE, 0, n, 100)); m.receive(Midi(Midi.Kind.NOTE, 0, n, 0)) }
 
-    @Test @Config(qualifiers = "w360dp-h1700dp-port-420dpi") fun learnsAnotherController() = learns("learn", "Settings", "Teach the controls", "Fader 1", "Done", "Clear all", "Tap again to do it")
-    @Test @Config(qualifiers = "sv-w360dp-h1700dp-port-420dpi") fun learnsAnotherControllerInSwedish() = learns("learn-swedish", "Inställningar", "Lär in reglagen", "Regel 1", "Klar", "Rensa allt", "Tryck igen för att göra det")
+    @Test @Config(qualifiers = "w360dp-h2300dp-port-420dpi") fun learnsAnotherController() = learns("learn", "Settings", "Teach the controls", "Fader 1", "Done", "Clear all", "Tap again to do it")
+    @Test @Config(qualifiers = "sv-w360dp-h2300dp-port-420dpi") fun learnsAnotherControllerInSwedish() = learns("learn-swedish", "Inställningar", "Lär in reglagen", "Regel 1", "Klar", "Rensa allt", "Tryck igen för att göra det")
     private fun learns(name: String, settings: String, teach: String, fader: String, done: String, clear: String, sure: String) {
         val lights = mutableListOf<List<Int>>(); m.midi = { b -> lights += b.map { it.toInt() and 0xFF } }
         start(); tap(settings); rule.onNodeWithText(teach).assertIsNotEnabled(); m.plug("Test Controller"); run(100)
@@ -371,6 +372,31 @@ class PortraitTest : ScreenBase() {
         rule.onNodeWithText(sure).performClick(); run(100); assertEquals(0, m.learning!!.map.uses.size)
         m.session.rec(); run(500); assertTrue(m.view.recording); assertNull("closed when a take begins", m.panel); assertNull(m.learning)
     }
+
+    @Test fun aKnownControllerWorksAtOnce() {
+        val sent = mutableListOf<List<Int>>(); m.midi = { b -> sent += b.map { it.toInt() and 0xFF } }
+        start(); m.plug("nanoKONTROL2"); cc(45, 127); cc(45, 0); run(1000); assertTrue(m.view.recording); assertTrue(listOf(0xB0, 45, 127) in sent); cc(42, 127); run(1000); assertFalse(m.view.recording)
+        tap("Settings"); rule.onNodeWithText("Recognised. Its layout is ready.", substring = true).assertExists(); shot("preset-settings"); m.openLearn(); run(100); assertEquals(Preset.NANOKONTROL2, m.learning!!.preset); shot("preset-known")
+        // Taught on top of it, remembered, and back again.
+        m.learn(Target(Role.STOP)); cc(60, 127); cc(60, 0); run(100); assertTrue(m.learning!!.own); m.closePanel(); run(100); m.plug(null); m.plug("nanoKONTROL2"); cc(45, 127); run(500); assertTrue(m.view.recording); cc(42, 127); run(500); assertTrue(m.view.recording); cc(60, 127); run(500); assertFalse(m.view.recording)
+        m.openLearn(); m.take(Preset.NANOKONTROL2); m.closePanel(); run(100); cc(45, 0); cc(45, 127); run(500); cc(42, 127); run(500); assertFalse(m.view.recording)
+        assertTrue("no motors", sent.none { it[0] and 0xF0 == 0xE0 })
+    }
+    @Test fun aLayoutCanBeChosen() {
+        val sent = mutableListOf<List<Int>>(); m.midi = { b -> sent += b.map { it.toInt() and 0xFF } }
+        start(); m.plug("USB MIDI"); m.openLearn(); run(100)
+        rule.onNodeWithText("Novation Launch Control XL").performSemanticsAction(SemanticsActions.OnClick); run(100); assertNull(m.learning!!.preset)
+        rule.onNodeWithText("Tap again to do it").performSemanticsAction(SemanticsActions.OnClick); run(100); assertEquals(Preset.LAUNCH_CONTROL_XL, m.learning!!.preset); shot("preset-chosen"); m.closePanel(); run(300)
+        assertTrue("its red light", sent.any { it[0] == 0x98 && it[2] == 15 }); m.plug(null); m.plug("USB MIDI"); m.openLearn(); assertEquals(Preset.LAUNCH_CONTROL_XL, m.learning!!.preset)
+        m.layout(true); m.plug(null); m.plug("USB MIDI"); m.openLearn(); assertTrue(m.learning!!.standard)
+    }
+    @Test fun motorFadersFollow() {
+        val sent = mutableListOf<List<Int>>(); m.midi = { b -> sent += b.map { it.toInt() and 0xFF } }
+        start(); m.plug("X-Touch"); run(500); assertEquals(8, sent.count { it[0] and 0xF0 == 0xE0 }); val before = m.view.recorder.channels[0].fader
+        m.receive(Midi(Midi.Kind.NOTE, 0, 104, 127)); m.receive(Midi(Midi.Kind.BEND, 0, 0, 100)); m.receive(Midi(Midi.Kind.NOTE, 0, 104, 0)); run(500); assertNotEquals(before, m.view.recorder.channels[0].fader); assertEquals(listOf(0xE0, 0, 100), sent.last { it[0] == 0xE0 })
+        sent.clear(); m.plug("SINCO"); m.openLearn(); m.take(Preset.X_TOUCH); m.closePanel(); run(2000); assertTrue("never to the SMC-Mixer", sent.none { it[0] and 0xF0 == 0xE0 })
+    }
+    @Test @Config(qualifiers = "sv-w360dp-h2300dp-port-420dpi") fun presetsInSwedish() { start(); m.plug("X-TOUCH MINI"); m.openLearn(); run(100); shot("preset-swedish") }
 
     @Test fun learnOnAnOrdinaryPhone() {
         start(); m.plug("Test Controller"); m.openLearn(); shot("learn-phone-start"); m.learn(Target(Role.FADER)); for (i in 0..2) for (v in 0..127 step 4) cc(70 + i, v)

@@ -130,8 +130,22 @@ const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: n
   view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, lang: '', mate: null, rate: null, drift: null, sharedDrift: 0,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
 // Teaching the app what another controller's faders, knobs and buttons do.
-const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null }
+const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null, preset: -1, pick: null }
 const ROLES = [['FADER', 'Fader', 8, 1], ['PAN', 'Pan', 8, 1], ['TRIM', 'Trim', 8, 1], ['ARM', 'Arm', 8], ['PFL', 'PFL', 8], ['MUTE', 'Mute', 8], ['SHOW', 'Open channel', 8], ['REC', 'REC'], ['STOP', 'STOP'], ['PLAY', 'PLAY'], ['BACK', 'Earlier take'], ['AHEAD', 'Later take'], ['KNOBTRIM', 'Knobs set trim'], ['KNOBPAN', 'Knobs set pan']]
+// Ready-made layouts: the same controllers, words and functions as in the app (Presets.kt).
+const PRESETS = [
+  ['Akai MIDImix', 'Hold SOLO and press MUTE for PFL. It has no REC or STOP: teach two other buttons, or use the phone.', 'FADER PAN TRIM ARM PFL MUTE'],
+  ['Korg nanoKONTROL', 'Choose scene 1. The upper button is PFL and the lower one arms.', 'FADER PAN ARM PFL REC STOP PLAY BACK AHEAD'],
+  ['Korg nanoKONTROL2', 'Hold SET MARKER and CYCLE while you plug it in (CC mode). S is PFL, M mutes, R arms.', 'FADER PAN ARM PFL MUTE REC STOP PLAY BACK AHEAD'],
+  ['Samson Graphite MF8', 'Choose preset 1 on the controller (Mackie Control).', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Novation Launch Control', 'Choose factory template 1. Lower knobs set the level, upper ones pan, and the pads arm.', 'FADER PAN ARM'],
+  ['Novation Launch Control XL', 'Choose factory template 1. Top knobs set trim, bottom ones pan. Upper buttons arm, lower ones mute.', 'FADER PAN TRIM ARM MUTE'],
+  ['Novation Launch Control 3', 'Use a custom mode with factory settings. Lower knobs set the level, upper ones pan, and the buttons arm.', 'FADER PAN ARM'],
+  ['Novation Launch Control XL 3', 'Use a custom mode with factory settings. Upper buttons arm, lower ones mute. REC and PLAY on it are not used.', 'FADER PAN TRIM ARM MUTE'],
+  ['Behringer X-Touch', 'Set it to Mackie Control (MC) over USB: hold SELECT on channel 1 while you turn it on. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Behringer X-Touch Compact', 'Hold MC while you turn it on, until MC MODE is lit. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Behringer X-Touch Mini', 'Hold MC while you plug it in, until MC MODE is lit. Knobs set the level, press one for PFL. Upper buttons arm.', 'FADER ARM PFL REC STOP PLAY BACK AHEAD'],
+]
 const roleOf = k => ROLES.find(r => r[0] === k.split('-')[0]), roleName = k => roleOf(k)[1] + (roleOf(k)[2] ? ' ' + k.split('-')[1] : '')
 const seen = {}; let link = 'GOOD', betterAt = null
 const lost = () => fault.lost, running = () => several() ? open() : !lost() && rec.rolling, recording = () => running() || several() && crew().some(m => m.follow && rollOf(m) === 'STARTING'), canRec = () => !lost() && !rec.rolling && !ui.free && !recording()
@@ -272,14 +286,15 @@ const actions = {
   del: id => { shown().dist = shown().dist.filter(d => d.id !== +id); ui.expand = null },
   tone: v => { ui.tone = +v; beep() }, len: v => { ui.toneMs = +v; beep() }, vol: v => { ui.toneVol = +v; beep() }, dark: v => ui.dark = v === '1',
   learn: () => { if (fault.mixer && !recording()) { ui.panel = 'LEARN'; Object.assign(learn, { want: null, say: '', bad: false, heard: '', sure: null }) } }, learned: () => ui.panel = null,
-  want: k => { learn.want = learn.want === k ? null : k; learn.say = '' }, unlearn: () => { delete learn.map[learn.want]; learn.want = null; learn.say = '' },
+  want: k => { learn.want = learn.want === k ? null : k; learn.say = '' }, unlearn: () => { delete learn.map[learn.want]; learn.preset = -1; learn.want = null; learn.say = '' },
   play: kind => {
     const k = learn.want, turns = kind !== 'BUTTON', no = learn.used + 1; learn.heard = `${turns ? 'CC' : 'Note'} ${no}, ch 1: ${turns ? 127 : 0}`; learn.bad = false; if (!k) return
     if (!!roleOf(k)[3] !== turns) { learn.bad = !roleOf(k)[3]; learn.say = learn.bad ? 'That was a fader or knob. Press a button.' : ''; return }
-    learn.used = no; learn.map[k] = no; learn.say = roleName(k) + ' learned.'; learn.heard += '  →  ' + roleName(k)
+    learn.used = no; learn.preset = -1; learn.map[k] = no; learn.say = roleName(k) + ' learned.'; learn.heard += '  →  ' + roleName(k)
     const [r, n] = k.split('-'); learn.want = n && +n < 8 ? r + '-' + (+n + 1) : null
   },
-  unteach: () => { if (learn.sure && now() < learn.sure) { learn.map = {}; learn.want = learn.sure = null; learn.say = '' } else learn.sure = now() + 3000 },
+  preset: i => { if (learn.preset === +i) return; if (learn.pick === i && now() < learn.sure) { learn.map = {}; PRESETS[i][2].split(' ').forEach(r => { if (roleOf(r)[2]) for (let n = 1; n < 9; n++) learn.map[r + '-' + n] = n; else learn.map[r] = 1 }); Object.assign(learn, { preset: +i, pick: null, sure: null, want: null, say: '', heard: '' }) } else { learn.pick = i; learn.sure = now() + 3000 } },
+  unteach: () => { if (learn.pick) { learn.pick = null; learn.sure = null } if (learn.sure && now() < learn.sure) { learn.map = {}; learn.preset = -1; learn.want = learn.sure = null; learn.say = '' } else learn.sure = now() + 3000 },
   shade: () => ui.panel = null, theme: t => ui.theme = t,
   layout: l => { ui.layout = l; ui.open = ui.renaming = null }, outputs: () => { ui.mate = ui.panel = ui.pick = ui.open = ui.renaming = null; ui.layout = ui.layout === 'OUTPUTS' ? ui.channels || 'GRID' : 'OUTPUTS' }, hold: ms => ui.stopHold = +ms,
   rename: n => { if (canRec()) { ui.renaming = +n; ui.newName = rec.ch[n - 1].name } }, unname: () => ui.renaming = null,
@@ -328,12 +343,12 @@ ${level('Fader', 'fader', c.fader, 121, faderText)}${level('Pan', 'pan', c.pan, 
 function learning() {
   const k = learn.want, cell = (key, t) => `<button data-a="want:${key}" class="${key === k ? 'now' : learn.map[key] ? 'has' : ''}" aria-label="${roleName(key)}" aria-pressed="${key === k}">${t}</button>`
   return `<div class="learn"><div class="ask ${k ? 'on' : ''}"><div class="top"><b>${k ? roleName(k) : 'Another controller'}</b><button data-a="learned">Done</button></div>
-${k ? `<span>${k.startsWith('FADER') ? 'Move it slowly from one end to the other.' : roleOf(k)[3] ? 'Turn it slowly clockwise.' : 'Press the button and let go.'}</span>` : learn.say ? '' : '<span>Tap a function below, then use the control you want for it. Nothing reaches the recorder meanwhile.</span>'}${learn.say ? `<strong class="${learn.bad ? 'bad' : ''}">${learn.say}</strong>` : ''}<small>${learn.heard}</small></div>
+${k ? `<span>${k.startsWith('FADER') ? 'Move it slowly from one end to the other.' : roleOf(k)[3] ? 'Turn it slowly clockwise.' : 'Press the button and let go.'}</span>` : learn.say ? '' : learn.preset >= 0 ? `<b style="font-size:14px">${PRESETS[learn.preset][0]}</b><span style="font-size:13px">${PRESETS[learn.preset][1]}</span>` : '<span>Tap a function below, then use the control you want for it, or choose a ready-made layout at the bottom. Nothing reaches the recorder meanwhile.</span>'}${learn.say ? `<strong class="${learn.bad ? 'bad' : ''}">${learn.say}</strong>` : ''}<small>${learn.heard}</small></div>
 <div class="fake" aria-label="Pretend controller"><small>Only in the demo:</small><button data-a="play:FADER">Move a fader</button><button data-a="play:KNOB">Turn a knob</button><button data-a="play:BUTTON">Press a button</button></div>
 <div class="roles">${ROLES.filter(r => r[2]).map(r => `<small>${r[1]}</small><div>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => cell(r[0] + '-' + n, n)).join('')}</div>`).join('')}
 ${[ROLES.slice(7, 12), ROLES.slice(12)].map(l => `<div>${l.map(r => cell(r[0], { BACK: '&lt;&lt;', AHEAD: '&gt;&gt;' }[r[0]] || r[1])).join('')}</div>`).join('')}
 <small>The next channel is asked for by itself, so eight faders take one tap. Tap the marked function to stop.</small>
-${k && learn.map[k] ? `<div><button data-a="unlearn">Remove ${roleName(k)}</button></div>` : ''}<div><button data-a="unteach" ${Object.keys(learn.map).length ? '' : 'disabled'}>${learn.sure && now() < learn.sure ? 'Tap again to do it' : 'Clear all'}</button></div></div></div>`
+${k && learn.map[k] ? `<div><button data-a="unlearn">Remove ${roleName(k)}</button></div>` : ''}<b style="font-size:16px;color:var(--ink)">Ready-made layouts</b><small>For controllers with factory settings. Liuku picks one by itself when it knows the controller. You can change any control afterwards.</small>${[0, 2, 4, 6, 8, 10].map(i => `<div>${[i, i + 1].map(j => PRESETS[j] ? `<button data-a="preset:${j}" class="${learn.preset === j ? 'has' : ''}" aria-pressed="${learn.preset === j}">${learn.pick === String(j) && now() < learn.sure ? 'Tap again to do it' : PRESETS[j][0]}</button>` : '').join('')}</div>`).join('')}<div><button data-a="unteach" ${Object.keys(learn.map).length ? '' : 'disabled'}>${!learn.pick && learn.sure && now() < learn.sure ? 'Tap again to do it' : 'Clear all'}</button></div></div></div>`
 }
 function panel() {
   const choice = (a, on, g, t, ok = true) => `<button data-a="${a}" class="${on ? 'on' : ''}" ${ok ? '' : 'disabled'}>${g ? glyph(g) : ''}${t}</button>`
@@ -474,6 +489,7 @@ const HELP = [
   ['[data-a^="want:KNOB"]', 'Knobs set trim or pan', 'Two buttons that change what the pan knobs do, for controllers with only one row of knobs.'],
   ['[data-a^="want:SHOW"]', 'Open channel', 'A button that shows the channel large on the phone. Its light tells about 48 V and about a fader out of step.'],
   ['[data-a^="want:"]', 'Function for a button', 'Tap the function, then press the button you want for it. A fader is never accepted here, so that REC cannot end up on one by mistake. A button with a light is lit by the app, if the controller allows it.'],
+  ['[data-a^="preset:"]', 'Ready-made layout', 'For a controller with factory settings. Two taps, as it replaces what was taught. In the app, Liuku picks one by itself when it knows the controller. They are made from the makers\' own documents and public lists, and have not been tried with real controllers yet.'],
   ['[data-a=unlearn]', 'Remove', 'This function gets no control.'], ['[data-a=unteach]', 'Clear all', 'Forgets all controls. Takes two taps.'],
   ['.logo', 'Name and version', 'Which version of the app this is.'],
   ['[data-a^="fine:"], #fine', 'Fine adjustment', 'Moves the slate\'s clock by thousandths of a second, if a test film shows that it is early or late.'], ['#claps', 'Claps', 'When each clap was made, and in which take.'],

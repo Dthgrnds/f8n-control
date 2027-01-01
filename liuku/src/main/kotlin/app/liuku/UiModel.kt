@@ -19,7 +19,9 @@ enum class SlateField { PRODUCTION, ROLL, DIRECTOR, CAMERA }
 enum class Panel { DISTURBANCES, NOTES, APPEARANCE, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN, RECORDERS }
 
 /** What the learning panel shows. */
-data class Learning(val standard: Boolean, val map: MidiMap, val wanted: Target?, val say: Learner.Say, val learned: Target?, val before: Target?, val heard: Midi?)
+data class Learning(val standard: Boolean, val map: MidiMap, val wanted: Target?, val say: Learner.Say, val learned: Target?, val before: Target?, val heard: Midi?,
+    /** The ready-made layout in use, and whether the user has changed it. */
+    val preset: Preset? = null, val own: Boolean = false)
 
 /** Everything the screens read. [tick] drives it, so tests can run it on their own clock. */
 class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store: TakeStore? = null, private val buzz: () -> Unit = {}) {
@@ -131,6 +133,9 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     var controller by mutableStateOf<String?>(null); private set
     /** What its controls do; null is the standard layout, Mackie Control. */
     private var map: MidiMap? = null
+    /** The ready-made layout, found by the controller's name or chosen. */
+    private var preset: Preset? = null
+    private var own = false
     /** Not null while the user teaches the app what the controls do. Then nothing from the controller reaches the recorder. */
     private var learner: Learner? = null
     var learning by mutableStateOf<Learning?>(null); private set
@@ -257,7 +262,10 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
 
     private fun light(m: ByteArray) {
         val own = map ?: return midi(m)
+        if (m[0].toInt() and 0xF0 == 0xE0) return midi(m) // a motor
+        if (preset?.lights == false) return
         own.light(m[1].toInt(), m[2] != 0.toByte()).forEach {
+            preset?.let { p -> it[2] = (if (it[2] != 0.toByte()) p.on else p.off).toByte() }
             val kind = if (it[0].toInt() and 0xF0 == 0x90) Midi.Kind.NOTE else Midi.Kind.CC
             sent[Midi(kind, it[0].toInt() and 0x0F, it[1].toInt(), it[2].toInt())] = clock; midi(it)
         }
@@ -266,17 +274,26 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     fun receive(m: Midi) {
         if (sent[m]?.let { clock - it < 100 } == true) return
         val l = learner; val own = map
+        if (l == null && surface.motors && m.kind == Midi.Kind.NOTE && m.channel == 0 && m.number in 104..111) { surface.touch(m.number - 104, m.value != 0); return }
         if (l != null) { if (l.feed(m, clock)) keep(l.map); show(l) }
         else if (own == null) smcEvent(m)?.let(::surface)
         else own.act(m)?.let { a -> if (setup == null) { if (a.target.role == Role.OPEN) show(a.target.strip + 1) else surface.act(a, session, clock) } }
     }
     private fun keep(next: MidiMap?) {
         // The lights that belong to the old layout go out.
-        (map ?: MidiMap.standard).let { old -> for (n in 0..127) old.light(n, false).forEach(midi) }
-        map = next; val key = "midi:${controller ?: return}"
-        prefs.edit().apply { if (next == null) remove(key) else putString(key, next.save()) }.apply()
+        dark(); map = next; own = next != null; val key = "midi:${controller ?: return}"
+        motors(); prefs.edit().apply { if (next == null) remove(key) else putString(key, next.save()) }.apply()
     }
-    private fun show(l: Learner) { learning = Learning(map == null, l.map, l.wanted, l.say, l.learned, l.before, l.heard) }
+    /** Puts out the lights that belong to the layout in use. */
+    private fun dark() { val p = preset; if (map == null || p?.lights != false) (map ?: MidiMap.standard).let { old -> for (n in 0..127) old.light(n, false).forEach { it[2] = (if (map == null) 0 else p?.off ?: 0).toByte(); midi(it) } } }
+    private fun motors() { surface.motors = Preset.motors(controller.orEmpty(), preset, map) }
+    private fun show(l: Learner) { learning = Learning(map == null, l.map, l.wanted, l.say, l.learned, l.before, l.heard, preset, own) }
+    /** Takes a ready-made layout, or with null the standard one. What was taught is forgotten. */
+    fun take(p: Preset?) {
+        val l = learner ?: return; val name = controller ?: return
+        l.ask(null); dark(); preset = p; map = p?.map; own = false; l.map = map ?: MidiMap.standard; motors()
+        prefs.edit().remove("midi:$name").putString("preset:$name", p?.name ?: "STANDARD").apply(); show(l)
+    }
     fun openLearn() {
         if (recording || controller == null) return
         // The first control learned on an unknown controller begins an empty layout: what the others would do is only a guess.
@@ -286,11 +303,15 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     private fun endLearn() { if (learner == null) return; learner = null; learning = null; surface.plug(plugged) }
     fun learn(t: Target?) { learner?.let { it.ask(if (it.wanted == t) null else t); show(it) } }
     fun unlearn(t: Target) { learner?.let { it.map = it.map.without(t); it.ask(null); keep(it.map); show(it) } }
-    fun layout(standard: Boolean) { learner?.let { it.ask(null); it.map = if (standard) MidiMap.standard else MidiMap(); keep(if (standard) null else it.map); show(it) } }
+    fun layout(standard: Boolean) { if (standard) take(null) else learner?.let { it.ask(null); it.map = MidiMap(); keep(it.map); show(it) } }
 
     fun plug(name: String?) {
         endLearn(); if (panel == Panel.LEARN) panel = null
-        controller = name; sent.clear(); map = name?.let { prefs.getString("midi:$it", null) }?.let(MidiMap::of)
+        controller = name; sent.clear(); 
+        val chosen = name?.let { prefs.getString("preset:$it", null) }
+        preset = if (chosen != null) Preset.entries.find { it.name == chosen } else name?.let(Preset::of)
+        val taught = name?.let { prefs.getString("midi:$it", null) }?.let(MidiMap::of)
+        own = taught != null; map = taught ?: preset?.map; motors()
         plug(name != null)
     }
     fun plug(on: Boolean) { val gone = plugged && !on; mixerGone = gone && slating == Slating.NONE; plugged = on; mixer = on || simulator != null && !gone; surface.plug(on); ghosts = surface.ghosts }

@@ -1,4 +1,4 @@
-﻿id,english,swedish
+id,english,swedish
 app_name,Liuku,Liuku
 disturbances,Disturbances,Störningar
 notes,Notes,Anteckningar
@@ -222,7 +222,7 @@ learn_knobs_pan,Knobs set pan,Rattar styr pan
 learn_move,Move it slowly from one end to the other.,Dra den långsamt från ena änden till den andra.
 learn_turn,Turn it slowly clockwise.,Vrid den långsamt medurs.
 learn_press,Press the button and let go.,Tryck på knappen och släpp.
-learn_start,"Tap a function below, then use the control you want for it. Nothing reaches the recorder meanwhile.",Tryck på en funktion nedan och använd sedan det reglage du vill ha. Inget når inspelaren under tiden.
+learn_start,"Tap a function below, then use the control you want for it, or choose a ready-made layout at the bottom. Nothing reaches the recorder meanwhile.","Tryck på en funktion nedan och använd sedan det reglage du vill ha, eller välj ett färdigt upplägg längst ned. Inget når inspelaren under tiden."
 learn_start_standard,The standard layout is used (Mackie Control). Tap a function below to teach it a control. Nothing reaches the recorder meanwhile.,Standardlayouten används (Mackie Control). Tryck på en funktion nedan för att lära in ett reglage. Inget når inspelaren under tiden.
 learn_not_button,That was a fader or knob. Press a button.,Det var en regel eller ratt. Tryck på en knapp.
 learn_learned,%1$s learned.,%1$s är inlärd.
@@ -320,3 +320,17 @@ listen_mail_help,"Your email app opens with the report attached, addressed to %1
 listen_read,Read the report,Läs rapporten
 listen_share,Save or share,Spara eller dela
 listen_again,Listen again,Lyssna igen
+preset_title,Ready-made layouts,Färdiga upplägg
+preset_help,For controllers with factory settings. Liuku picks one by itself when it knows the controller. You can change any control afterwards.,För kontroller med fabriksinställningar. Liuku väljer själv när appen känner igen kontrollen. Du kan ändra vilket reglage som helst efteråt.
+preset_known,Recognised. Its layout is ready.,Igenkänd. Upplägget är klart.
+preset_midimix,"Hold SOLO and press MUTE for PFL. It has no REC or STOP: teach two other buttons, or use the phone.","Håll SOLO och tryck MUTE för PFL. Den saknar REC och STOP: lär in två andra knappar, eller använd telefonen."
+preset_nano,Choose scene 1. The upper button is PFL and the lower one arms.,Välj scen 1. Övre knappen är PFL och den nedre armerar.
+preset_nano2,"Hold SET MARKER and CYCLE while you plug it in (CC mode). S is PFL, M mutes, R arms.","Håll SET MARKER och CYCLE när du ansluter den (CC-läge). S är PFL, M tystar, R armerar."
+preset_mf8,Choose preset 1 on the controller (Mackie Control).,Välj preset 1 på kontrollen (Mackie Control).
+preset_lc,"Choose factory template 1. Lower knobs set the level, upper ones pan, and the pads arm.","Välj factory template 1. Nedre rattarna är nivå, övre är panorering och plattorna armerar."
+preset_lcxl,"Choose factory template 1. Top knobs set trim, bottom ones pan. Upper buttons arm, lower ones mute.","Välj factory template 1. Översta rattarna är trim, nedersta panorering. Övre knapparna armerar, nedre tystar."
+preset_lc3,"Use a custom mode with factory settings. Lower knobs set the level, upper ones pan, and the buttons arm.","Använd ett custom mode med fabriksinställningar. Nedre rattarna är nivå, övre är panorering och knapparna armerar."
+preset_lcxl3,"Use a custom mode with factory settings. Upper buttons arm, lower ones mute. REC and PLAY on it are not used.","Använd ett custom mode med fabriksinställningar. Övre knapparna armerar, nedre tystar. Dess REC och PLAY används inte."
+preset_xtouch,Set it to Mackie Control (MC) over USB: hold SELECT on channel 1 while you turn it on. The faders follow the recorder.,Ställ den på Mackie Control (MC) över USB: håll SELECT på kanal 1 när du slår på den. Reglarna följer inspelaren.
+preset_xcompact,"Hold MC while you turn it on, until MC MODE is lit. The faders follow the recorder.","Håll MC när du slår på den, tills MC MODE lyser. Reglarna följer inspelaren."
+preset_xmini,"Hold MC while you plug it in, until MC MODE is lit. Knobs set the level, press one for PFL. Upper buttons arm.","Håll MC när du ansluter den, tills MC MODE lyser. Rattarna är nivå, tryck på en för PFL. Övre knapparna armerar."

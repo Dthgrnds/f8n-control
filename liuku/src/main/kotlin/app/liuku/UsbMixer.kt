@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.midi.*
 import android.os.Handler
 import android.os.Looper
+import app.liuku.core.Preset
 import io.github.f8ncontrol.core.Midi
 import io.github.f8ncontrol.core.MidiParser
 import io.github.f8ncontrol.core.mixerCandidates
@@ -62,7 +63,7 @@ class UsbMixer(
         if (info != null) return
         val all = devices()
         val names = all.map { "${property(it, MidiDeviceInfo.PROPERTY_NAME)} ${name(it)} ${it.ports.joinToString(" ") { p -> p.name.orEmpty() }}" }
-        val next = mixerCandidates(names).map(all::get).firstOrNull { it.id !in failed } ?: return
+        val next = mixerCandidates(names) { Preset.of(it) != null }.map(all::get).firstOrNull { it.id !in failed } ?: return
         info = next
         try {
             manager?.openDevice(next, { opened(next, it) }, main)

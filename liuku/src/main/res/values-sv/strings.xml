@@ -225,7 +225,7 @@
     <string name="learn_move">Dra den långsamt från ena änden till den andra.</string>
     <string name="learn_turn">Vrid den långsamt medurs.</string>
     <string name="learn_press">Tryck på knappen och släpp.</string>
-    <string name="learn_start">Tryck på en funktion nedan och använd sedan det reglage du vill ha. Inget når inspelaren under tiden.</string>
+    <string name="learn_start">Tryck på en funktion nedan och använd sedan det reglage du vill ha, eller välj ett färdigt upplägg längst ned. Inget når inspelaren under tiden.</string>
     <string name="learn_start_standard">Standardlayouten används (Mackie Control). Tryck på en funktion nedan för att lära in ett reglage. Inget når inspelaren under tiden.</string>
     <string name="learn_not_button">Det var en regel eller ratt. Tryck på en knapp.</string>
     <string name="learn_learned">%1$s är inlärd.</string>
@@ -320,4 +320,18 @@
     <string name="listen_read">Läs rapporten</string>
     <string name="listen_share">Spara eller dela</string>
     <string name="listen_again">Lyssna igen</string>
+    <string name="preset_title">Färdiga upplägg</string>
+    <string name="preset_help">För kontroller med fabriksinställningar. Liuku väljer själv när appen känner igen kontrollen. Du kan ändra vilket reglage som helst efteråt.</string>
+    <string name="preset_known">Igenkänd. Upplägget är klart.</string>
+    <string name="preset_midimix">Håll SOLO och tryck MUTE för PFL. Den saknar REC och STOP: lär in två andra knappar, eller använd telefonen.</string>
+    <string name="preset_nano">Välj scen 1. Övre knappen är PFL och den nedre armerar.</string>
+    <string name="preset_nano2">Håll SET MARKER och CYCLE när du ansluter den (CC-läge). S är PFL, M tystar, R armerar.</string>
+    <string name="preset_mf8">Välj preset 1 på kontrollen (Mackie Control).</string>
+    <string name="preset_lc">Välj factory template 1. Nedre rattarna är nivå, övre är panorering och plattorna armerar.</string>
+    <string name="preset_lcxl">Välj factory template 1. Översta rattarna är trim, nedersta panorering. Övre knapparna armerar, nedre tystar.</string>
+    <string name="preset_lc3">Använd ett custom mode med fabriksinställningar. Nedre rattarna är nivå, övre är panorering och knapparna armerar.</string>
+    <string name="preset_lcxl3">Använd ett custom mode med fabriksinställningar. Övre knapparna armerar, nedre tystar. Dess REC och PLAY används inte.</string>
+    <string name="preset_xtouch">Ställ den på Mackie Control (MC) över USB: håll SELECT på kanal 1 när du slår på den. Reglarna följer inspelaren.</string>
+    <string name="preset_xcompact">Håll MC när du slår på den, tills MC MODE lyser. Reglarna följer inspelaren.</string>
+    <string name="preset_xmini">Håll MC när du ansluter den, tills MC MODE lyser. Rattarna är nivå, tryck på en för PFL. Övre knapparna armerar.</string>
 </resources>

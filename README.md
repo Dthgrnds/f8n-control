@@ -58,6 +58,7 @@ You can also compare two versions.
 | Black, white and red themes; phone, tablet, landscape | Works |
 | English, and Swedish if you choose it in the settings | New in 0.7.2: English is used whatever the phone's language is |
 | Other USB MIDI mixers and controllers: teach the app what each fader, knob and button does | New in 0.7.0; not yet tried with a real one |
+| [Ready-made layouts](docs/CONTROLLERS.md) for Akai MIDImix, Korg nanoKONTROL 1 and 2, Samson Graphite MF8, Novation Launch Control and Behringer X-Touch | New in 0.9.0; not yet tried with real ones |
 | USB fader mixer (M-Vave SMC-Mixer) | Faders and arrow buttons work; the other buttons are being tried |
 
 More: [progress and decisions](docs/LIUKU.md), [specification](docs/SPEC.md).

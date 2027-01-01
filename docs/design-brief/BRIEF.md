@@ -2,7 +2,7 @@
 
 Version 15, 2027-01-01. Describes Liuku 0.9.0.
 
-**New since version 14:** "Listen to a recorder", opened from the settings. It is a full screen of its own in five parts: before you begin, choose recorder, five steps, report ready, and the report itself (pictures 52 to 57).
+**New since version 14:** "Listen to a recorder", opened from the settings. It is a full screen of its own in five parts: before you begin, choose recorder, five steps, report ready, and the report itself (pictures 52 to 57). "Teach the controls" now has ready-made layouts (pictures 58 and 59).
 
 **New since version 13:** several recorders with one REC button, experimental. The screens M-01 to M-05 in `multi-recorder.html` are now built (pictures 44 to 51), and the questions there to the product owner are answered. When the row of recorders leaves too little height, 2 x 4 channels become 1 x 8. Try it in `emulator.html`: "Add three simulated F2-BTs".
 
@@ -54,7 +54,7 @@ This file is written for a UI designer and for an AI assistant working with the 
 | File | Content |
 |---|---|
 | `BRIEF.md` | This document |
-| `screens/` | 57 numbered pictures, all from the Android app except 23, which is from the demo |
+| `screens/` | 59 numbered pictures, all from the Android app except 23, which is from the demo |
 | `emulator.html` | The whole app in a web browser, with a simulated recorder. Open the file; no installation. **Try this before you design.** Press "What is this?" and tap any part to have it explained |
 | `tokens.json` | All colours, sizes and text sizes in use |
 | `strings.csv` | The app's texts in English and Swedish. |
@@ -511,6 +511,7 @@ BUILT (0.7.0). Picture: `43`. Opened from Settings, when a USB MIDI controller i
 
 *Purpose:* tell the app what each fader, knob and button on any MIDI controller does.
 
+- New in 0.9.0: under the functions is a list of eleven ready-made layouts, two in a row. The one in use has a thick frame, and choosing another takes two taps. The box at the top then shows its name and how to set up the controller (pictures 58 and 59).
 - A box at the top never scrolls: what is asked for, how to do it, what was learned last, the latest message from the controller, and Done.
 - Below: eight numbered tiles each for Fader, Pan, Trim, Arm, PFL, Mute and Open channel; then REC, STOP, PLAY, `<<`, `>>`, Knobs set trim, Knobs set pan.
 - Tile states: not learned, learned (thick frame), asked for now (filled). After a channel is learned, the next is asked for by itself.
