@@ -24,6 +24,13 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2027-01-01, version 0.8.0:** several recorders with one REC button, experimental and available before field testing (`Crew.kt`, `Recorders.kt`).
+  - **The bar is red when any recorder that follows REC records,** also when the main recorder did not start, and then says "3 of 4" in yellow.
+  - **At most four recorders,** the main one and A, B and C, until something else is decided.
+  - **One that answers REC after STOP** is stopped once. Otherwise nothing is sent again by itself.
+  - **Two rows of channels become one** when the row of recorders leaves less than 340 dp.
+  - **Real recorders that can be added:** F8n Pro, and F6 with a BTA-1. The F2-BT is only simulated until its messages have been captured.
+  - **On hold:** "All rolling" in Samtaka. It would have to connect to all recorders itself. This is an exception from "the slate goes in both apps".
 - **2027-01-01, version 0.7.2:** the app is in English until another language is chosen in the settings, whatever the phone's language is. Swedish is the
   other choice. Samtaka 0.6.1 does the same, and has got Swedish texts. The license is MIT with the Commons Clause: all is allowed except to sell.
 - **2027-01-01, version 0.7.1:**

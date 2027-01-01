@@ -237,3 +237,46 @@ learn_sure,Tap again to do it,Tryck igen för att göra det
 tone_length,Length of the sound: %1$d milliseconds,Ljudets längd: %1$d millisekunder
 tone_volume,Volume of the sound: %1$d percent,Ljudets volym: %1$d procent
 not_supported,"Liuku cannot control this recorder yet. It works with the Zoom F8n Pro, and with the F6 through a BTA-1.","Liuku kan inte styra den här recordern än. Appen fungerar med Zoom F8n Pro, och med F6 genom en BTA-1."
+mate_ready,Ready,Redo
+mate_starting,Starting,Startar
+mate_stopping,Stopping,Stoppar
+mate_paused,Paused,Pausad
+mate_no_start,No start,Ej startad
+mate_no_stop,"REC, no stop","REC, ej stopp"
+mate_lost,No contact,Ej kontakt
+mate_maybe,Maybe REC,Kanske REC
+mate_no_start_long,Did not start,Startade inte
+mate_no_stop_long,Did not stop. It is still recording.,Stoppade inte. Den spelar fortfarande in.
+mate_lost_long,No contact. It was not recording when last heard.,Ingen kontakt. Den spelade inte in när den senast hördes.
+mate_label,Recorder %1$s,Inspelare %1$s
+start_only,Start only this,Starta bara denna
+stop_only,Stop only this,Stoppa bara denna
+follows,Follows REC,Följer REC
+rolls,Rolls continuously,Spelar in hela tiden
+follows_help,Starts and stops with the others.,Startar och stoppar med de andra.
+rolls_help,"Start it once. REC and STOP leave it alone, and the app notes where each take begins in it.","Starta den en gång. REC och STOPP rör den inte, och appen antecknar var varje tagning börjar i den."
+mate_locked,Locked during a take.,Låst under en tagning.
+mate_name,"Name, such as the actor’s","Namn, till exempel skådespelarens"
+mate_letter,Letter %1$s,Bokstav %1$s
+mate_remove,Remove from this session,Ta bort från listan
+mate_main,Main recorder,Huvudinspelare
+mate_not_found,Not found. Searching…,Hittas inte. Söker…
+recorders,Several recorders (experimental),Flera inspelare (experiment)
+recorders_open,Add or change recorders,Lägg till eller ändra inspelare
+mate_add,Add a recorder,Lägg till en inspelare
+mate_add_this,Add,Lägg till
+recorders_help,"One REC starts all of them, and each is confirmed separately. Not tried on real recorders yet: always check the recorders themselves. Works with Zoom F8n Pro, and F6 with a BTA-1, at most four together. The F2-BT cannot be connected yet; without a recorder you can try simulated ones.","Ett tryck på REC startar alla, och var och en bekräftas för sig. Inte provat med riktiga inspelare än: titta alltid på själva inspelarna. Fungerar med Zoom F8n Pro och F6 med BTA-1, högst fyra tillsammans. F2-BT går inte att ansluta än; utan inspelare kan du prova simulerade."
+all_rolling,All %1$d rolling,Alla %1$d spelar in
+some_of,%1$d of %2$d,%1$d av %2$d
+no_open_take,No take,Ingen tagning
+all_ready,%1$d ready,%1$d redo
+some_ready,%1$d of %2$d ready,%1$d av %2$d redo
+did_not_start,%1$s did not start. Tap its tile to try again.,%1$s startade inte. Tryck på rutan för att försöka igen.
+did_not_stop,%1$s did not stop,%1$s stoppade inte
+lost_maybe,No contact with %1$s. It may still be recording.,Ingen kontakt med %1$s. Den kan fortfarande spela in.
+lost_one,No contact with %1$s,Ingen kontakt med %1$s
+starting_those,Starting %1$s…,Startar %1$s…
+slate_missing,"%1$d of %2$d, not %3$s","%1$d av %2$d, ej %3$s"
+part_missing,%1$s missing,%1$s saknas
+part_lost,%1$s contact lost,%1$s tappade kontakt
+part_from,%1$s from %2$s,%1$s från %2$s

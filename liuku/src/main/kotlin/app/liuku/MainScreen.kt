@@ -31,11 +31,11 @@ fun LiukuApp(m: UiModel) {
     val c = palettes.getValue(m.theme)
     CompositionLocalProvider(LocalColours provides c, LocalTextStyle provides TextStyle.Default) {
         if (m.slating != Slating.NONE) { SlateLayer(m); return@CompositionLocalProvider }
-        BackHandler(m.panel != null || m.open != null || m.renaming != null) { if (m.renaming != null) m.renaming = null else if (m.panel != null) m.closePanel() else m.open = null }
+        BackHandler(m.panel != null || m.open != null || m.renaming != null || m.mate != null) { if (m.mate != null) m.mate = null else if (m.renaming != null) m.renaming = null else if (m.panel != null) m.closePanel() else m.open = null }
         Column(Modifier.fillMaxSize().background(c.bg)) {
             BoxWithConstraints(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
                 if (maxWidth > maxHeight) Row(Modifier.fillMaxSize()) {
-                    Column(Modifier.weight(1f)) { RecordingBar(m); Work(m, Modifier.weight(1f)) }
+                    Column(Modifier.weight(1f)) { RecordingBar(m); if (m.several) RecorderRow(m, true); Work(m, Modifier.weight(1f)) }
                     // Marks may scroll on a very low screen; REC and STOP never do.
                     Column(Modifier.width(272.dp)) {
                         IconRow(m)
@@ -43,7 +43,7 @@ fun LiukuApp(m: UiModel) {
                         TransportZone(m)
                     }
                 } else Column(Modifier.fillMaxSize()) {
-                    IconRow(m); RecordingBar(m); Work(m, Modifier.weight(1f)); if (m.panel != Panel.LEARN) Marks(m, 4) // room for the controls
+                    IconRow(m); RecordingBar(m); if (m.several) RecorderRow(m, false); Work(m, Modifier.weight(1f)); if (m.panel != Panel.LEARN) Marks(m, 4) // room for the controls
                     // The taller the phone, the higher the buttons, so the thumb reaches them without a new grip.
                     // 94 dp is 15 mm, asked for after the second test on a phone.
                     val high = this@BoxWithConstraints.maxHeight
@@ -60,7 +60,7 @@ fun LiukuApp(m: UiModel) {
 private fun Work(m: UiModel, modifier: Modifier) = Box(modifier.fillMaxWidth()) {
     val setup = m.setup
     if (setup != null) SetupArea(m, setup, Modifier.fillMaxSize().padding(4.dp)) else ChannelArea(m, Modifier.fillMaxSize().padding(4.dp))
-    if (m.panel == Panel.DISTURBANCES) Disturbances(m) else if (m.panel == Panel.NOTES) Notes(m) else if (m.panel == Panel.LEARN) LearnPanel(m) else m.panel?.let { p ->
+    if (m.panel == Panel.DISTURBANCES) Disturbances(m) else if (m.panel == Panel.NOTES) Notes(m) else if (m.panel == Panel.LEARN) LearnPanel(m) else if (m.panel == Panel.RECORDERS) RecordersSheet(m) else m.panel?.let { p ->
         // The tap that closes a panel must not also reach what is underneath.
         Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(remember { MutableInteractionSource() }, null) { m.closePanel() }) {
             Column(Modifier.align(Alignment.TopCenter).padding(8.dp).widthIn(max = 520.dp).clip(RoundedCornerShape(14.dp)).background(C.bg)
@@ -68,11 +68,12 @@ private fun Work(m: UiModel, modifier: Modifier) = Box(modifier.fillMaxWidth()) 
                 .verticalScroll(rememberScrollState()).padding(14.dp), Arrangement.spacedBy(12.dp)) { PanelContent(m, p) }
         }
     }
+    if (m.several && m.panel == null) m.mateView?.let { key(it.key) { MateSheet(m, it) } }
 }
 
 @Composable
 private fun IconRow(m: UiModel) {
-    val locked = m.view.recording
+    val locked = m.recording
     Row(Modifier.fillMaxWidth().height(52.dp)) {
         listOf(Triple(Panel.DISTURBANCES, Glyph.EAR, R.string.disturbances), Triple(Panel.NOTES, Glyph.PEN, R.string.notes),
             Triple(Panel.APPEARANCE, Glyph.HALF, R.string.appearance), null,
@@ -98,18 +99,19 @@ private fun IconRow(m: UiModel) {
 
 @Composable
 private fun RecordingBar(m: UiModel) {
-    val v = m.view; val r = v.recorder
-    val ink = if (v.recording) Color.White else C.ink
-    val state = stringResource(when { v.paused -> R.string.paused; v.recording -> R.string.recording; r.rolling == null -> R.string.unknown; r.rolling == Rolling.PLAYING -> R.string.playing; else -> R.string.stopped })
-    BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp).background(if (v.recording) RecRed else C.panel)) {
+    val v = m.view; val r = v.recorder; val several = m.several
+    val on = if (several) m.crewView.running else v.recording
+    val ink = if (on) Color.White else C.ink
+    val state = stringResource(when { v.paused -> R.string.paused; on -> R.string.recording; r.rolling == null -> R.string.unknown; r.rolling == Rolling.PLAYING -> R.string.playing; else -> R.string.stopped })
+    BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp).background(if (on) RecRed else C.panel)) {
         val wide = maxWidth >= 480.dp // held sideways, or a tablet
         val size = if (wide) (maxWidth.value * .062f).coerceIn(30f, 38f).sp else (maxWidth.value * .072f).coerceIn(24f, 32f).sp
         val gap = if (wide) 12.dp else 8.dp
         Row(Modifier.fillMaxSize().padding(start = 12.dp), Arrangement.spacedBy(gap), Alignment.CenterVertically) {
             if (v.paused) Row(Modifier.size(14.dp, 18.dp), Arrangement.SpaceBetween) { repeat(2) { Box(Modifier.size(5.dp, 18.dp).background(Color.White)) } }
-            else if (v.recording) Box(Modifier.size(14.dp).background(Color.White, CircleShape))
+            else if (on) Box(Modifier.size(14.dp).background(Color.White, CircleShape))
             // The same form as on the recorder.
-            Text(r.elapsedSeconds?.let { "%03d:%02d:%02d".format(it / 3600, it / 60 % 60, it % 60) } ?: "---:--:--",
+            Text(m.elapsed?.let { "%03d:%02d:%02d".format(it / 3600, it / 60 % 60, it % 60) } ?: "---:--:--",
                 Modifier.semantics { stateDescription = state }, ink, size, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false, style = digits)
             Column(Modifier.weight(1f)) {
                 Text(state, color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -119,8 +121,9 @@ private fun RecordingBar(m: UiModel) {
             }
             Column(Modifier.fillMaxHeight().then(if (m.simulator != null) Modifier.press { m.toggle(Panel.SIMULATOR) } else Modifier).padding(horizontal = if (wide) 10.dp else 8.dp),
                 Arrangement.Center, Alignment.End) {
+                if (several) Count(m, ink)
                 // Thin where the timer is heavy, so that the two are not confused.
-                Text(r.timecode ?: "--:--:--:--", color = ink, fontSize = if (wide) size else 13.sp, lineHeight = if (wide) size else 16.sp,
+                Text(r.timecode ?: "--:--:--:--", color = ink, fontSize = if (several) 12.sp else if (wide) size else 13.sp, lineHeight = if (several) 14.sp else if (wide) size else 16.sp,
                     fontWeight = if (wide) FontWeight.Light else FontWeight.Normal, maxLines = 1, softWrap = false, style = digits)
                 if (m.simulator != null) Text(stringResource(R.string.simulated), Modifier.padding(top = 2.dp).border(1.dp, ink, RoundedCornerShape(4.dp)).padding(4.dp, 1.dp), ink, 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -146,8 +149,8 @@ private fun Marks(m: UiModel, columns: Int) {
         { toggle(Glyph.QUIET, stringResource(R.string.room_tone), NoteMark.ROOM_TONE in marks, null, it) { m.mark(NoteMark.ROOM_TONE) } },
         { mod ->
             val text = stringResource(R.string.false_take)
-            Hold(Tuning.FALSE_TAKE_HOLD_MS, v.canFalseTake, text, { hint = true }, { m.falseTake(); m.held() }, mod.clip(shape)) { p ->
-                Face(Glyph.FALSE_TAKE, if (hint) stringResource(R.string.hold_seconds, "3") else text, false, v.canFalseTake, Modifier.fillMaxSize())
+            Hold(Tuning.FALSE_TAKE_HOLD_MS, v.canFalseTake && !m.recording, text, { hint = true }, { m.falseTake(); m.held() }, mod.clip(shape)) { p ->
+                Face(Glyph.FALSE_TAKE, if (hint) stringResource(R.string.hold_seconds, "3") else text, false, v.canFalseTake && !m.recording, Modifier.fillMaxSize())
                 Box(Modifier.matchParentSize().wrapContentWidth(Alignment.Start).fillMaxHeight().fillMaxWidth(p).background(C.armed.copy(alpha = .55f)))
             }
         })
@@ -182,30 +185,33 @@ private fun OnButton(text: String, size: Dp, colour: Color, italic: Boolean = fa
  */
 @Composable
 private fun TransportZone(m: UiModel, lift: Dp = 0.dp) {
-    val v = m.view
+    val v = m.view; val several = m.several; val canRec = m.canRec; val canStop = m.canStop
+    val recWaits = if (several) m.crewView.starting.isNotEmpty() else v.rec.pending; val stopWaits = if (several) m.crewView.members.any { it.roll == Roll.STOPPING } else v.stop.pending
     val seconds = (m.stopHold / 1000.0).let { if (it % 1 == 0.0) "${it.toInt()}" else "$it" }
     Row(Modifier.fillMaxWidth().background(Dark).padding(bottom = lift).height(132.dp).padding(30.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         val rec = stringResource(R.string.rec)
-        Box(Modifier.size(ButtonSize).clip(CircleShape).then(if (v.canRec) Modifier.background(Color(0xFFE5281E)) else Modifier.border(3.dp, Color(0xFF5E1A16), CircleShape))
-            .then(if (v.rec.pending) Modifier.border(5.dp, Color.White, CircleShape) else Modifier)
-            .press(v.canRec, rec) { m.session.rec() }.semantics { contentDescription = rec }, Alignment.Center) {
-            OnButton(stringResource(R.string.rec_button), 21.dp, if (v.canRec) Color.White else Color(0xFF9A5A54))
+        Box(Modifier.size(ButtonSize).clip(CircleShape).then(if (canRec) Modifier.background(Color(0xFFE5281E)) else Modifier.border(3.dp, Color(0xFF5E1A16), CircleShape))
+            .then(if (recWaits) Modifier.border(5.dp, Color.White, CircleShape) else Modifier)
+            .press(canRec, rec) { m.rec() }.semantics { contentDescription = rec }, Alignment.Center) {
+            OnButton(stringResource(R.string.rec_button), 21.dp, if (canRec) Color.White else Color(0xFF9A5A54))
         }
         val waiting = v.rec == Answer.WAITING || v.stop == Answer.WAITING
         val warning = listOfNotNull(when { v.rec == Answer.MISSING -> stringResource(R.string.rec_not_confirmed); v.stop == Answer.MISSING -> stringResource(R.string.stop_not_confirmed); v.name == Answer.MISSING -> stringResource(R.string.name_not_confirmed); else -> null },
             v.recorder.message).joinToString("\n") // the recorder's own words, such as "No Card !"
-        Text(when { m.setup != null -> ""; v.lost -> stringResource(R.string.rec_inactive); warning.isNotEmpty() -> warning; waiting -> stringResource(R.string.rec_confirming); else -> "" },
+        val crew = if (several) crewMessage(m) else null
+        if (several) Text(crew?.first.orEmpty(), Modifier.weight(1f).padding(horizontal = 10.dp).wrapContentHeight(unbounded = true), if (crew?.second == true) Color(0xFFFFC52E) else Color.White, 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        else Text(when { m.setup != null -> ""; v.lost -> stringResource(R.string.rec_inactive); warning.isNotEmpty() -> warning; waiting -> stringResource(R.string.rec_confirming); else -> "" },
             Modifier.weight(1f).padding(horizontal = 12.dp).wrapContentHeight(unbounded = true), if (v.lost) Color(0xFFA9B0BA) else if (warning.isNotEmpty()) Color(0xFFFFC52E) else Color.White,
             if (v.lost) 14.sp else if (v.recorder.message != null) 15.sp else 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Hold(m.stopHold, v.canStop, stringResource(R.string.stop), {}, { m.session.stop() }, Modifier.size(ButtonSize)) { p ->
+        Hold(m.stopHold, canStop, stringResource(R.string.stop), {}, { m.stop() }, Modifier.size(ButtonSize)) { p ->
             val shape = RoundedCornerShape(5.dp)
-            Box(Modifier.fillMaxSize().clip(shape).then(if (v.canStop) Modifier.background(Color(0xFFE9EDF2)) else Modifier.border(3.dp, Color(0xFF4A5059), shape))
-                .then(if (v.stop.pending) Modifier.border(5.dp, RecRed, shape) else Modifier), Alignment.BottomCenter) {
+            Box(Modifier.fillMaxSize().clip(shape).then(if (canStop) Modifier.background(Color(0xFFE9EDF2)) else Modifier.border(3.dp, Color(0xFF4A5059), shape))
+                .then(if (stopWaits) Modifier.border(5.dp, RecRed, shape) else Modifier), Alignment.BottomCenter) {
                 Box(Modifier.fillMaxWidth().fillMaxHeight(p).background(Color(0xFFFF8A80))) // light, so the text stays readable
                 Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
                     val stop = stringResource(R.string.stop_button)
-                    OnButton(stop, if (stop.length > 4) 17.dp else 20.dp, if (v.canStop) Color.Black else Color(0xFF8B929C))
-                    if (v.canStop && m.stopHold > 0) OnButton(stringResource(R.string.hold_for, seconds), 11.5.dp, Color.Black, italic = true)
+                    OnButton(stop, if (stop.length > 4) 17.dp else 20.dp, if (canStop) Color.Black else Color(0xFF8B929C))
+                    if (canStop && m.stopHold > 0) OnButton(stringResource(R.string.hold_for, seconds), 11.5.dp, Color.Black, italic = true)
                 }
             }
         }
@@ -305,6 +311,11 @@ private fun PanelContent(m: UiModel, p: Panel) {
                 Spacer(Modifier.width(6.dp))
                 Tone.VOLUMES.forEach { v -> ToneStep(m.tone.percent == v, "$v", "%", stringResource(R.string.tone_volume, v)) { m.choose(m.tone.copy(percent = v)) } }
             }
+            if (m.setup == null) {
+                title(R.string.recorders)
+                val more = stringResource(R.string.recorders_open)
+                Choice(false, true, more, Modifier.fillMaxWidth(), { m.toggle(Panel.RECORDERS) }) { Text(more, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) }
+            }
             title(R.string.learn_title); LearnEntry(m)
             title(R.string.language)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -319,9 +330,9 @@ private fun PanelContent(m: UiModel, p: Panel) {
             Text(stringResource(R.string.phantom_help), color = C.ink, fontSize = 16.sp, lineHeight = 22.sp)
             m.links?.let { links ->
                 val change = stringResource(R.string.phantom_change)
-                Choice(false, !m.view.recording, change, Modifier.fillMaxWidth(), { m.closePanel(); links.letGo() }) { Text(change, color = C.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+                Choice(false, !m.recording, change, Modifier.fillMaxWidth(), { m.closePanel(); links.letGo() }) { Text(change, color = C.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
             }
-            if (m.view.recording) Text(stringResource(R.string.phantom_not_now), color = C.dim, fontSize = 14.sp)
+            if (m.recording) Text(stringResource(R.string.phantom_not_now), color = C.dim, fontSize = 14.sp)
         }
         Panel.SIMULATOR -> m.simulator?.let { s ->
             title(R.string.sim_title)
@@ -338,9 +349,10 @@ private fun PanelContent(m: UiModel, p: Panel) {
                     Triple(R.string.sim_low, s.minutesLeft < 60) { val low = s.minutesLeft >= 60; s.minutesLeft = if (low) 4 else 754; s.power = s.power.copy(percent = if (low) 9 else 82) },
                     Triple(R.string.sim_dc, s.power.external) { s.power = s.power.copy(external = !s.power.external) },
                     Triple(R.string.sim_mixer, m.mixer) { m.mixer = !m.mixer },
-                ).chunked(2).forEach { row ->
+                ).map { (id, on, act) -> Triple(stringResource(id), on, act) }.plus(m.crewView.members.mapNotNull { r -> m.simulatedMate(r.key)?.let { r.label to it } }.flatMap { (l, d) -> listOf<Triple<String, Boolean, () -> Unit>>(
+                    Triple("$l: " + stringResource(R.string.sim_lost), !d.linkUp) { d.linkUp = !d.linkUp }, Triple("$l: " + stringResource(R.string.sim_ignore), d.refuseRec) { d.refuseRec = !d.refuseRec }) }).chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { (id, on, act) -> val text = stringResource(id)
+                        row.forEach { (text, on, act) ->
                             Choice(on, true, text, Modifier.weight(1f), { act(); changes++ }) { Text(text, color = C.ink, fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.Center) } }
                         if (row.size == 1) Spacer(Modifier.weight(1f))
                     }

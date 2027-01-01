@@ -245,6 +245,8 @@ The worse of the two measurements decides the state.
 - **[P]** "Mark now" and the timeline keep working, with timecode extrapolated from the phone clock.
 - **[P]** Reconnect automatically at once. The protocol document describes a 300 s advertising window, after which Bluetooth must be re-enabled in the recorder's menu. Show a countdown, then the instruction [V].
 - **[P]** After reconnection, read all state again before the screen becomes live.
+- **[D]** With several recorders (decided 2027-01-01): only the lost recorder is marked, with "may be recording" if it was recording when last heard.
+  REC and STOP go on working for the others. REC is never sent late to a recorder that comes back. With one recorder nothing changes.
 
 ## 10. Appearance and settings
 

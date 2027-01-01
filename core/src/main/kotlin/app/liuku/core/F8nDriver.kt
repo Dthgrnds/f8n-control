@@ -345,11 +345,13 @@ class F8nDriver(private val wire: Wire, private val log: (String, String) -> Uni
                 Channel(i + 1, t.name.takeIf { it != "${i + 1}" }.orEmpty(), if (float) wide[i] else t.fader, t.pan, t.trim, t.armed, pfl?.let { it == i }, if (metersSeen) t.meter else null, phantom[i])
             },
             outputs = if (f6) raw.outputs.take(1) else OUTPUT_ORDER.map { raw.outputs[it] }, wideFaders = float,
-            rolling = rolling, elapsedSeconds = if (f6 && lastTick?.let { now - it < 2500 } != true) (if (rolling == Rolling.STOPPED || counted) (runMs / 1000).toInt() else null) else raw.counter?.let(::seconds),
-            scene = name?.scene, take = name?.take, timecode = timecode,
-            power = if (raw.decivolts == null && percent == null) null else Power(percent, raw.decivolts, external),
-            minutesLeft = left?.second, phantomVolts = phantomVolts, card = if (f6) null else left?.first?.plus(1),
-            circled = if (name?.circled == true) true else circled, message = message,
+            device = Device(
+                rolling = rolling, elapsedSeconds = if (f6 && lastTick?.let { now - it < 2500 } != true) (if (rolling == Rolling.STOPPED || counted) (runMs / 1000).toInt() else null) else raw.counter?.let(::seconds),
+                scene = name?.scene, take = name?.take, timecode = timecode,
+                power = if (raw.decivolts == null && percent == null) null else Power(percent, raw.decivolts, external),
+                minutesLeft = left?.second, phantomVolts = phantomVolts, card = if (f6) null else left?.first?.plus(1),
+                circled = if (name?.circled == true) true else circled, message = message,
+            ),
         )
     }
 

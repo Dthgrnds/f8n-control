@@ -16,7 +16,7 @@ enum class Layout { ROW, GRID, ARMED, OUTPUTS }
 enum class Slating { NONE, UNPLUG, OPEN }
 /** The recorder fills in the rest of the slate. */
 enum class SlateField { PRODUCTION, ROLL, DIRECTOR, CAMERA }
-enum class Panel { DISTURBANCES, NOTES, APPEARANCE, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN }
+enum class Panel { DISTURBANCES, NOTES, APPEARANCE, SETTINGS, SLATE, SIMULATOR, PHANTOM, LEARN, RECORDERS }
 
 /** What the learning panel shows. */
 data class Learning(val standard: Boolean, val map: MidiMap, val wanted: Target?, val say: Learner.Say, val learned: Target?, val before: Target?, val heard: Midi?)
@@ -35,6 +35,66 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     val simulator get() = driver as? SimulatedDriver
 
     var view by mutableStateOf(View()); private set
+
+    // --- Several recorders (experimental). With one, nothing below is used ---
+    private val crew = Crew(listOf(Member("F8n", session)))
+    var crewView by mutableStateOf(CrewView()); private set
+    val several get() = crewView.several && setup == null
+    /** A take is open, on any recorder. Then settings stay locked. */
+    val recording get() = if (several) crewView.running || crewView.starting.isNotEmpty() else view.recording
+    /** The recorder shown in its own view, by its key; the main recorder's is empty. */
+    var mate by mutableStateOf<String?>(null)
+    val mateView get() = crewView.members.find { it.key == mate }
+    private val mates get() = crew.members.drop(1)
+    val mayAddMate get() = !recording && crewView.members.size in 1..Mate.LABELS.size
+    /** Found nearby and not added: address and name. */
+    var nearby by mutableStateOf(emptyList<Pair<String, String>>())
+    var mateProblem by mutableStateOf<Int?>(null)
+    private fun gather(next: List<Member>) { crew.gather(next); crewView = crew.view(); if (crewView.members.none { it.key == mate }) mate = null }
+    fun addMate(key: String, name: String, next: RecorderDriver, label: String? = null, follow: Follow = Follow.REC) {
+        val free = label ?: Mate.LABELS.firstOrNull { l -> mates.none { it.label == l } } ?: return
+        if (mates.any { it.key == key || it.label == free }) return
+        gather(listOf(crew.main) + (mates + Member(free, Session(next), follow, key, name)).sortedBy { it.label }); saveMates()
+    }
+    fun removeMate(key: String) { if (recording || key.isEmpty()) return; if (simulator == null) links?.forget(key); gather(crew.members.filter { it.key != key || it === crew.main }); saveMates() }
+    fun clearMates() = gather(listOf(crew.main))
+    private fun member(key: String) = crew.members.find { it.key == key }
+    fun nameMate(key: String, name: String) { member(key)?.name = name.replace('\t', ' ').replace('\n', ' ').take(16); crewView = crew.view(); saveMates() }
+    fun follow(key: String, f: Follow) { if (recording || key.isEmpty()) return; member(key)?.follow = f; crewView = crew.view(); saveMates() }
+    /** The one that has the letter already gets the other's. */
+    fun label(key: String, letter: String) {
+        val m = mates.find { it.key == key } ?: return; if (recording) return
+        mates.find { it.label == letter }?.label = m.label; m.label = letter
+        gather(listOf(crew.main) + mates.sortedBy { it.label }); saveMates()
+    }
+    /** Nothing simulated is ever saved. */
+    private fun saveMates() { if (!driver.simulated) prefs.edit().putString("mates", mates.joinToString("\n") { listOf(it.key, it.label, it.follow.name, it.name).joinToString("\t") }).apply() }
+    data class SavedMate(val key: String, val label: String, val follow: Follow, val name: String)
+    fun savedMates() = prefs.getString("mates", "").orEmpty().lines().map { it.split('\t') }.filter { it.size == 4 && it[1] in Mate.LABELS }.map { SavedMate(it[0], it[1], Follow.entries.find { f -> f.name == it[2] } ?: Follow.REC, it[3]) }
+    val offered get() = if (simulator == null) nearby else (1..3).map { "simulated-$it" }.firstOrNull { k -> mates.none { it.key == k } }?.let { listOf(it to "Simulated F2-BT") }.orEmpty()
+    fun offer(key: String, name: String) { mateProblem = null; if (!mayAddMate) return; if (simulator != null) addMate(key, "", SimulatedF2(seed = key.last().code)) else links?.add(key, name) }
+    fun simulatedMate(key: String) = member(key)?.session?.driver as? SimulatedF2
+
+    fun rec() { if (several) { crew.rec(); crewView = crew.view() } else session.rec() }
+    fun stop() { if (several) { crew.stop(); crewView = crew.view() } else session.stop() }
+    fun startOnly(key: String) { member(key)?.let(crew::start); crewView = crew.view() }
+    fun stopOnly(key: String) { member(key)?.let(crew::end); crewView = crew.view() }
+    val canRec get() = if (several) crewView.canRec else view.canRec
+    val canStop get() = if (several) crewView.canStop else view.canStop
+    /** The time that runs in the bar: the main recorder's, or else that of the one that has recorded longest. */
+    val elapsed get() = view.recorder.elapsedSeconds.takeIf { !several || !crewView.running || view.recording || crewView.members[0].roll == Roll.MAY_BE_RECORDING }
+        ?: if (!several || crewView.members[0].roll == Roll.MAY_BE_RECORDING) null else crewView.members.filter { it.follow == Follow.REC && it.roll.recording }.maxOfOrNull { it.view.recorder.elapsedSeconds ?: 0 }
+    private var secondBuzz = 0L
+
+    /** What the take list gets: a take runs as long as anybody records it, also without the main recorder. */
+    private fun together(v: View): View {
+        val has = crewView.members[0].roll.let { it.recording || it == Roll.PAUSED || it == Roll.MAY_BE_RECORDING }
+        val r = v.recorder; val t = crew.take
+        return v.copy(recorder = r.copy(channels = if (has) r.channels else r.channels.map { it.copy(armed = null) }, device = r.device.copy(link = Link.GOOD,
+            rolling = if (!crewView.running) Rolling.STOPPED else if (r.rolling == Rolling.PAUSED) Rolling.PAUSED else Rolling.RECORDING,
+            elapsedSeconds = if (t == null) r.elapsedSeconds else null, take = if (has || !crewView.running) r.take else null, timecode = r.timecode.takeIf { t == null || clock - t.at < 2000 })))
+    }
+
     /** Alternates twice a second: one full blink per second, never faster. */
     var blink by mutableStateOf(false); private set
     var theme by mutableStateOf(Theme.entries[prefs.getInt("theme", 0)]); private set
@@ -178,7 +238,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (slate.press(time(), soundDelay())) {
             play(tone)
             val s = slate.shown(time()); val r = view.recorder
-            if (view.recording && log.open) { log.edit(log.current) { it.copy(claps = it.claps + s.timecode) }; fresh() }
+            if (recording && log.open) { log.edit(log.current) { it.copy(claps = it.claps + s.timecode) }; fresh() }
             claps += Clap(today(), s.timecode, r.scene.orEmpty(), r.take?.toString().orEmpty(), s.error ?: "–")
             while (claps.size > 200) claps.removeAt(0)
             prefs.edit().putString("claps", claps.joinToString("\n") { it.line() }).apply()
@@ -212,7 +272,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     }
     private fun show(l: Learner) { learning = Learning(map == null, l.map, l.wanted, l.say, l.learned, l.before, l.heard) }
     fun openLearn() {
-        if (view.recording || controller == null) return
+        if (recording || controller == null) return
         // The first control learned on an unknown controller begins an empty layout: what the others would do is only a guess.
         val l = Learner(map ?: if (isSmcMixer(controller!!)) MidiMap.standard else MidiMap())
         learner = l; show(l); panel = Panel.LEARN; surface.plug(false); ghosts = surface.ghosts
@@ -236,8 +296,8 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     private fun show(channel: Int) {
         if (slating != Slating.NONE) return
         if (channel > view.recorder.channels.size) return
-        val same = open == channel && !outputs
-        panel = null; renaming = null; outputs = false; open = if (same) null else channel
+        val same = open == channel && !outputs && mate == null
+        panel = null; mate = null; renaming = null; outputs = false; open = if (same) null else channel
     }
     /** Channels in the Armed view. Kept during a take and while the link is down, so nothing moves. */
     var armed by mutableStateOf(emptyList<Int>()); private set
@@ -253,19 +313,24 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (next === driver) return
         chosen = null; unfolded = null; picking = null; if (next.simulated) simulatedTakes = TakeLog()
         driver.timing = null; if (!driver.simulated) saveClock(); slate.reset(); frozen = false; next.timing = slate
-        endLearn(); session = Session(next); if (!next.simulated) restoreClock(); view = View(); open = null; renaming = null; panel = null; armed = emptyList(); mixer = plugged || next.simulated; surface.plug(plugged)
+        endLearn(); val kind = driver.simulated != next.simulated; session = Session(next); nearby = emptyList(); mateProblem = null; mate = null
+        gather(listOf(Member("F8n", session)) + if (kind) emptyList() else mates); if (!next.simulated) restoreClock(); view = View(); open = null; renaming = null; panel = null; armed = emptyList(); mixer = plugged || next.simulated; surface.plug(plugged)
     }
 
     fun tick(now: Long) {
         this.now = now / 1000 * 1000; clock = now
-        val before = view
-        val next = session.poll(now)
-        view = next
+        val before = view; val crewBefore = crewView
+        crew.main.label = if ("F6" in driver.name) "F6" else "F8n"
+        crew.poll(now)
+        val next = session.view
+        view = next; crewView = crew.view()
+        val many = several
+        surface.recording = if (many) recording else null; surface.rec = if (many) ::rec else null; surface.stop = if (many) ::stop else null
         val l = learner
         if (l == null) { surface.poll(session, now); ghosts = surface.ghosts } else if (l.poll(now)) { keep(l.map); show(l) }
         if (setup == null) {
             val open = log.open
-            log.update(now, next); fresh()
+            log.update(now, if (many) together(next) else next); if (many) log.parts(crew.parts()); fresh()
             // A new take begins: what is marked from now on belongs to it.
             if (log.open && !open) { chosen = null; unfolded = null; picking = null }
         }
@@ -276,9 +341,14 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (!driver.simulated && !next.lost && now - savedAt >= 10_000) { savedAt = now; saveClock() }
         if (!next.lost && (!next.recording || armed.isEmpty())) armed = next.recorder.channels.filter { it.armed == true }.map { it.number }
         if (!next.canRename) renaming = null
-        if (next.recording && (panel == Panel.SETTINGS || panel == Panel.LEARN)) panel = null
+        if (recording && (panel == Panel.SETTINGS || panel == Panel.LEARN || panel == Panel.RECORDERS)) panel = null
         if (panel != Panel.LEARN) endLearn()
-        val transport = !before.lost && !next.lost && before.recording != next.recording
+        if (secondBuzz != 0L && now >= secondBuzz) { secondBuzz = 0; buzz() }
+        val transport = if (many) {
+            // Once when all record or the take has ended, twice when somebody is missing.
+            val failed = crewView.failed.size > crewBefore.failed.size; if (failed) secondBuzz = now + 350
+            failed || crewView.all && !crewBefore.all || crewBefore.running && !crewView.running || crewView.members.any { m -> m.roll == Roll.MAY_BE_RECORDING && crewBefore.members.find { it.key == m.key }?.roll?.recording == true }
+        } else !before.lost && !next.lost && before.recording != next.recording
         if (transport || (before.link != Link.LOST && next.link > before.link && next.link >= Link.CRITICAL)) buzz()
     }
 
@@ -290,15 +360,16 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     }
 
     fun toggle(p: Panel) {
-        if (p == Panel.SETTINGS && view.recording) return
+        if ((p == Panel.SETTINGS || p == Panel.RECORDERS) && recording) return
+        mate = null
         if (panel == p) closePanel() else { panel = p; picking = null }
     }
     fun closePanel() { panel = null; picking = null; chosen = null }
 
     fun choose(t: Theme) { theme = t; prefs.edit().putInt("theme", t.ordinal).apply() }
     /** Channels never move during a take; looking at the outputs and back is fine. */
-    fun mayChoose(l: Layout) = !view.recording || l == Layout.OUTPUTS || l == channelLayout
-    fun toggleOutputs() { closePanel(); choose(if (layout == Layout.OUTPUTS) channelLayout else Layout.OUTPUTS) }
+    fun mayChoose(l: Layout) = !recording || l == Layout.OUTPUTS || l == channelLayout
+    fun toggleOutputs() { closePanel(); mate = null; choose(if (layout == Layout.OUTPUTS) channelLayout else Layout.OUTPUTS) }
     fun choose(l: Layout) {
         if (!mayChoose(l)) return
         outputs = l == Layout.OUTPUTS; open = null; renaming = null
@@ -310,6 +381,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     fun chooseLanguage(code: String) { language = code; prefs.edit().putString("language", code).apply(); updates?.reread() }
     fun chooseStopHold(ms: Int) { stopHold = ms; prefs.edit().putInt("stopHold", ms).apply() }
     /** The choice is heard at once. Never during a take: it would end up in the recording. */
-    fun choose(t: Tone) { if (view.recording) return; tone = t; prefs.edit().putString("slateSound", t.sound.name).putInt("slateToneMs", t.ms).putInt("slateToneVolume", t.percent).apply(); play(t) }
+    fun choose(t: Tone) { if (recording) return; tone = t; prefs.edit().putString("slateSound", t.sound.name).putInt("slateToneMs", t.ms).putInt("slateToneVolume", t.percent).apply(); if (crewView.members.none { it.roll.recording }) play(t) }
+    fun toggleMate(key: String) { val same = mate == key; closePanel(); renaming = null; mate = if (same) null else key }
     fun held() = buzz()
 }

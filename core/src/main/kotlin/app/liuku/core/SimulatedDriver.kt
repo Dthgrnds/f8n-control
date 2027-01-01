@@ -31,7 +31,7 @@ class SimulatedDriver : RecorderDriver {
         channels = listOf("Boom", "Lav Anna", "Lav Erik", "Lav Mia", "Plant", "Amb L", "Amb R", "").mapIndexed { i, n ->
             Channel(i + 1, n, listOf(97, 85, 82, 88, 73, 73, 73, 1)[i], listOf(100, 100, 100, 100, 100, 40, 160, 100)[i], 30, armed = i < 5, pfl = false, meter = 0, phantom = i in 4..6)
         },
-        outputs = listOf(97, 97, 97), rolling = Rolling.STOPPED, elapsedSeconds = 0, scene = "12A", take = 3, circled = false, note = "",
+        outputs = listOf(97, 97, 97), device = Device(rolling = Rolling.STOPPED, elapsedSeconds = 0, scene = "12A", take = 3, circled = false, note = ""),
     )
     private var now = 0L
     private var startedAt = 0L
@@ -46,8 +46,8 @@ class SimulatedDriver : RecorderDriver {
         val t = now / 1000.0
         actual = actual.copy(
             channels = actual.channels.map { c -> c.copy(meter = if (c.number == 8) 0 else (52 + 38 * sin(t * 2.1 + c.number * 1.7) + 14 * sin(t * 9 + c.number)).toInt().coerceIn(0, 127)) },
-            elapsedSeconds = if (rolling) ((now - startedAt) / 1000).toInt() else actual.elapsedSeconds,
-            timecode = timecode(now), minutesLeft = minutesLeft, card = 1, power = power,
+            device = actual.device.copy(elapsedSeconds = if (rolling) ((now - startedAt) / 1000).toInt() else actual.elapsedSeconds,
+                timecode = timecode(now), minutesLeft = minutesLeft, card = 1, power = power),
         )
         connected = linkUp
         if (linkUp) {
@@ -63,17 +63,19 @@ class SimulatedDriver : RecorderDriver {
         actual = actual.copy(channels = actual.channels.map { if (it.number == n) change(it) else it })
     }
 
+    private fun device(change: (Device) -> Device) { actual = actual.device(change) }
+
     private fun apply(c: Command) {
         val rolling = actual.rolling == Rolling.RECORDING
         when (c) {
             Command.Rec -> if (!ignoreRec && !rolling) {
                 startedAt = now
-                actual = actual.copy(rolling = Rolling.RECORDING, elapsedSeconds = 0, take = (actual.take ?: 0) + 1, circled = false, note = "")
+                device { it.copy(rolling = Rolling.RECORDING, elapsedSeconds = 0, take = (actual.take ?: 0) + 1, circled = false, note = "") }
             }
-            Command.Stop -> if (!ignoreStop) actual = actual.copy(rolling = Rolling.STOPPED)
-            Command.Play -> if (!rolling) actual = actual.copy(rolling = if (actual.rolling == Rolling.PLAYING) Rolling.STOPPED else Rolling.PLAYING)
-            Command.Rewind -> if (!rolling) actual = actual.copy(take = ((actual.take ?: 1) - 1).coerceAtLeast(1))
-            Command.Forward -> if (!rolling) actual = actual.copy(take = (actual.take ?: 0) + 1)
+            Command.Stop -> if (!ignoreStop) device { it.copy(rolling = Rolling.STOPPED) }
+            Command.Play -> if (!rolling) device { it.copy(rolling = if (actual.rolling == Rolling.PLAYING) Rolling.STOPPED else Rolling.PLAYING) }
+            Command.Rewind -> if (!rolling) device { it.copy(take = ((actual.take ?: 1) - 1).coerceAtLeast(1)) }
+            Command.Forward -> if (!rolling) device { it.copy(take = (actual.take ?: 0) + 1) }
             is Command.Arm -> if (!rolling) channel(c.channel) { it.copy(armed = it.armed != true) }
             is Command.Pfl -> { // one at a time, as on the recorder
                 actual = actual.copy(channels = actual.channels.map { it.copy(pfl = it.number == c.channel && it.pfl != true) })
@@ -82,10 +84,10 @@ class SimulatedDriver : RecorderDriver {
             is Command.Pan -> channel(c.channel) { it.copy(pan = c.value.coerceIn(0, 200)) }
             is Command.Trim -> channel(c.channel) { it.copy(trim = c.value.coerceIn(0, 65)) }
             is Command.Output -> actual = actual.copy(outputs = actual.outputs.mapIndexed { i, v -> if (i == c.index) c.value.coerceIn(0, 121) else v })
-            is Command.Circle -> actual = actual.copy(circled = c.on)
+            is Command.Circle -> device { it.copy(circled = c.on) }
             is Command.Name -> if (!rolling) channel(c.channel) { it.copy(name = c.text) }
-            is Command.Note -> actual = actual.copy(note = c.text.take(40))
-            Command.FalseTake -> if (!rolling) actual = actual.copy(take = ((actual.take ?: 1) - 1).coerceAtLeast(1), circled = false, note = "", elapsedSeconds = 0)
+            is Command.Note -> device { it.copy(note = c.text.take(40)) }
+            Command.FalseTake -> if (!rolling) device { it.copy(take = ((actual.take ?: 1) - 1).coerceAtLeast(1), circled = false, note = "", elapsedSeconds = 0) }
         }
     }
 

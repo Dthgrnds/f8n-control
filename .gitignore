@@ -15,5 +15,6 @@ bugreport*.zip
 chat/
 # The APK for the web site: tools/make-update.sh
 site/*/*.apk
+__pycache__/
 # The film on the web site, 21 MB: https://liuku.app/video/
 site/video/*.mp4

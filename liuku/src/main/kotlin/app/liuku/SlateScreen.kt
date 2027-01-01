@@ -150,7 +150,10 @@ private fun Content(m: UiModel, v: Shown, ink: Color, wide: Boolean, modifier: M
                     SlateState.FROZEN -> stringResource(R.string.slate_frozen)
                 }, Modifier.weight(1f), ink, 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, lineHeight = 17.sp, overflow = TextOverflow.Ellipsis)
                 if (m.view.lost) Sign(Glyph.BLUETOOTH_OFF, ink, 26.dp, stringResource(R.string.link_lost))
-                if (m.view.recording && !m.view.paused) Text("REC", Modifier.background(Color(0xFFD3231A), RoundedCornerShape(6.dp)).padding(8.dp, 3.dp), Color.White, 17.sp, fontWeight = FontWeight.Black)
+                // "All rolling" only when every recorder has confirmed. Else another shape, not only another colour.
+                if (m.several) m.crewView.let { c -> if (c.running) Text(if (c.all) "● " + stringResource(R.string.all_rolling, c.members.size).uppercase() else stringResource(R.string.slate_missing, c.rolling, c.members.size, c.missing.joinToString(" ") { it.label }),
+                    (if (c.all) Modifier.background(Color(0xFFD3231A), RoundedCornerShape(6.dp)) else Modifier.border(2.dp, ink, RoundedCornerShape(6.dp))).padding(8.dp, 3.dp), if (c.all) Color.White else ink, 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black, maxLines = 2) }
+                else if (m.view.recording && !m.view.paused) Text("REC", Modifier.background(Color(0xFFD3231A), RoundedCornerShape(6.dp)).padding(8.dp, 3.dp), Color.White, 17.sp, fontWeight = FontWeight.Black)
             }
         }
     }

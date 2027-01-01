@@ -140,7 +140,7 @@ class PortraitTest : ScreenBase() {
             override fun connect(address: String) { asked = address }
             override fun simulate() { asked = "sim" }
             override fun leave() { asked = "leave" }
-            override fun letGo() { asked = "letGo" }
+            override fun letGo() { asked = "letGo" }; override fun seek(on: Boolean) {}; override fun add(address: String, name: String) {}; override fun forget(address: String) {}
             override fun shareLog() = android.content.Intent()
             override fun shareReport(csv: String) = android.content.Intent()
             override fun shareText(text: String) = android.content.Intent()
@@ -258,7 +258,7 @@ class PortraitTest : ScreenBase() {
             override fun connect(address: String) {}
             override fun simulate() {}
             override fun leave() {}
-            override fun letGo() { asked = "letGo"; m.setup = Setup.Released(false) }
+            override fun letGo() { asked = "letGo"; m.setup = Setup.Released(false) }; override fun seek(on: Boolean) {}; override fun add(address: String, name: String) {}; override fun forget(address: String) {}
             override fun shareLog() = android.content.Intent()
             override fun shareReport(csv: String) = android.content.Intent()
             override fun shareText(text: String) = android.content.Intent()
@@ -394,13 +394,13 @@ class PortraitTest : ScreenBase() {
     @Test @Config(qualifiers = "w780dp-h360dp-land-420dpi") fun learnSideways() { start(); m.plug("Test Controller"); m.openLearn(); m.learn(Target(Role.PAN, 2)); shot("learn-sideways") }
 
     @Test fun pausedTakeCanBeStopped() {
-        m.use(object : RecorderDriver by sim { override val state get() = sim.state.copy(rolling = Rolling.PAUSED) }); start()
+        m.use(object : RecorderDriver by sim { override val state get() = sim.state.device { it.copy(rolling = Rolling.PAUSED) } }); start()
         rule.onNodeWithText("REC paused").assertIsDisplayed(); node("Stop").assertIsEnabled(); node("Record").assertIsNotEnabled(); shot("paused")
     }
 
     /** What the recorder answers when nothing is armed, together with our own warning. */
     @Test fun refusalFits() {
-        val card = object : RecorderDriver by sim { override val state get() = sim.state.copy(message = "No REC Tracks!") }
+        val card = object : RecorderDriver by sim { override val state get() = sim.state.device { it.copy(message = "No REC Tracks!") } }
         m.use(card); start(); sim.ignoreRec = true; tap("Record"); run(1600)
         rule.onNodeWithText("No REC Tracks!", substring = true).assertIsDisplayed(); shot("refused")
     }
@@ -480,7 +480,7 @@ class OtherSizesTest : ScreenBase() {
     }
     /** The recorder's own form, and nothing in the bar may be cut. */
     private fun barFits(name: String, take: String) {
-        m.use(object : RecorderDriver by sim { override val state get() = sim.state.copy(rolling = Rolling.RECORDING, elapsedSeconds = 3723, take = 104) }); start()
+        m.use(object : RecorderDriver by sim { override val state get() = sim.state.device { it.copy(rolling = Rolling.RECORDING, elapsedSeconds = 3723, take = 104) } }); start()
         for (t in listOf("001:02:03", take)) {
             val n = rule.onNodeWithText(t).assertIsDisplayed()
             val laid = mutableListOf<androidx.compose.ui.text.TextLayoutResult>(); n.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(laid) }

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Several recorders, design spec</title>
+<meta name="claude:search" content="Design specification for the multi-recorder screens of Liuku, a remote control app for field recorders. A visual designer switches a phone sketch between nine situations and reads what each screen must show, its states, texts and limits. Wireframes, UI brief, component states.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#101113,#f1f2f4);--soft:light-dark(#555b64,#a9b0ba);--line:light-dark(#cfd3d9,#3a3f47);--zone:light-dark(#f2f2f0,#1a1c1f);--red:light-dark(#c01f17,#ff6a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1160px)/2))}
+.zone{background:var(--zone)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}h2{font-size:28px;line-height:1.15;margin:0 0 12px}h3{font-size:19px;line-height:1.3;margin:26px 0 6px}
+p,li{max-width:70ch}p{margin:0 0 12px}ul,ol{padding-left:22px;margin:0 0 12px}li{margin-bottom:5px}
+nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;margin-top:18px}a{color:inherit}nav a{flex:none;padding:8px 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(24px,5vw,72px);align-items:start}
+.pick{display:grid;gap:6px;margin:18px 0}.pick button{font:inherit;text-align:left;color:inherit;background:none;border:1.5px solid var(--line);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}button:focus-visible,a:focus-visible{outline:3px solid #4c9bff;outline-offset:2px}
+#why{min-height:7.5em}
+b.t{font-size:13px;border:1.5px solid currentColor;border-radius:4px;padding:0 5px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:9px 14px 9px 0}th{font-size:14px;color:var(--soft)}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px;margin:22px 0}figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:288px}
+.pics .ph{zoom:.8}.wide{zoom:.72}.pics.sl{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+/* The sketch. Measures in dp: 1 px = 1 dp at 360 x 800. */
+.ph{width:360px;height:800px;background:#000;color:#f3f5f8;display:flex;flex-direction:column;overflow:hidden;border-radius:18px;outline:1px solid #555;font:13px/1.2 Roboto,system-ui,sans-serif;position:relative}
+.ic{height:52px;display:flex;justify-content:space-around;align-items:center}.ic svg{width:28px;height:28px}
+svg.s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar{height:60px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#15181d}.bar.on{background:#d3231a}.bar b{font:900 27px/1 Roboto,system-ui;font-variant-numeric:tabular-nums}.bar i{font-style:normal;margin-left:auto;text-align:right;font-weight:700}.bar small{font-size:12px;font-weight:400;display:block}
+.bar .miss{background:#ffc52e;color:#000;border-radius:5px;padding:3px 7px;font-weight:900;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px 4px 0;height:80px;flex:none}
+.tile{background:#15181d;border:1.5px solid #3a414c;border-radius:6px;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px}
+.tile div{display:flex;justify-content:space-between;align-items:center}.tile b{font:900 17px/1 Roboto,system-ui}.tile em{font:700 12px/1.1 Roboto,system-ui}
+.tile u{display:block;height:6px;background:#000;text-decoration:none}.tile u s{display:block;height:6px;background:#35b558}
+.rolling{background:#d3231a;border-color:#d3231a}.starting{border:1.5px dashed #fff}.failed{background:#ffc52e;border-color:#ffc52e;color:#000}.lost{opacity:1;border-color:#ff4438;color:#ffb0aa}.maybe{border-color:#ff4438;background:repeating-linear-gradient(135deg,#5e0f0b 0 7px,#15181d 7px 14px)}
+.ch{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:4px;position:relative}.st{background:#15181d;border-radius:6px;padding:3px;display:flex;flex-direction:column;gap:5px;text-align:center;font-size:11px}
+.st b{border-radius:3px;color:#000;font:900 18px/24px Roboto,system-ui}.st .f{flex:1;display:flex;justify-content:center;gap:9px;position:relative}.st .f i{width:3px;background:#3a414c;position:relative}.st .f i::after{content:"";position:absolute;left:-8px;width:19px;height:11px;border-radius:3px;background:#dde2e9;top:var(--y)}.st .f u{width:7px;background:linear-gradient(to top,#35b558 var(--m),#000 var(--m))}
+.st span{border:1px solid #3a414c;border-radius:4px;font-weight:900;color:#9aa3af;line-height:17px}.st span.r{background:#f0483e;color:#000}
+.gone .st{opacity:.35}.gone::after{content:"No contact with F8n.\A It may still be recording.\A A, B and C are not affected.";white-space:pre;position:absolute;inset:4px;background:#c0000066;display:grid;place-items:center;text-align:center;font:700 16px/1.5 Roboto,system-ui}
+.mk{height:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:3px 6px}.mk span{border:1px solid #3a414c;border-radius:8px;background:#15181d;display:grid;place-items:center;font-weight:700;text-align:center}
+.tr{height:232px;background:#060708;display:flex;justify-content:space-between;padding:30px 30px 0;gap:8px}.tr>*{width:72px;height:72px;display:grid;place-items:center;align-content:center;flex:none;font:900 20px/1.1 Roboto,system-ui}.rec{border-radius:50%;background:#e5281e}.rec.off{background:none;border:3px solid #5e1a16;color:#9a5a54}.rec.wait{box-shadow:0 0 0 5px #fff}.stop{border-radius:6px;background:#e9edf2;color:#000}.stop.off{background:none;border:2px solid #4a5059;color:#8b929c}.stop small{font:italic 500 11px Roboto,system-ui}.tr p{width:auto;flex:1;margin:0;font:700 14px/1.3 Roboto,system-ui;text-align:center;color:#ffc52e}.tr p.calm{color:#fff}
+.in{height:52px;display:flex;justify-content:space-around;align-items:center;color:#8b929c;font-size:16px;background:#000}.in svg{width:20px;height:20px;vertical-align:-4px}
+.pan{flex:1;margin:4px;background:#15181d;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px;overflow:hidden;font-size:14px}.pan h4{margin:0;font-size:18px;display:flex;justify-content:space-between}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.btn{border:1.5px solid #6b7480;border-radius:8px;min-height:48px;padding:6px 10px;display:grid;place-items:center;flex:1;text-align:center;font-weight:700}.btn.sel{border:3px solid #f3f5f8}.pan p{margin:0;color:#aab2bd}
+.pk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.pk span{height:48px;border-radius:8px;display:grid;place-items:center;font:900 20px Roboto,system-ui;color:#000}.pk span.x{background:#15181d;border:2px solid #f3f5f8;color:#f3f5f8}
+.slate{width:740px;height:340px;background:#000;color:#fff;border-radius:16px;outline:1px solid #555;display:grid;grid-template-columns:64px 1fr 170px;gap:14px;padding:34px 12px;position:relative;font:16px Roboto,system-ui;overflow:hidden}.slate::before,.slate::after{content:"";position:absolute;left:0;right:0;height:24px;background:repeating-linear-gradient(120deg,#fff 0 26px,#000 26px 52px)}.slate::before{top:0}.slate::after{bottom:0}
+.slate .bk{border:1.5px solid #fff;border-radius:6px;height:48px;display:grid;place-items:center;font-size:14px}.slate .cl{background:#fff;color:#000;border-radius:10px;display:grid;place-items:center;font:900 38px Roboto,system-ui}.slate .tc{font:900 68px/1.1 Roboto,system-ui;font-variant-numeric:tabular-nums;margin:22px 0 14px}.slate .ok,.slate .no{display:inline-block;padding:6px 14px;border-radius:6px;font:900 24px Roboto,system-ui}.slate .ok{background:#d3231a}.slate .no{border:3px solid #fff}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}#live{justify-self:center;order:-1}.top>div:first-child{display:contents}.top .pick,.top #why{order:0}}
+@media(max-width:780px){.wide{zoom:.45}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+@media print{nav,.pick{display:none}body{background:#fff}.ph,.slate,figure,tr{break-inside:avoid}h2,h3{break-after:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.top{grid-template-columns:minmax(0,1fr) 300px}.top .ph{zoom:.8}}
+</style></head><body>
+
+<header class="band"><div class="top"><div>
+<h1>Several recorders, one REC button</h1>
+<p>From version 0.8.0, Liuku controls a main recorder (Zoom F8n Pro, or F6) together with up to three more. They are meant to be small one-channel recorders worn by the actors (Zoom F2-BT), which can only be simulated so far. The screens are built as in these sketches, as an experiment before field testing. This spec says what they must show and do. The look is yours.</p>
+<p><b>The one thing to solve:</b> in one second, at arm's length, the user must know whether <b>every</b> recorder is recording, and if not, <b>which one</b>.</p>
+<div class="pick" id="pick" role="group" aria-label="Situation"></div><p id="why" aria-live="polite"></p></div><div id="live"></div></div>
+<nav><a href="#rules">Rules</a><a href="#screens">Screens</a><a href="#states">States</a><a href="#texts">Texts</a><a href="#questions">Questions</a><a href="#deliver">Deliver</a></nav></header>
+
+<section class="band zone"><h2>Before you start</h2>
+<p>This adds to the design brief, <code>BRIEF.md</code> version 13, which still applies: rules R-01 to R-09, three themes, sizes and words. Draft 1, 2027-01-01.</p>
+<ul><li><b>The sketches are wireframes.</b> They show content and order, to scale at 360 x 800 dp. They are not a proposal for the look. All names and values are made up.</li>
+<li><b>Nothing here is in the app yet.</b> The logic behind it is built and tested with pretend recorders only. No F2-BT has been connected. Level, battery and time left are what Zoom says its own app shows; any of them may turn out not to be available. So every value needs an "unknown" look (<b>–</b>).</li>
+<li><b>With one recorder, nothing changes.</b> The recorder row is not shown, and every screen looks as it does today.</li></ul>
+<p><b class="t">FIXED</b> decided by the product owner. <b class="t">SUGGESTED</b> a default with a reason; you may do better. <b class="t">FREE</b> yours.</p></section>
+
+<section class="band" id="rules"><h2>What is decided, and why</h2>
+<table class="stack"><thead><tr><th>Rule</th><th>Status</th><th>Why, and what it means for you</th></tr></thead><tbody>
+<tr><td>One REC starts all. Each recorder is confirmed separately</td><td><b class="t">FIXED</b></td><td>A recorder is shown as recording only when that recorder has said so itself. Never "all" because the button was pressed.</td></tr>
+<tr><td>Losing one recorder affects only that one</td><td><b class="t">FIXED</b></td><td>REC and STOP go on working for the others. Only the lost one is marked, with "may be recording" if it was recording when last heard.</td></tr>
+<tr><td>REC is never repeated or sent late</td><td><b class="t">FIXED</b></td><td>On some recorders a second REC may mean stop. If one does not start, the user decides, so the way to start just that one must be easy to find.</td></tr>
+<tr><td>Main recorder first, then the others</td><td><b class="t">SUGGESTED</b></td><td>Recorders turn red one after another. How long this takes has not been measured on real recorders. The app gives each step 1.5 seconds, so up to about 3 seconds if one does not answer. Make waiting calm, and failure impossible to miss.</td></tr>
+<tr><td>Small recorders are called A, B, C</td><td><b class="t">SUGGESTED</b></td><td>Numbers 1–8 belong to the main recorder's channels and the physical faders. A letter belongs to one recorder and stays with it from day to day, so it can be taped on it.</td></tr>
+<tr><td>Fixed places</td><td><b class="t">FIXED</b></td><td>Main first, then A, B, C. Nothing is sorted, hidden or moved because something happened (R-04). An absent recorder keeps its place.</td></tr>
+<tr><td>Each recorder follows REC, or rolls continuously</td><td><b class="t">SUGGESTED</b></td><td>An actor's recorder can be left running all day. REC then only notes where the take begins in it, and STOP does not stop it.</td></tr>
+<tr><td>Nothing else can be set on an F2-BT</td><td><b class="t">FIXED</b></td><td>No fader, pan, arming, PFL or gain. Do not draw them. The app never formats a card.</td></tr>
+</tbody></table></section>
+
+<section class="band zone" id="screens"><h2>Screens</h2>
+<h3>M-01 Main screen with a recorder row</h3>
+<p>A new row, 80 dp high, between the recording bar and the channels. It takes its height from the channel area, so the strips get shorter. All eight channels stay.</p>
+<table class="stack"><thead><tr><th>Part</th><th>Must show</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Recorder tile (new, C-16)</td><td>Name or letter; state; level; battery; time left on the card</td><td>About 86 x 76 dp with four recorders. State is most important, then the letter, then the level. Battery and time left use the five warning steps of the brief. The whole tile is one button and opens M-02.</td></tr>
+<tr><td>Recording bar (C-02)</td><td>Elapsed time, take, and the count: "3 of 4 rolling"</td><td>Four looks that cannot be confused: none, some, all, and a recorder missing. Elapsed time is the main recorder's. The count includes those that roll continuously.</td></tr>
+<tr><td>Between REC and STOP (C-06)</td><td>What is wrong, and which recorder</td><td>Text only, not touchable, as today. If several things are wrong, the one that loses sound comes first.</td></tr>
+<tr><td>REC and STOP</td><td>As today</td><td>STOP works as soon as one recorder may be rolling. If none started, REC is ready again.</td></tr>
+<tr><td>Information row (C-07)</td><td>The main recorder, the mixer and the phone, as today</td><td>The small recorders' battery and card are in their tiles.</td></tr></tbody></table>
+<p>Design it for <b>2, 3 and 4 recorders</b>. How many a phone can hold at once has not been tested, so also say what would happen with 5 or 6. Also landscape (780 x 360), where height is scarcest, and tablet.</p>
+<div class="pics" id="p1"></div>
+
+<h3>M-02 One recorder</h3>
+<p>Opens with a tap on a tile and takes the place of the channels, like S-04 Large channel. REC, STOP and the recorder row stay visible.</p>
+<ul><li>Letter, actor or place ("Anna"), model, and the state in words.</li><li>A large level meter. This is also how the user finds out which recorder is which: tap the microphone and see what moves.</li><li>Battery, time left, elapsed time, contact.</li><li><b>Start only this</b>, one tap. <b>Stop only this</b>, press and hold as for STOP. Each is unavailable when the state is unknown.</li><li><b>Follows REC</b> or <b>Rolls continuously</b>. Locked during a take.</li><li>Change name, change letter, remove from this session. Not during a take.</li></ul>
+<p>For the main recorder, the same screen without Follows REC and letter.</p>
+
+<h3>M-03 Add recorders</h3>
+<p>Continues S-15 Finding the recorder. The main recorder is chosen first, then "Add a recorder". Used each morning, outdoors, in a hurry.</p>
+<ul><li>A list of the recorders in this session, each with its state: connected, connecting, not found.</li><li>Recorders found nearby but not added. Several may have the same name, so the signal strength helps, and the letter is given when one is added.</li><li>Yesterday's recorders connect without asking. One that is missing keeps its place and says "Not found", with Try again. The user can start working without it.</li></ul>
+
+<h3>M-04 Disturbances and takes</h3>
+<ul><li><b>Channel picker (S-09):</b> 1–4 and 5–8 stay as they are. A third row has A, B and C, because clothes rustle on an actor's recorder too. A, B and C need a look on the timeline that is not one of the eight channel colours.</li><li><b>Take list (S-10):</b> each take says which recorders have it: recorded, missing, or contact lost during the take. For one that rolls continuously, it gives the place in its own recording, such as "C from 0:42:10".</li></ul>
+<div class="pics" id="p2"></div>
+
+<h3>M-05 Slate</h3>
+<p>The slate (S-12) has a REC sign today. With several recorders it must tell the person holding it whether <b>all</b> are rolling before they clap. The clap is used afterwards to match files from recorders without timecode, so a clap before all are rolling is worth little.</p>
+<ul><li>"All rolling" only when every recorder has confirmed. Otherwise the count, with a clearly different shape, not only another colour.</li><li>Pure black and white with at most one colour, readable through a camera. No blinking. CLAP always works.</li></ul>
+<div class="pics sl" id="p3"></div></section>
+
+<section class="band" id="states"><h2>States of a recorder tile</h2>
+<p>Seven states, in black, white and red themes, and in greyscale. Shape and word must be enough without colour (R-06).</p>
+<table class="stack"><thead><tr><th>State</th><th>Means</th><th>Needs from the design</th></tr></thead><tbody>
+<tr><td>Ready</td><td>In contact, standing still</td><td>Calm</td></tr>
+<tr><td>Starting, or stopping</td><td>The command is sent, or waits for its turn. Not confirmed</td><td>Clearly not recording yet. No animation that looks like success</td></tr>
+<tr><td>Recording</td><td>The recorder has confirmed it</td><td>The strongest positive state</td></tr>
+<tr><td>Not started</td><td>REC was sent once and nothing happened</td><td>The loudest state. Invites a tap</td></tr>
+<tr><td>Did not stop</td><td>STOP was sent, and it still records</td><td>Recording, with a warning. Less urgent: no sound is lost</td></tr>
+<tr><td>No contact</td><td>State unknown. It was not recording when last heard</td><td>No live values: <b>–</b> and an empty meter</td></tr>
+<tr><td>May be recording</td><td>No contact, but it was recording when last heard</td><td>Different from both Recording and No contact. It does not count as rolling</td></tr></tbody></table>
+<p><b>Also needed on top of a state:</b> rolls continuously (a small sign); battery and card warnings; weak contact; selected, when M-02 is open; pressed.</p>
+<h3>Vibration</h3><p><b class="t">SUGGESTED</b> One short vibration when all are rolling, two when one has not started. No sounds, as on the rest of the app.</p></section>
+
+<section class="band zone" id="texts"><h2>Texts</h2><p>Drafts. The app has English and Swedish. Tile texts must fit on about 74 dp, in one line.</p>
+<table><thead><tr><th>Where</th><th>English</th><th>Swedish</th></tr></thead><tbody id="tx"></tbody></table></section>
+
+<section class="band" id="questions"><h2>Questions</h2>
+<h3>For you</h3><ul><li>At 360 x 800 the recorder row leaves about 256 dp for panels. The channel picker with a third row and the list of recorders do not fit in that. Should they cover the recorder row or the mark buttons, or scroll? REC, STOP and the count must stay visible.</li><li>Is a row of tiles the best form? It is 80 dp that the channels lose. An alternative must still show every recorder's state at all times.</li><li>Red already means recording, armed, high level, warning and channel 1 (P-02 in the brief). Four red tiles make this worse. How do you solve it?</li><li>How does "3 of 4" stay visible through a take of several minutes without becoming tiring?</li></ul>
+<h3>Decided by the product owner, 1 January 2027</h3>
+<ul><li><b class="t">FIXED</b> If the main recorder does not start but the others do, the bar is red and says "3 of 4" in yellow.</li><li><b class="t">FIXED</b> At most four recorders, until something else is decided.</li><li><b class="t">FIXED</b> The sign on the slate is in Liuku only. In Samtaka it is on hold.</li></ul></section>
+
+<section class="band zone" id="deliver"><h2>What to deliver</h2>
+<ol><li><b>First:</b> M-01 in the black theme at 360 x 800, in two directions, for four situations: ready, all rolling, one not started, one without contact.</li><li><b>Then</b> the recorder tile (C-16) with all states and signs, in three themes, and the recording bar.</li><li><b>Last:</b> M-02 to M-05, landscape, tablet, and two and three recorders.</li></ol>
+<h3>Check before you deliver</h3><ul><li>"All rolling" and "one missing" can be told apart in one second at two metres, also in greyscale and in the red theme.</li><li>The user can name the missing recorder without reading a sentence.</li><li>"May be recording" is not mistaken for recording.</li><li>REC and STOP have their 30 dp of empty space, and nothing in the lowest 52 dp reacts to touch.</li><li>Every touch area is at least 48 x 48 dp, and Swedish texts fit.</li></ul>
+<p>File formats are in section 16 of the brief. All drawings must be original: nothing from Zoom's apps.</p></section>
+
+<script>{
+const $=i=>document.getElementById(i), svg=d=>`<svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
+const col=['#E24B4A','#EF7F1A','#E8C020','#639922','#17B0A8','#378ADD','#6A5FD0','#D4537E'], names=['Boom','Lav Erik','Lav Mia','Plant','Plant 2','Amb','–','–']
+const icons=['M7 9a5 5 0 0 1 10 0c0 4-4 4-4 8a3 3 0 0 1-5 1','M5 4h9l4 4v12H5zM8 10h6M8 14h4','M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16','M5 10v4h3l4 4V6l-4 4zM16 9a4 4 0 0 1 0 6','M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 3v3M12 18v3M3 12h3M18 12h3','M4 10h16v10H4zM4 9l15-4']
+const word={ready:['Ready','○'],starting:['Starting','◌'],stopping:['Stopping','◌'],rolling:['REC','●'],failed:['No start','!'],nostop:['REC, no stop','!'],lost:['No contact','?'],maybe:['Maybe REC','?']}
+const who=['F8n','A','B','C'], lv=[62,45,70,30], bat=['82 %','90 %','71 %','24 %'], left=['12 h','9 h','9 h','7 h']
+const tile=(s,i,loop)=>{const no=s=='lost'||s=='maybe',c=s=='stopping'?'starting':s=='nostop'?'rolling':s
+ return `<div class="tile ${c}"><div><b>${who[i]}</b><b>${loop?'∞ ':''}${word[s][1]}</b></div><em>${word[s][0]}</em><u><s style="width:${no?0:lv[i]}%"></s></u><div><span>${no?'–':bat[i]}</span><span>${no?'–':left[i]}</span></div></div>`}
+const strips=gone=>`<div class="ch ${gone?'gone':''}">${col.map((c,i)=>`<div class="st"><b style="background:${c}">${i+1}</b>${names[i].split(' ')[0]}<div class="f"><i style="--y:${[20,30,35,28,45,50,90,90][i]}%"></i><u style="--m:${gone?0:[30,22,64,58,18,12,0,0][i]}%"></u></div><span class="${i<5?'r':''}">R</span><span>PFL</span></div>`).join('')}</div>`
+const S=[
+ {n:'Ready',t:['ready','ready','ready','ready'],w:'All four are in contact and standing still. C has 24 % battery, which is a warning of step 2 in the brief.'},
+ {n:'REC pressed',t:['rolling','starting','starting','starting'],on:1,time:'0:00:00',c:'1 of 4',miss:0,rec:'wait',m:'Starting A, B, C…',calm:1,w:'The main recorder has confirmed. The others are waiting. This is normally short, but it must never look like "all rolling".'},
+ {n:'All rolling',t:['rolling','rolling','rolling','rolling'],on:1,time:'0:01:24',c:'All 4 rolling',w:'The goal of every take. The user looks for one second and says "speed".'},
+ {n:'One did not start',t:['rolling','failed','rolling','rolling'],on:1,time:'0:00:04',c:'3 of 4',miss:1,m:'A did not start. Tap A to try again.',w:'The most important situation. The take is running, and Anna has no sound. The user must see that it is A, and reach "Start only this" in two taps.'},
+ {n:'Contact lost with one',t:['rolling','rolling','maybe','rolling'],on:1,time:'0:03:10',c:'3 of 4',miss:1,m:'No contact with B. It may still be recording.',w:'The actor with B has walked away. The recorder most likely goes on. Everything else works as usual.'},
+ {n:'Contact lost with the main recorder',t:['maybe','rolling','rolling','rolling'],on:1,time:'–:––:––',c:'3 of 4',miss:1,gone:1,m:'STOP works for A, B, C',w:'The channels are toned down and tinted as in S-03, but the recorder row, REC and STOP stay alive for A, B and C.'},
+ {n:'Nobody started',t:['failed','failed','failed','failed'],time:'0:00:00',c:'0 of 4',miss:1,m:'REC not confirmed',w:'The bar does not turn red. REC is ready again, but the app never presses it by itself.'},
+ {n:'One rolls continuously',t:['ready','ready','ready','rolling'],loop:3,time:'0:00:00',c:'No take',sub:'C rolls all the time',w:'Between takes. C is recording, but no take is open. The bar must not say that a take is being recorded.'},
+ {n:'One did not stop',t:['ready','ready','nostop','ready'],on:1,time:'0:02:51',c:'1 of 4',miss:1,m:'B did not stop',w:'STOP was held, and three have confirmed. B still records. STOP can be held again.'}]
+const icon=`<div class="ic">${icons.map(svg).join('')}</div>`, info=`<div class="in"><span>12:34 h</span>${svg('M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 8h4')}${svg('M7 8l10 8-5 4V4l5 4-10 8')}<span>82 %</span><span>64 %</span></div>`
+const phone=(s,mid)=>{const stop=s.on,off=s.on
+ return `<div class="ph" role="img" aria-label="Sketch: ${s.n}">${icon}<div class="bar ${s.on?'on':''}"><b>${s.time||'0:00:00'}</b><span>${s.on?'<b style="font-size:14px">REC</b>':'Stopped'}<small>12A Take 4</small></span><i>${s.c?`<span class="${s.miss?'miss':''}">${s.c}</span>`:'4 ready'}${s.sub?`<small>${s.sub}</small>`:''}</i></div>
+ <div class="tiles">${s.t.map((x,i)=>tile(x,i,s.loop===i)).join('')}</div>${mid||strips(s.gone)}<div class="mk"><span>Circle</span><span>NG</span><span>Room tone</span><span style="opacity:${s.on?.35:1}">False take</span></div>
+ <div class="tr"><div class="rec ${off?(s.rec||'off'):''}">REC</div><p class="${s.calm?'calm':''}">${s.m||''}</p><div class="stop ${stop?'':'off'}">STOP${stop?'<small>hold for 1s</small>':''}</div></div>${info}</div>`}
+const show=i=>{$('live').innerHTML=phone(S[i]);$('why').textContent=S[i].w;[...$('pick').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j))}
+$('pick').innerHTML=S.map((s,i)=>`<button type="button" id="s${i}">${s.n}</button>`).join('');[...$('pick').children].forEach((b,i)=>b.onclick=()=>show(i));show(3)
+const fig=(h,c)=>`<figure>${h}<figcaption>${c}</figcaption></figure>`
+$('p1').innerHTML=S.map(s=>fig(phone(s),`<b>${s.n}.</b> ${s.w}`)).join('')
+const one=`<div class="pan"><h4><span>A · Anna</span><span>✕</span></h4><p>F2-BT. Did not start.</p><u style="display:block;height:20px;background:#000"><s style="display:block;height:20px;width:45%;background:#35b558"></s></u><div class="row"><span>Battery 90 %</span><span>Left 9 h</span><span>Contact good</span></div><div class="row"><span class="btn">Start only this</span><span class="btn" style="opacity:.4">Stop only this</span></div><div class="row"><span class="btn sel">Follows REC</span><span class="btn">Rolls continuously</span></div><p>Locked during a take.</p></div>`
+const add=`<div class="pan"><h4>Recorders</h4>${[['F8n Pro','Main. Connected'],['A · Anna','Connected'],['B · Erik','Not found. Try again']].map(r=>`<div class="row btn" style="flex:none;display:flex"><span>${r[0]}</span><span style="font-weight:400">${r[1]}</span></div>`).join('')}<p>Found nearby</p><div class="row btn" style="flex:none;display:flex"><span>F2-BT, strong signal</span><span>Add as C</span></div></div>`
+const pick=`<div class="pan"><h4>Which channels?</h4><div class="pk">${col.map((c,i)=>`<span style="background:${c};opacity:${i<5?1:.35}">${i+1}</span>`).join('')}<span class="x">A</span><span class="x">B</span><span class="x">C</span></div><span class="btn" style="flex:none">OK</span></div>`
+const takes=`<div class="pan"><h4>Takes</h4>${[['12A Take 4','F8n ● &nbsp; A missing &nbsp; B ● &nbsp; C from 0:42:10'],['12A Take 3','F8n ● &nbsp; A ● &nbsp; B contact lost &nbsp; C from 0:36:02'],['12A Take 2','F8n ● &nbsp; A ● &nbsp; B ● &nbsp; C from 0:31:47']].map(r=>`<div><b>${r[0]}</b><p>${r[1]}</p></div>`).join('')}</div>`
+const calm=S[0], addS={...calm,t:['ready','ready','lost'],c:'2 of 3 ready',n:'Add recorders'}
+$('p2').innerHTML=fig(phone({...S[3],n:'One recorder'},one),'<b>M-02.</b> A has not started. The button to start it is the first thing to find.')+fig(phone(addS,add),'<b>M-03.</b> Three known recorders, one not found, and a new one further down. <b>Does not fit</b> at this size.')+fig(phone({...calm,n:'Channel picker'},pick),'<b>M-04.</b> Channel picker with a third row. <b>Does not fit</b> at this size.')+fig(phone({...calm,t:['ready','ready','ready','rolling'],loop:3,c:'No take',n:'Take list'},takes),'<b>M-04.</b> Take list. C rolls continuously.')
+const slate=ok=>`<div class="slate wide" role="img" aria-label="Sketch: slate"><div><div class="bk">BACK</div></div><div>Scene 12A &nbsp; Take 4 &nbsp; 25 fps<div class="tc">10:24:07:12</div>${ok?'<span class="ok">● ALL 4 ROLLING</span>':'<span class="no">3 of 4 &nbsp; A missing</span>'}</div><div class="cl">CLAP</div></div>`
+$('p3').innerHTML=fig(slate(1),'<b>All rolling.</b> Time to clap.')+fig(slate(0),'<b>One is missing.</b> CLAP still works, but the person holding the slate should wait.')
+$('tx').innerHTML=[['Tile','Ready','Redo'],['Tile','Starting / Stopping','Startar / Stoppar'],['Tile','REC','REC'],['Tile','No start','Ej startad'],['Tile','REC, no stop','REC, ej stopp'],['Tile','No contact','Ej kontakt'],['Tile','Maybe REC','Kanske REC'],['Bar','All 4 rolling','Alla 4 spelar in'],['Bar','3 of 4','3 av 4'],['Bar','No take','Ingen tagning'],['Message','A did not start. Tap A to try again.','A startade inte. Tryck på A för att försöka igen.'],['Message','No contact with B. It may still be recording.','Ingen kontakt med B. Den kan fortfarande spela in.'],['Message','B did not stop','B stoppade inte'],['M-02','Start only this / Stop only this','Starta bara denna / Stoppa bara denna'],['M-02','Follows REC / Rolls continuously','Följer REC / Spelar in hela tiden'],['M-03','Add a recorder','Lägg till en inspelare'],['Slate','ALL 4 ROLLING','ALLA 4 SPELAR IN']].map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')
+}</script></body></html>

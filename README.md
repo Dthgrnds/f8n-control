@@ -12,7 +12,7 @@
 
 > **Test version:** Liuku controls a real F8n Pro over Bluetooth, tried on one recorder so far. The F6 is new and has not been tried on a real one yet. Tested phones: Google Pixel 8 Pro, Samsung Galaxy S22 5G and S9. **Try it on a spare card before you use it on a job.**
 
-> The download is version 0.7.2. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
+> The download is version 0.8.0. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
 >
 > **From 0.5.0 the app is signed with its own permanent key.** Uninstall an older version first, as Android does not update across the change. Share the sound report before that: marks and notes in the phone are lost. This happens only once.
 
@@ -21,6 +21,12 @@
 | ![Ready](docs/images/liuku-row-black.png) | ![Recording](docs/images/liuku-recording.png) | ![White theme](docs/images/liuku-grid-white.png) | ![Red theme](docs/images/liuku-row-red.png) |
 
 **Do you have a Zoom H2essential, H4essential, H5studio, H6essential or H6studio with a BTA-1?** [Help us support it](docs/TESTERS.md). The first step takes five minutes.
+
+### Several recorders (experimental)
+
+<img src="docs/images/liuku-several.png" width="250" alt="Four recorders, three recording and one that did not start">
+
+One REC starts all recorders, each is confirmed on its own, and the app shows which one is missing. It has not been tried on real recorders together, so always check the recorders themselves. Try it without a recorder: tap **Try without a recorder**, then the gear and **Add or change recorders**.
 
 ## Install
 
@@ -46,6 +52,7 @@ You can also compare two versions.
 | Notes, NG, Room tone, disturbances on a timeline, sound report (CSV) | New in 0.4.0; kept in the phone |
 | Tells when there is a newer version, when asked, or once a day if you say yes | From 0.6.2 it asks first. Only reads a version number from liuku.app; sends nothing about you |
 | 48 V phantom power | Shown. The recorder lets no app change it |
+| Several recorders with one REC button, at most four (F8n Pro, and F6 with BTA-1) | **Experimental**, new in 0.8.0, available before field testing: not yet tried on real recorders together. The Zoom F2-BT cannot be connected yet, only simulated |
 | Zoom F6 with BTA-1, 6 channels | New in 0.4.0; not yet tried on a real F6 |
 | Circle, False take | Only on the simulated recorder |
 | Black, white and red themes; phone, tablet, landscape | Works |

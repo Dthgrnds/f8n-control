@@ -1,9 +1,9 @@
 {
-  "versionCode": 23,
-  "version": "0.7.2",
+  "versionCode": 24,
+  "version": "0.8.0",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "The app starts in English. Choose another language in the settings.",
-    "sv": "Appen börjar på engelska. Välj svenska i inställningarna (kugghjulet, Language)."
+    "en": "Experimental: several recorders with one REC button, before field testing. Always check the recorders themselves.",
+    "sv": "Experimentellt: flera inspelare med en REC-knapp, före fälttest. Titta alltid på inspelarna själva."
   }
 }

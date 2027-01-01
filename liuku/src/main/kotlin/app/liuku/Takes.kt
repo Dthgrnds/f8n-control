@@ -83,7 +83,7 @@ fun Disturbances(m: UiModel) = Box(Modifier.fillMaxSize()) {
 
 @Composable
 private fun Chips(channels: Set<Int>) = Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-    channels.sorted().forEach { Text("$it", Modifier.size(18.dp).background(C.channel(it), RoundedCornerShape(4.dp)), Color.Black, 12.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, lineHeight = 18.sp) }
+    channels.sorted().forEach { Text(Mate.name(it), Modifier.size(18.dp).background(C.channel(it), RoundedCornerShape(4.dp)), Color.Black, 12.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, lineHeight = 18.sp) }
 }
 
 @Composable
@@ -123,7 +123,7 @@ private fun Timeline(m: UiModel, t: Take) {
     var draft by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     val latest by rememberUpdatedState(shown)
     val (a, b) = held ?: shown
-    val c = C; val colours = (1..8).map { C.channel(it) }
+    val c = C; val colours = (1..Mate.FIRST + 2).map { C.channel(it) }
     Column {
         Canvas(Modifier.fillMaxWidth().height(if (m.sideways) 66.dp else 96.dp).clip(RoundedCornerShape(6.dp)).background(C.panel).semantics { contentDescription = label }
             .pointerInput(t.id) {
@@ -170,10 +170,11 @@ private fun Timeline(m: UiModel, t: Take) {
 private fun Picker(m: UiModel, t: Take, d: Disturbance) {
     val spots = remember { mutableStateMapOf<Int, Rect>() }
     val now by rememberUpdatedState(d.channels)
+    val low = m.several; val gap = if (low) 8.dp else 12.dp // the recorder row takes room
     fun set(n: Int, on: Boolean) = m.change(d.id) { it.copy(channels = if (on) it.channels + n else it.channels - n) }
     Box(Modifier.fillMaxSize().background(Color(0xBB000000)).clickable(remember { MutableInteractionSource() }, null) { m.closePicker() }, Alignment.Center) {
         // Gaps and greyed channels neither choose nor close.
-        Column(Modifier.padding(8.dp).widthIn(max = 380.dp).background(C.bg, RoundedCornerShape(14.dp)).border(1.dp, C.line, RoundedCornerShape(14.dp)).pointerInput(Unit) { detectTapGestures {} }.padding(14.dp), Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(8.dp).widthIn(max = 380.dp).background(C.bg, RoundedCornerShape(14.dp)).border(1.dp, C.line, RoundedCornerShape(14.dp)).pointerInput(Unit) { detectTapGestures {} }.padding(if (low) 10.dp else 14.dp), Arrangement.spacedBy(gap)) {
             Column(Modifier.pointerInput(t.id, d.id) {
                 // A finger may slide over several; the first one decides whether they are chosen or removed.
                 awaitEachGesture {
@@ -183,18 +184,20 @@ private fun Picker(m: UiModel, t: Take, d: Disturbance) {
                     val on = first !in now; down.consume(); set(first, on)
                     while (true) { val p = awaitPointerEvent().changes.find { it.id == down.id } ?: break; if (!p.pressed) { p.consume(); break }; under(p.position)?.let { if ((it in now) != on) set(it, on) }; p.consume() }
                 }
-            }, Arrangement.spacedBy(12.dp)) {
-                (1..m.view.recorder.channels.size).let { it.chunked(if (it.last <= 6) 3 else 4) }.forEach { list -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { list.forEach { n ->
-                    val can = n in t.armed; val on = n in d.channels; val label = stringResource(R.string.channel, n)
-                    Column(Modifier.weight(1f).height(64.dp).onGloballyPositioned { p -> p.parentLayoutCoordinates?.parentLayoutCoordinates?.let { spots[n] = it.localBoundingBoxOf(p) } }.clip(RoundedCornerShape(10.dp)).background(if (on) C.channel(n) else Color.Transparent).border(3.dp, if (on) C.channel(n) else C.line, RoundedCornerShape(10.dp)).alpha(if (can) 1f else .4f)
+            }, Arrangement.spacedBy(gap)) {
+                // The small recorders below, in their own row.
+                val small = (1..Mate.LABELS.size).map { Mate.FIRST - 1 + it }.filter { it in t.armed || it in d.channels }
+                ((1..m.view.recorder.channels.size).let { it.chunked(if (it.last <= 6) 3 else 4) } + listOf(small).filter { it.isNotEmpty() }).forEach { list -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { list.forEach { n ->
+                    val can = n in t.armed; val on = n in d.channels; val label = if (n >= Mate.FIRST) stringResource(R.string.mate_label, Mate.name(n)) else stringResource(R.string.channel, n)
+                    Column(Modifier.weight(1f).height(if (low) 48.dp else 64.dp).onGloballyPositioned { p -> p.parentLayoutCoordinates?.parentLayoutCoordinates?.let { spots[n] = it.localBoundingBoxOf(p) } }.clip(RoundedCornerShape(10.dp)).background(if (on) C.channel(n) else Color.Transparent).border(3.dp, if (on) C.channel(n) else C.line, RoundedCornerShape(10.dp)).alpha(if (can) 1f else .4f)
                         .semantics(mergeDescendants = true) { contentDescription = label; selected = on; role = Role.Checkbox; if (can) onClick { set(n, n !in now); true } else disabled() }, Arrangement.Center, Alignment.CenterHorizontally) {
-                        Text("$n", color = if (on) Color.Black else C.ink, fontSize = 23.sp, lineHeight = 25.sp, fontWeight = FontWeight.Black)
+                        Text(Mate.name(n), color = if (on) (if (n >= Mate.FIRST) C.bg else Color.Black) else C.ink, fontSize = 23.sp, lineHeight = 25.sp, fontWeight = FontWeight.Black)
                         if (!can) Text(stringResource(R.string.not_armed), color = C.ink, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, softWrap = false)
                     }
                 } } }
             }
             val ok = stringResource(R.string.ok)
-            Box(Modifier.fillMaxWidth().height(50.dp).background(C.ink, RoundedCornerShape(10.dp)).press(label = ok) { m.closePicker() }, Alignment.Center) { Text(ok, color = C.bg, fontSize = 18.sp, fontWeight = FontWeight.Black) }
+            Box(Modifier.fillMaxWidth().height(if (low) 48.dp else 50.dp).background(C.ink, RoundedCornerShape(10.dp)).press(label = ok) { m.closePicker() }, Alignment.Center) { Text(ok, color = C.bg, fontSize = 18.sp, fontWeight = FontWeight.Black) }
         }
     }
 }
@@ -231,6 +234,7 @@ private fun TakeRow(t: Take, onClick: () -> Unit) = Column(Modifier.fillMaxWidth
         if (NoteMark.ROOM_TONE in t.marks) Sign(Glyph.QUIET, C.ink, 18.dp, stringResource(R.string.room_tone))
         if (t.falseTake) Sign(Glyph.FALSE_TAKE, C.ink, 18.dp, stringResource(R.string.false_take))
     }
+    if (t.parts.isNotEmpty()) Text(t.parts.map { partText(it) }.joinToString("   "), color = C.ink, fontSize = 13.sp)
     if (t.text.isNotBlank()) Text(t.text, color = C.ink, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     val more = listOfNotNull(Report.clockOf(t.length), t.disturbances.size.takeIf { it > 0 }?.let { stringResource(R.string.disturbance_count, it) }, t.claps.lastOrNull()?.let { stringResource(R.string.clap_at, it) })
     Text(more.joinToString("   "), color = C.dim, fontSize = 13.sp, style = figures, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -22,6 +22,10 @@ interface Links {
     fun leave()
     /** Ends the connection for a while, so that the recorder's menu can be used. */
     fun letGo()
+    /** Looks for more recorders, or stops looking. */
+    fun seek(on: Boolean)
+    fun add(address: String, name: String)
+    fun forget(address: String)
     fun shareLog(): Intent
     fun shareReport(csv: String): Intent
     fun shareText(text: String): Intent

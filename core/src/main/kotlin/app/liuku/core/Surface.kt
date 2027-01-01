@@ -22,6 +22,11 @@ class Surface(private val midi: (ByteArray) -> Unit) {
     private var plugged = false
     private var trim = false
 
+    /** With several recorders REC and STOP go to all of them, and [recording] tells whether any take runs. Null with one recorder. */
+    var rec: (() -> Unit)? = null
+    var stop: (() -> Unit)? = null
+    var recording: Boolean? = null
+
     /** Positions 0..127 of faders that do not agree with the recorder, else null. */
     var ghosts: List<Int?> = List(8) { null }; private set
 
@@ -61,11 +66,11 @@ class Surface(private val midi: (ByteArray) -> Unit) {
                     val i = e.note - Smc.MUTE
                     s.mute(i + 1, value(Kind.FADER, i, v, now)); own.remove(Kind.FADER to i)
                 }
-                Smc.REC -> s.rec()
-                Smc.STOP -> s.stop() // at once: unlike the phone's button, it is hard to press by mistake
-                Smc.PLAY -> s.play(Command.Play)
-                Smc.REWIND, Smc.BACK -> s.play(Command.Rewind)
-                Smc.FORWARD, Smc.AHEAD -> s.play(Command.Forward)
+                Smc.REC -> rec?.invoke() ?: s.rec()
+                Smc.STOP -> stop?.invoke() ?: s.stop() // at once: unlike the phone's button, it is hard to press by mistake
+                Smc.PLAY -> if (recording != true) s.play(Command.Play)
+                Smc.REWIND, Smc.BACK -> if (recording != true) s.play(Command.Rewind)
+                Smc.FORWARD, Smc.AHEAD -> if (recording != true) s.play(Command.Forward)
                 Smc.UP -> { trim = true; knobs.forgetAll() }
                 Smc.DOWN -> { trim = false; knobs.forgetAll() }
             }
@@ -135,9 +140,9 @@ class Surface(private val midi: (ByteArray) -> Unit) {
             val out = ghosts[i] != null && i + 1 !in v.muted
             light(Smc.SELECT + i, if (out) now / BLINK_MS % 2 == 0L else !v.lost && c.phantom == true)
         }
-        light(Smc.REC, v.recording)
+        light(Smc.REC, recording ?: v.recording)
         light(Smc.PLAY, !v.lost && v.recorder.rolling == Rolling.PLAYING)
-        light(Smc.STOP, !v.lost && v.recorder.rolling == Rolling.STOPPED)
+        light(Smc.STOP, recording?.not() ?: (!v.lost && v.recorder.rolling == Rolling.STOPPED))
     }
 
     private fun light(note: Int, on: Boolean) { if (lights.put(note, on) != on) midi(Smc.led(note, on)) }

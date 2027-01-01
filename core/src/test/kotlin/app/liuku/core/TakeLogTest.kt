@@ -56,4 +56,13 @@ class TakeLogTest {
         val lines = csv.trim().split("\r\n"); assertEquals(3, lines.size)
         assertTrue("'=HYPERLINK(1)" in lines[1]); assertTrue(lines[1].startsWith("2026-12-31,12A,3,10:00:00:00,01:05,")); assertTrue(lines[2].endsWith("00:05,00:09,PLANE,1 2,\"a, b\""))
     }
+
+    @Test fun severalRecorders() {
+        val t = Take(5, "1", 2, parts = listOf(Part("F8n", Part.Has.RECORDED), Part("A", Part.Has.MISSING), Part("B", Part.Has.LOST), Part("C", Part.Has.RECORDED, 2530)),
+            disturbances = listOf(Disturbance(1, 1.0, 1.0, Source.CLOTH, setOf(2, 11))))
+        assertEquals(t.parts, TakeText.read(TakeText.write(t))!!.parts)
+        val csv = Report.csv(listOf(t), { "day" }, { "cloth" })
+        assertTrue("\"F8n recorded, A missing, B contact lost, C from 42:10\"" in csv, csv); assertTrue("2 A" in csv, csv)
+        assertFalse("Recorders" in Report.csv(listOf(t.copy(parts = emptyList())), { "day" }, { "cloth" }))
+    }
 }

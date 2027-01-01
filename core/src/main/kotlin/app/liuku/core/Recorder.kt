@@ -26,12 +26,13 @@ data class Channel(
 
 data class Power(val percent: Int?, val decivolts: Int?, val external: Boolean)
 
-data class Recorder(
-    val channels: List<Channel> = List(8) { Channel(it + 1) },
-    /** Fader values are whole dB from -60 to +60, as with 32-bit float on an F6. */
-    val wideFaders: Boolean = false,
-    /** L/R, MAIN, SUB, 0..121. The F6 has only the first. */
-    val outputs: List<Int?> = listOf(null, null, null),
+/**
+ * What belongs to the box itself: its state, battery, cards and contact. With several recorders each has its own.
+ * What belongs to one sound source, such as level and name, is in [Channel].
+ */
+data class Device(
+    /** Contact as judged by [Session]. A driver leaves it alone. */
+    val link: Link = Link.LOST,
     val rolling: Rolling? = null,
     val elapsedSeconds: Int? = null,
     val scene: String? = null,
@@ -49,6 +50,31 @@ data class Recorder(
     /** Text the recorder shows on its own screen, such as "No Card !". */
     val message: String? = null,
 )
+
+/** One box and its channels: eight on an F8n Pro, six on an F6, one on an F2. */
+data class Recorder(
+    val device: Device = Device(),
+    val channels: List<Channel> = List(8) { Channel(it + 1) },
+    /** L/R, MAIN, SUB, 0..121. The F6 has only the first, and the F2 none. */
+    val outputs: List<Int?> = listOf(null, null, null),
+    /** Fader values are whole dB from -60 to +60, as with 32-bit float on an F6. */
+    val wideFaders: Boolean = false,
+) {
+    // Short ways to the device, for everything that shows one recorder.
+    val rolling get() = device.rolling
+    val elapsedSeconds get() = device.elapsedSeconds
+    val scene get() = device.scene
+    val take get() = device.take
+    val timecode get() = device.timecode
+    val power get() = device.power
+    val minutesLeft get() = device.minutesLeft
+    val phantomVolts get() = device.phantomVolts
+    val card get() = device.card
+    val circled get() = device.circled
+    val note get() = device.note
+    val message get() = device.message
+    fun device(change: (Device) -> Device) = copy(device = change(device))
+}
 
 sealed interface Command {
     data object Rec : Command
