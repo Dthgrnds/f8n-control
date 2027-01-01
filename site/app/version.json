@@ -1,9 +1,9 @@
 {
-  "versionCode": 21,
-  "version": "0.7.0",
+  "versionCode": 22,
+  "version": "0.7.1",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "Teach the app any USB MIDI mixer or controller. Open the gear while it is plugged in.",
-    "sv": "Lär in valfri MIDI-mixer eller MIDI-kontroll med USB. Öppna kugghjulet när den är ansluten."
+    "en": "Choose how long and how loud the slate's sound is. Recorders the app does not know are left alone.",
+    "sv": "Välj hur långt och hur starkt klappljudet är. Recordrar som appen inte känner till lämnas i fred."
   }
 }

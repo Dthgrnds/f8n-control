@@ -24,6 +24,12 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2027-01-01, version 0.7.1:**
+  - **Slate sound (10.2):** length 40, 80 or 160 ms and volume 25, 50 or 100 %, in both apps. The phone's own volume is set to its top during the sound, so the choice
+    gives the same loudness every time. This replaces "left out until they are missed" in 0.4.0.
+  - **Samtaka has no BACK button** on its slate: back twice within 4 s, or hold the name for a second. Liuku keeps BACK (11.2).
+  - **Other recorders are refused.** Behind a BTA-1 adapter only `B6` and `BA` are sent until the recorder has said that it is an F6 or F8.
+  - **Feedback** goes to the Discord on both web sites. Email is for privacy questions.
 - **2026-12-31, version 0.7.0:** other MIDI controllers can be taught, in Settings. This replaces "no setting for changing this" in 5.4.
   - One layout for each controller, kept under its USB name. The SMC-Mixer works as before until its layout is changed.
   - An unknown controller uses the standard layout (Mackie Control) until something is taught. After that only taught controls work.

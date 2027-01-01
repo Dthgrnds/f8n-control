@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Liuku demo 0.7.0</title>
+<title>Liuku demo 0.7.1</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#c9ccd0;color:#111;font:16px/1.45 system-ui,sans-serif}
@@ -73,9 +73,10 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 #legend details{border-top:1px solid #8a8f96;padding:0}#legend summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#legend summary::before{content:"+";width:22px;font-size:20px}#legend details[open] summary::before{content:"–"}#legend p{padding:0 0 10px 22px}
 @media(max-width:380px){.dev{width:314px}}
 @media(prefers-reduced-motion:reduce){.cable{animation:none;transform:translateY(46px)}.done{animation:none}}
+.tl{margin-top:8px;gap:5px!important}.tl i{width:5px;flex:none}.tl button{min-width:0!important;padding-inline:0!important}
 </style></head><body><main>
 <div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
-<aside><h1>Liuku 0.7.0</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
+<aside><h1>Liuku 0.7.1</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
 <p>Press <b>What is this?</b> and tap anything on the phone to have it explained. Press it again to use the phone as normal.</p>
 <p>Takes 1 to 3 are samples. The app keeps notes, disturbances and claps in the phone; here they are gone when the page closes.</p>
 <p>On the slate, the space bar works as the phone's volume key.</p>
@@ -201,7 +202,7 @@ class SimRecorder {
 if (typeof module !== 'undefined') module.exports = { RATES, TcClock, SimRecorder, driftBetween }
 </script>
 <script>{
-const VERSION = '0.7.0'
+const VERSION = '0.7.1'
 const GLYPHS = {"EAR": ["M6 9.5a5 5 0 0 1 10 0c0 3-3 3.7-3.4 6.3S11.500 20.500 9 20.500 6.300 18.500 6.300 17.500M9 10a2 2 0 0 1 4 0c0 1.200-1.500 1.700-1.500 3M18.300 4.500l2.700-1.500M19 9h3.500M18.300 13.500l2.700 1.500", ""], "PEN": ["M18 10V7l-4-4H4v18h7M7 9h6M7 13h4M13.500 20.500l.8-3 6-6 2.200 2.200-6 6z", ""], "HALF": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18", "M12 3a9 9 0 0 1 0 18z"], "GEAR": ["M12 5.800a6.200 6.200 0 1 0 0 12.400a6.200 6.200 0 0 0 0-12.400M12 9.700a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600M12 2.500v3.300M12 18.200v3.300M2.500 12h3.300M18.200 12h3.300M5.300 5.300l2.300 2.300M16.400 16.400l2.300 2.300M18.700 5.300l-2.300 2.300M7.600 16.400l-2.300 2.300", ""], "SLATE": ["M3 10.500h18V20.500H3zM3 10.500l-.8-3.700L19.700 2.500l.9 3.700L3 10.500M7.300 5.600l2.300 3.200M12.800 4.200l2.300 3.200", ""], "LOCK": ["M8.300 11V8a3.700 3.700 0 0 1 7.400 0v3", "M5.500 11h13v9.500h-13z"], "BLUETOOTH": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200", ""], "BLUETOOTH_OFF": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200M3 3l18 18", ""], "MIXER": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5", ""], "MIXER_OFF": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5M2.500 2.500l19 19", ""], "BATTERY": ["M2.500 8h16.500v8.500H2.500zM21.500 10.700v3", ""], "PHONE": ["M7 2.500h10v19H7zM10.800 18.300h2.400", ""], "SD_CARD": ["M4 2.500h11.500l5 5V21.500H4zM10.700 11.300H8.600a1.500 1.500 0 0 0 0 3.100h.6a1.500 1.500 0 0 1 0 3.100H6.900M13.600 11.300v6.200h1a3.100 3.100 0 0 0 0-6.200z", ""], "CIRCLE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "CROSS": ["M5 5l14 14M19 5L5 19", ""], "QUIET": ["M2 12h4l1.500-2.500 2.500 5 2.500-5 2.500 5 1.500-2.500H22", ""], "FALSE_TAKE": ["M3 6h6l2 2.500h10V19.500H3zM9.300 11.500l5.400 5.400M14.700 11.500l-5.400 5.400", ""], "ROW": ["M3 5v14M5.600 5v14M8.200 5v14M10.800 5v14M13.400 5v14M16 5v14M18.600 5v14M21.200 5v14", ""], "GRID": ["M4 4v6.500M9.300 4v6.500M14.700 4v6.500M20 4v6.500M4 13.500V20M9.300 13.500V20M14.700 13.500V20M20 13.500V20", ""], "ARMED": ["M4 5v14M20 5v14M9.500 17V7h3.300a2.700 2.700 0 0 1 0 5.500H9.500M12.500 12.500l3 4.500", ""], "OUTPUTS": ["M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11", ""], "BLACK": ["", "M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"], "WHITE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "MOON": ["M19 14.500A8 8 0 1 1 10.500 4.200a6.500 6.500 0 0 0 8.500 10.300z", ""]}
 // bg panel line ink dim armed pfl onMark well cap low mid high
 Object.assign(GLYPHS, { // used by the sheets and the slate
@@ -237,7 +238,7 @@ const SOURCES = { PLANE: 'Aircraft', CAR: 'Traffic', CLOTH: 'Clothing rustle', B
 const fault = { weak: false, critical: false, lost: false, slow: false, ignore: false, ignoreStop: false, low: false, dc: false, mixer: true }
 const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, fault.slow ? 1000 : 180) }
 // --- Phone ---
-const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, dark: true,
+const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, toneMs: 80, toneVol: 100, dark: true,
   view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, rate: null, drift: null, sharedDrift: 0,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
 // Teaching the app what another controller's faders, knobs and buttons do.
@@ -274,7 +275,7 @@ const actions = {
   src: v => { const [id, k] = v.split('-'), d = mark(id); d.src = d.src === k ? null : k; if (d.src && d.ch.length) ui.expand = null },
   pick: id => ui.pick = +id, picked: () => { const d = mark(ui.pick); if (d.src && d.ch.length) ui.expand = null; ui.pick = null }, expand: id => ui.expand = ui.expand === +id ? null : +id,
   del: id => { shown().dist = shown().dist.filter(d => d.id !== +id); ui.expand = null },
-  tone: v => { ui.tone = +v; beep() }, dark: v => ui.dark = v === '1',
+  tone: v => { ui.tone = +v; beep() }, len: v => { ui.toneMs = +v; beep() }, vol: v => { ui.toneVol = +v; beep() }, dark: v => ui.dark = v === '1',
   learn: () => { if (fault.mixer && !recording()) { ui.panel = 'LEARN'; Object.assign(learn, { want: null, say: '', bad: false, heard: '', sure: null }) } }, learned: () => ui.panel = null,
   want: k => { learn.want = learn.want === k ? null : k; learn.say = '' }, unlearn: () => { delete learn.map[learn.want]; learn.want = null; learn.say = '' },
   play: kind => {
@@ -345,6 +346,7 @@ function panel() {
 <div class="ch">${[['ROW', '1 x 8'], ['GRID', '2 x 4'], ['ARMED', 'Armed']].map(([k, t]) => choice('layout:' + k, ui.layout === k, k, t, !recording() || k === 'OUTPUTS' || k === ui.layout || (ui.layout === 'OUTPUTS' && k === ui.channels))).join('')}</div>`
   if (ui.panel === 'SETTINGS') return (ui.daily === null ? `<div id="updateAsk" style="border:2px solid var(--dim);border-radius:10px;padding:12px;display:grid;gap:8px"><b style="font-size:17px">Check for updates?</b><span style="font-size:15px">Once a day, when you open it, Liuku can read on liuku.app which version is newest. It sends only its own name. You can change this below.</span><div class="ch two"><button data-a="daily" style="min-height:48px">Yes, once a day</button><button data-a="dailyNo" style="min-height:48px">No</button></div></div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center"><h3>How long to hold STOP</h3>${logo}</div><div class="ch">${[0, 500, 1000, 2000].map(m => choice('hold:' + m, ui.stopHold === m, '', `<b style="font-size:${m ? 20 : 15}px">${m ? m / 1000 + ' s' : 'Instant'}</b>`)).join('')}</div>
 <h3>Digital slate: sound of the clap</h3><div class="ch">${[['SINE', '1 kHz'], ['SINE3', '3 kHz'], ['SWEEP', '2–4 kHz'], ['SLATE', 'Clapper']].map(([g, t], i) => `<button data-a="tone:${i}" class="${ui.tone === i ? 'on' : ''}" aria-label="${t}">${glyph(g, 26)}<span style="font-size:12px">${t}</span></button>`).join('')}</div>
+<div class="ch tl">${[40, 80, 160].map(n => `<button data-a="len:${n}" class="${ui.toneMs === n ? 'on' : ''}" aria-label="Length of the sound: ${n} milliseconds"><b>${n}</b><span style="font-size:12px">ms</span></button>`).join('')}<i></i>${[25, 50, 100].map(n => `<button data-a="vol:${n}" class="${ui.toneVol === n ? 'on' : ''}" aria-label="Volume of the sound: ${n} percent"><b>${n}</b><span style="font-size:12px">%</span></button>`).join('')}</div>
 <h3>MIDI controller</h3><div class="ch"><button data-a="learn" style="min-height:52px" ${fault.mixer ? '' : 'disabled'}><b style="font-size:15px">Teach the controls</b><span style="font-size:12px;color:var(--dim)">${fault.mixer ? 'For other mixers and controllers' : 'Plug in a USB MIDI mixer or controller first.'}</span></button></div>
 <h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${!!ui.daily}">Check once a day</button></div>
 <span style="color:var(--dim);font-size:13px" role="status">${ui.asked === null ? 'Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.' : now() < ui.asked + 1000 ? 'Checking…' : 'You have the newest version.'}</span>`
@@ -416,6 +418,8 @@ const HELP = [
   ['[data-a="layout:ARMED"]', 'Armed', 'Only the channels that are recorded, enlarged.'],
   // Settings
   ['[data-a="hold:0"]', 'STOP: instant', 'For the daring. Stops at the touch, so a stray touch can end a take.'], ['[data-a^="hold:"]', 'How long to hold STOP', 'Longer is safer, shorter is quicker. 0.5 s is enough for most.'],
+  ['[data-a^="len:"]', 'Length of the slate sound', 'Thousandths of a second. 80 ms is two frames of film, and the normal choice. A longer sound is easier to hear from far away. The start is the point to sync to, whatever the length.'],
+  ['[data-a^="vol:"]', 'Volume of the slate sound', 'How strong the sound is, whatever the phone\'s own volume is set to. 100 % is the normal choice. Choose less near people\'s ears, or when the camera is close.'],
   ['[data-a="tone:0"]', 'Slate sound: 1 kHz', 'The normal choice, and the standard tone in many places. A small phone speaker is weaker at this pitch, so try 3 kHz if the camera does not hear it well.'],
   ['[data-a="tone:1"]', 'Slate sound: 3 kHz', 'Carries further than 1 kHz. Phone speakers are strong at this pitch, camera microphones are made for speech, which reaches up here too, and traffic and wind are mostly lower. Much higher tones are easily blocked by a hand.'],
   ['[data-a="tone:3"]', 'Slate sound: classic clapper', 'Two pieces of wood. It starts at full strength, so the start is easy to find in the edit. It is very short, and can be harder to hear at a distance than the tones.'],
@@ -594,14 +598,14 @@ function film() {
   const by = ui.rate !== null ? 'user' : lost() ? 'held' : 'rec', bad = slateRate() !== source.rate
   return `<span class="film ${bad ? 'bad' : ''}" role="img" aria-label="${slateRate().label} frames per second, ${{ rec: 'from the recorder', held: 'from the recorder, which is not connected now', user: 'set by you' }[by]}"><i>${slateRate().label}</i><svg width="18" height="18" viewBox="0 0 24 24">${{ rec: CHAIN, held: CHAIN + '<path d="M4 4l16 16"/>', user: '<circle cx="12" cy="7.500" r="4.200"/><path d="M4 21a8 7 0 0 1 16 0"/>' }[by]}</svg></span>`
 }
-const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>0.7.0</small></div>'
+const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>0.7.1</small></div>'
 let audio
 function beep() {
   try {
     audio ||= new AudioContext(); audio.resume()
-    const t = audio.currentTime, len = .08, g = audio.createGain(); g.connect(audio.destination); g.gain.setValueAtTime(.4, t)
+    const t = audio.currentTime, len = ui.toneMs / 1000, g = audio.createGain(); g.connect(audio.destination); g.gain.setValueAtTime(.4 * ui.toneVol / 100, t)
     if (ui.tone === 3) { // two pieces of wood, as in the app
-      const n = Math.round(audio.sampleRate * .08), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0), o = audio.createBufferSource()
+      const n = Math.round(audio.sampleRate * len), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0), o = audio.createBufferSource()
       for (let i = 0; i < n; i++) { const s = i / audio.sampleRate; d[i] = ((Math.random() * 2 - 1) * Math.exp(-s / .003) + [[1150, .7, .012], [1900, .6, .009], [2900, .5, .006]].reduce((a, [hz, v, f]) => a + v * Math.cos(2 * Math.PI * hz * s) * Math.exp(-s / f), 0)) / 2.8 * Math.min(1, s / .0002) }
       o.buffer = b; o.connect(g); o.start(t); return
     }

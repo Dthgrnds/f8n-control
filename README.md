@@ -12,7 +12,7 @@
 
 > **Test version:** Liuku controls a real F8n Pro over Bluetooth, tried on one recorder so far. The F6 is new and has not been tried on a real one yet. Tested phones: Google Pixel 8 Pro, Samsung Galaxy S22 5G and S9. **Try it on a spare card before you use it on a job.**
 
-> The download is version 0.7.0. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
+> The download is version 0.7.1. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
 >
 > **From 0.5.0 the app is signed with its own permanent key.** Uninstall an older version first, as Android does not update across the change. Share the sound report before that: marks and notes in the phone are lost. This happens only once.
 
