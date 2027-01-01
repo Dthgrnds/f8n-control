@@ -56,7 +56,7 @@ You can also compare two versions.
 | Zoom F6 with BTA-1, 6 channels | New in 0.4.0; not yet tried on a real F6 |
 | Circle, False take | Only on the simulated recorder |
 | Black, white and red themes; phone, tablet, landscape | Works |
-| Folders and takes on the SD card: browse, rename, create, delete | Under construction. The menu is there, greyed out |
+| Folders and takes on the SD card: browse, rename, create, delete | Under construction: the menu is there, greyed out. The folder functions are being evaluated. We are not sure that all of them will work, and parts of this update may be withdrawn, depending on compatibility and performance. |
 | English, and Swedish if you choose it in the settings | New in 0.7.2: English is used whatever the phone's language is |
 | Other USB MIDI mixers and controllers: teach the app what each fader, knob and button does | New in 0.7.0; not yet tried with a real one |
 | [Ready-made layouts](docs/CONTROLLERS.md) for 21 controllers from Akai, Asparion, Behringer, Icon, Korg, midiplus, Novation, PreSonus, Samson and Studiologic | New in 0.9.0; not yet tried with real ones |

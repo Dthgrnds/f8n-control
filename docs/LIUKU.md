@@ -150,7 +150,7 @@ Still to try on hardware: which of MAIN and SUB moves, pan and trim, arming 1-8 
 | 3-4. Bluetooth, REC, STOP, levels, arming, PFL, Circle | Tried on a real F8n Pro, except the output levels, pan and trim. Circle is refused by the recorder |
 | 5. USB mixer | Built. Faders and arrows tried |
 | 6-8. Slate, notes, disturbances | Built in 0.4.0. Not tried on hardware |
-| Drift report | Built in 0.5.0. Simulation only |
+| Drift report | Built in 0.5.0. Worked once with a real F8n Pro, in Samtaka, 2026-12-31: a Pixel 8 Pro ran 179.9 ms (± 13.6) ahead in 2 h 35 min, which is 19.2 ppm (± 1.5) or one frame at 25 fps in 34 min. The slate's own estimate, ± 298 ms, was enough |
 | Zoom F6 | Built in 0.4.0 from measurements by others. Never tried on an F6 by us |
 
 The icon is `art/Liuku.svg` (0.6.1), with Samtaka's as a family. The rules for icons are in `art/Tilvik-Ikonregler.pdf`: black #070707 and white,
