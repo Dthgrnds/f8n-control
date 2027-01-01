@@ -1,9 +1,9 @@
 {
-  "versionCode": 24,
-  "version": "0.8.0",
+  "versionCode": 25,
+  "version": "0.9.0",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "Experimental: several recorders with one REC button, before field testing. Always check the recorders themselves.",
-    "sv": "Experimentellt: flera inspelare med en REC-knapp, före fälttest. Titta alltid på inspelarna själva."
+    "en": "Ready-made layouts for 21 MIDI controllers, and a way to help us support more recorders.",
+    "sv": "Färdiga upplägg för 21 MIDI-kontroller, och ett sätt att hjälpa oss stödja fler inspelare."
   }
 }

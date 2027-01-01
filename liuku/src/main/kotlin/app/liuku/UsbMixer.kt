@@ -83,11 +83,12 @@ class UsbMixer(
         if (info?.id != d.id || device != null) { result?.close(); return }
         if (result == null) return fail(d, "Android could not open it")
         device = result
-        // The mixer repeats every message on both of its ports, so listen to one only.
-        val source = result.openOutputPort(0) ?: return fail(d, "could not open its output port")
+        // The mixer repeats every message on both of its ports, so listen to one only. A few controllers speak on another than the first.
+        val port = (Preset.of(name(d))?.port ?: 0).takeIf { it < d.outputPortCount } ?: 0
+        val source = result.openOutputPort(port) ?: return fail(d, "could not open its output port")
         fromMixer = source
         // An input port has one owner. Another app may hold the first, and either one works.
-        toMixer = (0 until d.inputPortCount).firstNotNullOfOrNull { result.openInputPort(it) }
+        toMixer = (0 until d.inputPortCount).sortedBy { it != port }.firstNotNullOfOrNull { result.openInputPort(it) }
         val parser = MidiParser()
         source.connect(object : MidiReceiver() {
             override fun onSend(msg: ByteArray, offset: Int, count: Int, timestamp: Long) {

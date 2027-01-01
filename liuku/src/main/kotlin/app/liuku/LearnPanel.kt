@@ -30,6 +30,8 @@ private val Preset.hint get() = when (this) {
     Preset.MIDIMIX -> R.string.preset_midimix; Preset.NANOKONTROL -> R.string.preset_nano; Preset.NANOKONTROL2 -> R.string.preset_nano2; Preset.GRAPHITE_MF8 -> R.string.preset_mf8
     Preset.LAUNCH_CONTROL -> R.string.preset_lc; Preset.LAUNCH_CONTROL_XL -> R.string.preset_lcxl; Preset.LAUNCH_CONTROL_3 -> R.string.preset_lc3; Preset.LAUNCH_CONTROL_XL_3 -> R.string.preset_lcxl3
     Preset.X_TOUCH -> R.string.preset_xtouch; Preset.X_TOUCH_COMPACT -> R.string.preset_xcompact; Preset.X_TOUCH_MINI -> R.string.preset_xmini
+    Preset.APC40 -> R.string.preset_apc; Preset.APC40_MK2 -> R.string.preset_apc2; Preset.ICON_P1 -> R.string.preset_p1; Preset.ICON_V1 -> R.string.preset_v1
+    Preset.FADERPORT_8, Preset.FADERPORT_16 -> R.string.preset_fp8; Preset.FADERPORT -> R.string.preset_fp; Preset.MIDIPLUS_UP -> R.string.preset_up; Preset.D700 -> R.string.preset_d700; Preset.MIXFACE -> R.string.preset_mixface
 }
 
 @Composable

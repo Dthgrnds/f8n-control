@@ -286,12 +286,13 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     }
     /** Puts out the lights that belong to the layout in use. */
     private fun dark() { val p = preset; if (map == null || p?.lights != false) (map ?: MidiMap.standard).let { old -> for (n in 0..127) old.light(n, false).forEach { it[2] = (if (map == null) 0 else p?.off ?: 0).toByte(); midi(it) } } }
+    private fun hello() { preset?.hello?.takeIf { it.isNotEmpty() && controller != null }?.let { h -> midi(ByteArray(h.size) { h[it].toByte() }) } }
     private fun motors() { surface.motors = Preset.motors(controller.orEmpty(), preset, map) }
     private fun show(l: Learner) { learning = Learning(map == null, l.map, l.wanted, l.say, l.learned, l.before, l.heard, preset, own) }
     /** Takes a ready-made layout, or with null the standard one. What was taught is forgotten. */
     fun take(p: Preset?) {
         val l = learner ?: return; val name = controller ?: return
-        l.ask(null); dark(); preset = p; map = p?.map; own = false; l.map = map ?: MidiMap.standard; motors()
+        l.ask(null); dark(); preset = p; map = p?.map; own = false; l.map = map ?: MidiMap.standard; motors(); hello()
         prefs.edit().remove("midi:$name").putString("preset:$name", p?.name ?: "STANDARD").apply(); show(l)
     }
     fun openLearn() {
@@ -311,7 +312,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         val chosen = name?.let { prefs.getString("preset:$it", null) }
         preset = if (chosen != null) Preset.entries.find { it.name == chosen } else name?.let(Preset::of)
         val taught = name?.let { prefs.getString("midi:$it", null) }?.let(MidiMap::of)
-        own = taught != null; map = taught ?: preset?.map; motors()
+        own = taught != null; map = taught ?: preset?.map; motors(); hello()
         plug(name != null)
     }
     fun plug(on: Boolean) { val gone = plugged && !on; mixerGone = gone && slating == Slating.NONE; plugged = on; mixer = on || simulator != null && !gone; surface.plug(on); ghosts = surface.ghosts }

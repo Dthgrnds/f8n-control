@@ -511,7 +511,7 @@ BUILT (0.7.0). Picture: `43`. Opened from Settings, when a USB MIDI controller i
 
 *Purpose:* tell the app what each fader, knob and button on any MIDI controller does.
 
-- New in 0.9.0: under the functions is a list of eleven ready-made layouts, two in a row. The one in use has a thick frame, and choosing another takes two taps. The box at the top then shows its name and how to set up the controller (pictures 58 and 59).
+- New in 0.9.0: under the functions is a list of 21 ready-made layouts, two in a row. The one in use has a thick frame, and choosing another takes two taps. The box at the top then shows its name and how to set up the controller (pictures 58 and 59).
 - A box at the top never scrolls: what is asked for, how to do it, what was learned last, the latest message from the controller, and Done.
 - Below: eight numbered tiles each for Fader, Pan, Trim, Arm, PFL, Mute and Open channel; then REC, STOP, PLAY, `<<`, `>>`, Knobs set trim, Knobs set pan.
 - Tile states: not learned, learned (thick frame), asked for now (filled). After a channel is learned, the next is asked for by itself.

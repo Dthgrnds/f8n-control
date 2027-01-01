@@ -334,4 +334,13 @@
     <string name="preset_xtouch">Ställ den på Mackie Control (MC) över USB: håll SELECT på kanal 1 när du slår på den. Reglarna följer inspelaren.</string>
     <string name="preset_xcompact">Håll MC när du slår på den, tills MC MODE lyser. Reglarna följer inspelaren.</string>
     <string name="preset_xmini">Håll MC när du ansluter den, tills MC MODE lyser. Rattarna är nivå, tryck på en för PFL. Övre knapparna armerar.</string>
+    <string name="preset_apc">Track control-rattarna panorerar. ACTIVATOR tystar och CUE/SOLO är PFL. Liuku styr lamporna tills du drar ur den.</string>
+    <string name="preset_apc2">Översta rattarna panorerar, sifferknapparna tystar och S är PFL. Den saknar STOP, så STOP ALL CLIPS stoppar inspelningen.</string>
+    <string name="preset_p1">Tryck DAW 1 på den, inställd som Mackie Control. Reglarna följer inspelaren.</string>
+    <string name="preset_v1">Tryck DAW 1 på den, inställd som Mackie Control. V1-X ensam saknar REC och STOP. Reglarna följer inspelaren.</string>
+    <string name="preset_fp8">Håll de två första SELECT-knapparna när du slår på den, och välj MCU. Regel 1–8 följer inspelaren.</string>
+    <string name="preset_fp">Håll NEXT när du slår på den och tryck sedan MUTE för MCU. Dess enda regel styr bara kanal 1.</string>
+    <string name="preset_up">Håll F1 och F2 när du slår på den, och välj MCU. Reglarna följer inspelaren.</string>
+    <string name="preset_d700">Välj en preset för Mackie Control på den. Listan följde med kontrollen. Reglarna följer inspelaren.</string>
+    <string name="preset_mixface">Använd DAW-läget över USB, med Ableton Live som typ under DAW Port and Type. Rattarna panorerar.</string>
 </resources>

@@ -11,7 +11,8 @@ class PresetTest {
         mapOf("MIDI Mix" to Preset.MIDIMIX, "AKAI MIDIMIX" to Preset.MIDIMIX, "nanoKONTROL" to Preset.NANOKONTROL, "nanoKONTROL2" to Preset.NANOKONTROL2, "KORG INC. nanoKONTROL2" to Preset.NANOKONTROL2,
             "nanoKONTROL Studio" to null, "Samson Graphite MF8" to Preset.GRAPHITE_MF8, "Launch Control" to Preset.LAUNCH_CONTROL, "Launch Control 2" to Preset.LAUNCH_CONTROL,
             "Launch Control XL" to Preset.LAUNCH_CONTROL_XL, "Launch Control XL 3" to Preset.LAUNCH_CONTROL_XL, "LCXL3 1" to Preset.LAUNCH_CONTROL_XL_3, "LC3 1" to Preset.LAUNCH_CONTROL_3,
-            "X-Touch" to Preset.X_TOUCH, "X-TOUCH COMPACT" to Preset.X_TOUCH_COMPACT, "X-TOUCH MINI" to Preset.X_TOUCH_MINI, "X-Touch One" to null, "SINCO" to null, "Test Controller" to null
+            "X-Touch" to Preset.X_TOUCH, "X-TOUCH COMPACT" to Preset.X_TOUCH_COMPACT, "X-TOUCH MINI" to Preset.X_TOUCH_MINI, "X-Touch One" to null, "Akai APC40" to Preset.APC40, "APC40 mkII" to Preset.APC40_MK2, "iCON P1-M V1.02" to Preset.ICON_P1, "iCON V1-X1 V1.01" to Preset.ICON_V1, "PreSonus FP8" to Preset.FADERPORT_8, "PreSonus FP16" to Preset.FADERPORT_16, "PreSonus FP2" to Preset.FADERPORT,
+            "MIDIPLUS UP" to Preset.MIDIPLUS_UP, "UP" to Preset.MIDIPLUS_UP, "USB Keyboard UPM" to null, "D 700" to Preset.D700, "SLMIX USB" to Preset.MIXFACE, "SL STUDIO" to null, "SINCO" to null, "Test Controller" to null
         ).forEach { (name, p) -> assertEquals(p, Preset.of(name), name) }
     }
 
@@ -39,9 +40,18 @@ class PresetTest {
         for (p in listOf(Preset.X_TOUCH, Preset.X_TOUCH_COMPACT, Preset.GRAPHITE_MF8)) { assertNull(act(p, note, 1, 46)); assertNull(act(p, note, 1, 47)); assertEquals(Target(Role.BACK), act(p, note, 1, 91)) }
     }
 
+    @Test fun apc40() {
+        for (p in listOf(Preset.APC40, Preset.APC40_MK2)) {
+            for (i in 0..7) { assertEquals(Target(Role.FADER, i), act(p, cc, i + 1, 7)); assertEquals(Target(Role.PAN, i), act(p, cc, 1, 0x30 + i)); assertEquals(Target(Role.ARM, i), act(p, note, i + 1, 0x30)); assertEquals(Target(Role.MUTE, i), act(p, note, i + 1, 0x32)) }
+            assertEquals(Target(Role.REC), act(p, note, 1, 0x5D)); assertEquals(12, p.hello.size)
+        }
+        assertEquals(Target(Role.STOP), act(Preset.APC40, note, 1, 0x5C)); assertEquals(Target(Role.STOP), act(Preset.APC40_MK2, note, 1, 0x51)); assertEquals(0x73, Preset.APC40.hello[3]); assertEquals(0x29, Preset.APC40_MK2.hello[3])
+        assertEquals(2, Preset.MIXFACE.port); assertTrue(Preset.entries.all { it.port == 0 || it == Preset.MIXFACE })
+    }
+
     @Test fun motorsOnlyWhereTheyExist() {
         assertTrue(Preset.motors("X-Touch", Preset.X_TOUCH, Preset.X_TOUCH.map)); assertFalse(Preset.motors("SINCO", Preset.X_TOUCH, Preset.X_TOUCH.map), "it would block the SMC-Mixer's faders")
-        assertFalse(Preset.motors("X-Touch", Preset.X_TOUCH, MidiMap())); assertEquals(setOf(Preset.X_TOUCH, Preset.X_TOUCH_COMPACT), Preset.entries.filter { it.motors }.toSet())
+        assertFalse(Preset.motors("X-Touch", Preset.X_TOUCH, MidiMap())); assertEquals(setOf(Preset.X_TOUCH, Preset.X_TOUCH_COMPACT, Preset.ICON_P1, Preset.ICON_V1, Preset.FADERPORT_8, Preset.FADERPORT_16, Preset.FADERPORT, Preset.MIDIPLUS_UP, Preset.D700), Preset.entries.filter { it.motors }.toSet())
     }
 
     private val sim = SimulatedDriver(); private val s = Session(sim); private var now = 0L; private val out = mutableListOf<List<Int>>()

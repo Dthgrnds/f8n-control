@@ -337,4 +337,13 @@
     <string name="preset_xtouch">Set it to Mackie Control (MC) over USB: hold SELECT on channel 1 while you turn it on. The faders follow the recorder.</string>
     <string name="preset_xcompact">Hold MC while you turn it on, until MC MODE is lit. The faders follow the recorder.</string>
     <string name="preset_xmini">Hold MC while you plug it in, until MC MODE is lit. Knobs set the level, press one for PFL. Upper buttons arm.</string>
+    <string name="preset_apc">Track control knobs pan. ACTIVATOR mutes, and CUE/SOLO is PFL. Lights are set by Liuku until you unplug it.</string>
+    <string name="preset_apc2">The top knobs pan, the number buttons mute, and S is PFL. It has no STOP, so STOP ALL CLIPS stops the recording.</string>
+    <string name="preset_p1">Press DAW 1 on it, set up as Mackie Control. The faders follow the recorder.</string>
+    <string name="preset_v1">Press DAW 1 on it, set up as Mackie Control. The V1-X alone has no REC or STOP. The faders follow the recorder.</string>
+    <string name="preset_fp8">Hold the first two SELECT buttons while you turn it on, and choose MCU. Faders 1–8 follow the recorder.</string>
+    <string name="preset_fp">Hold NEXT while you turn it on, then press MUTE for MCU. Its one fader sets channel 1 only.</string>
+    <string name="preset_up">Hold F1 and F2 while you turn it on, and choose MCU. The faders follow the recorder.</string>
+    <string name="preset_d700">Choose a Mackie Control preset on it. The list came with the controller. The faders follow the recorder.</string>
+    <string name="preset_mixface">Use DAW mode over USB, with Ableton Live as type under DAW Port and Type. Knobs pan.</string>
 </resources>

@@ -2,6 +2,12 @@
 
 The same list as on https://liuku.app. Add to both for each new version.
 
+## 0.9.0 – 1 January 2027
+
+- Ready-made layouts for 21 MIDI controllers from Akai, Asparion, Behringer, Icon, Korg, midiplus, Novation, PreSonus, Samson and Studiologic. Most are recognised when you plug them in. They are made from the makers' documents and public lists, and have not been tried with real controllers yet.
+- Motor faders follow the recorder.
+- Listen to a recorder: help us support more recorders with Bluetooth. Liuku only listens, sends no commands, and makes a report that you can read and then email to us. Open the gear to find it.
+
 ## 0.8.0 – 1 January 2027
 
 - Experimental: support for several recorders at the same time, with one REC button. It is available before field testing, so always check the recorders themselves.

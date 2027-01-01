@@ -19,13 +19,22 @@ All layouts expect factory settings. The code is in `Presets.kt`.
 | Behringer X-Touch | Mackie Control (MC) over USB: hold SELECT on channel 1 at power-on | Motor faders | Knobs | Knobs, after Up | REC | SOLO | MUTE | Yes |
 | Behringer X-Touch Compact | MC mode: hold MC at power-on | Motor faders | Knobs | – | Mackie's REC | SOLO | MUTE | Yes |
 | Behringer X-Touch Mini | MC mode: hold MC while plugging in | Knobs | – | – | Upper buttons | Press a knob | – | Yes |
+| Akai APC40 | As it is. Liuku asks for the mode where it sets the lights, until the controller is unplugged | Faders | Track control knobs | – | RECORD ARM | SOLO/CUE | ACTIVATOR | REC, STOP, PLAY |
+| Akai APC40 mkII | The same | Faders | Top knobs | – | Record arm | S | Number buttons | REC, PLAY. STOP ALL CLIPS is STOP |
+| Icon P1-M | DAW 1, set up as Mackie Control | Motor faders | Knobs | Mackie's Up | REC | SOLO | MUTE | Yes |
+| Icon V1-M, V1-X | DAW 1, set up as Mackie Control | Motor faders | Knobs | Mackie's Up | REC | SOLO | MUTE | V1-M only |
+| PreSonus FaderPort 8 and 16 | MCU: hold the first two SELECT buttons at power-on. On the 16, faders 1–8 are used | Motor faders | – | – | Mackie's REC | SOLO | MUTE | Yes |
+| PreSonus FaderPort (2018) | MCU: hold NEXT at power-on, then press MUTE | Its fader, channel 1 only | – | – | Channel 1 | Channel 1 | Channel 1 | Yes |
+| midiplus UP | MCU: hold F1 and F2 at power-on, then choose MCU | Motor faders | Knobs | Mackie's Up | REC | SOLO | MUTE | Yes |
+| Asparion D700 FT | A Mackie Control preset. The list came with the controller | Motor faders | Knobs | Mackie's Up | REC | SOLO | MUTE | If the preset has them |
+| Studiologic SL Mixface | DAW mode over USB, with Ableton Live as type under DAW Port and Type | Faders | Knobs | – | Rec function | Solo function | Mute function | Yes |
 
 - **STOP on a controller stops at once**, without holding.
 - **A button that works only every second time** is set to toggle. Set it to momentary in the maker's editor.
 - **nanoKONTROL2 lights** need LED mode "External" in Korg's editor.
 - **Motor faders** go to the recorder's levels when the controller is plugged in, and follow it. They rest while there is no contact. Motor commands are never sent to the SMC-Mixer, as they block its faders.
 - **Without motors**, a fader does nothing upwards until it meets the recorder's level, as on the SMC-Mixer.
-- **Not supported:** nanoKONTROL Studio, X-Touch One, the lights on the third-generation Launch Controls, lamp rings and displays.
+- **Not supported:** nanoKONTROL Studio, X-Touch One, the first FaderPort (before 2018), extra units linked to a controller, faders 9–16, the lights on the third-generation Launch Controls, lamp rings and displays.
 
 ## Where the numbers come from
 
@@ -43,3 +52,9 @@ Only message numbers, which are facts, were taken. No code was copied.
 | Launch Control 3 | Novation's guide; assumed to act as the XL 3 outside DAW mode | Partly assumed |
 | X-Touch, X-Touch Compact | Mackie Control; the need to answer motor faders is from users' reports | Standard, not number by number |
 | X-Touch Mini | The library walfie/xtouchmini, MC mode | One source |
+| APC40, APC40 mkII | Akai's communications protocols | Maker, number by number |
+| Icon P1-M, V1-M, V1-X | Icon's manuals, and Ardour's device files, which say that they need no greeting | Mackie Control, not number by number |
+| FaderPort | PreSonus's setup guides. The names are from Ardour's source | Mackie Control, not number by number |
+| midiplus UP | midiplus's manual and shop pages. Its USB name is a guess, so it may have to be chosen by hand | Mackie Control, not number by number |
+| D700 FT | Asparion's manual | Mackie Control, not number by number |
+| SL Mixface | Studiologic's manual: DAW mode is on USB port 3 | Mackie Control, not number by number |

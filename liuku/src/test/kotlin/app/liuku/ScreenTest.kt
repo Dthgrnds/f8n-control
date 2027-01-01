@@ -390,6 +390,12 @@ class PortraitTest : ScreenBase() {
         assertTrue("its red light", sent.any { it[0] == 0x98 && it[2] == 15 }); m.plug(null); m.plug("USB MIDI"); m.openLearn(); assertEquals(Preset.LAUNCH_CONTROL_XL, m.learning!!.preset)
         m.layout(true); m.plug(null); m.plug("USB MIDI"); m.openLearn(); assertTrue(m.learning!!.standard)
     }
+    @Test fun apc40IsAskedForItsMode() {
+        val sent = mutableListOf<List<Int>>(); m.midi = { b -> sent += b.map { it.toInt() and 0xFF } }
+        start(); m.plug("Akai APC40"); assertEquals(listOf(0xF0, 0x47, 0x7F, 0x73), sent.first().take(4)); run(300)
+        m.receive(Midi(Midi.Kind.NOTE, 2, 50, 127)); run(300); assertTrue(3 in m.view.muted); assertTrue(listOf(0x92, 50, 127) in sent); m.plug("Other"); assertEquals(1, sent.count { it[0] == 0xF0 })
+        for (p in Preset.entries) { m.plug(p.name); m.openLearn(); m.take(p); run(50); assertEquals(p, m.learning!!.preset); m.closePanel(); run(50) }
+    }
     @Test fun motorFadersFollow() {
         val sent = mutableListOf<List<Int>>(); m.midi = { b -> sent += b.map { it.toInt() and 0xFF } }
         start(); m.plug("X-Touch"); run(500); assertEquals(8, sent.count { it[0] and 0xF0 == 0xE0 }); val before = m.view.recorder.channels[0].fader

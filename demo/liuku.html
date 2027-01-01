@@ -145,6 +145,16 @@ const PRESETS = [
   ['Behringer X-Touch', 'Set it to Mackie Control (MC) over USB: hold SELECT on channel 1 while you turn it on. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
   ['Behringer X-Touch Compact', 'Hold MC while you turn it on, until MC MODE is lit. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
   ['Behringer X-Touch Mini', 'Hold MC while you plug it in, until MC MODE is lit. Knobs set the level, press one for PFL. Upper buttons arm.', 'FADER ARM PFL REC STOP PLAY BACK AHEAD'],
+  ['Akai APC40', 'Track control knobs pan. ACTIVATOR mutes, and CUE/SOLO is PFL. Lights are set by Liuku until you unplug it.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY'],
+  ['Akai APC40 mkII', 'The top knobs pan, the number buttons mute, and S is PFL. It has no STOP, so STOP ALL CLIPS stops the recording.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY'],
+  ['Icon P1-M', 'Press DAW 1 on it, set up as Mackie Control. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Icon V1-M and V1-X', 'Press DAW 1 on it, set up as Mackie Control. The V1-X alone has no REC or STOP. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['PreSonus FaderPort 8', 'Hold the first two SELECT buttons while you turn it on, and choose MCU. Faders 1–8 follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['PreSonus FaderPort 16', 'Hold the first two SELECT buttons while you turn it on, and choose MCU. Faders 1–8 follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['PreSonus FaderPort (2018)', 'Hold NEXT while you turn it on, then press MUTE for MCU. Its one fader sets channel 1 only.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['midiplus UP', 'Hold F1 and F2 while you turn it on, and choose MCU. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Asparion D700 FT', 'Choose a Mackie Control preset on it. The list came with the controller. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Studiologic SL Mixface', 'Use DAW mode over USB, with Ableton Live as type under DAW Port and Type. Knobs pan.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
 ]
 const roleOf = k => ROLES.find(r => r[0] === k.split('-')[0]), roleName = k => roleOf(k)[1] + (roleOf(k)[2] ? ' ' + k.split('-')[1] : '')
 const seen = {}; let link = 'GOOD', betterAt = null
@@ -348,7 +358,7 @@ ${k ? `<span>${k.startsWith('FADER') ? 'Move it slowly from one end to the other
 <div class="roles">${ROLES.filter(r => r[2]).map(r => `<small>${r[1]}</small><div>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => cell(r[0] + '-' + n, n)).join('')}</div>`).join('')}
 ${[ROLES.slice(7, 12), ROLES.slice(12)].map(l => `<div>${l.map(r => cell(r[0], { BACK: '&lt;&lt;', AHEAD: '&gt;&gt;' }[r[0]] || r[1])).join('')}</div>`).join('')}
 <small>The next channel is asked for by itself, so eight faders take one tap. Tap the marked function to stop.</small>
-${k && learn.map[k] ? `<div><button data-a="unlearn">Remove ${roleName(k)}</button></div>` : ''}<b style="font-size:16px;color:var(--ink)">Ready-made layouts</b><small>For controllers with factory settings. Liuku picks one by itself when it knows the controller. You can change any control afterwards.</small>${[0, 2, 4, 6, 8, 10].map(i => `<div>${[i, i + 1].map(j => PRESETS[j] ? `<button data-a="preset:${j}" class="${learn.preset === j ? 'has' : ''}" aria-pressed="${learn.preset === j}">${learn.pick === String(j) && now() < learn.sure ? 'Tap again to do it' : PRESETS[j][0]}</button>` : '').join('')}</div>`).join('')}<div><button data-a="unteach" ${Object.keys(learn.map).length ? '' : 'disabled'}>${!learn.pick && learn.sure && now() < learn.sure ? 'Tap again to do it' : 'Clear all'}</button></div></div></div>`
+${k && learn.map[k] ? `<div><button data-a="unlearn">Remove ${roleName(k)}</button></div>` : ''}<b style="font-size:16px;color:var(--ink)">Ready-made layouts</b><small>For controllers with factory settings. Liuku picks one by itself when it knows the controller. You can change any control afterwards.</small>${PRESETS.map((_, i) => i).filter(i => i % 2 === 0).map(i => `<div>${[i, i + 1].map(j => PRESETS[j] ? `<button data-a="preset:${j}" class="${learn.preset === j ? 'has' : ''}" aria-pressed="${learn.preset === j}">${learn.pick === String(j) && now() < learn.sure ? 'Tap again to do it' : PRESETS[j][0]}</button>` : '').join('')}</div>`).join('')}<div><button data-a="unteach" ${Object.keys(learn.map).length ? '' : 'disabled'}>${!learn.pick && learn.sure && now() < learn.sure ? 'Tap again to do it' : 'Clear all'}</button></div></div></div>`
 }
 function panel() {
   const choice = (a, on, g, t, ok = true) => `<button data-a="${a}" class="${on ? 'on' : ''}" ${ok ? '' : 'disabled'}>${g ? glyph(g) : ''}${t}</button>`

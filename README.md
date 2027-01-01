@@ -12,7 +12,7 @@
 
 > **Test version:** Liuku controls a real F8n Pro over Bluetooth, tried on one recorder so far. The F6 is new and has not been tried on a real one yet. Tested phones: Google Pixel 8 Pro, Samsung Galaxy S22 5G and S9. **Try it on a spare card before you use it on a job.**
 
-> The download is version 0.8.0. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
+> The download is version 0.9.0. The app asks before it checks for updates, and nothing else uses the internet. [Privacy](https://liuku.app/privacy)
 >
 > **From 0.5.0 the app is signed with its own permanent key.** Uninstall an older version first, as Android does not update across the change. Share the sound report before that: marks and notes in the phone are lost. This happens only once.
 
@@ -58,7 +58,7 @@ You can also compare two versions.
 | Black, white and red themes; phone, tablet, landscape | Works |
 | English, and Swedish if you choose it in the settings | New in 0.7.2: English is used whatever the phone's language is |
 | Other USB MIDI mixers and controllers: teach the app what each fader, knob and button does | New in 0.7.0; not yet tried with a real one |
-| [Ready-made layouts](docs/CONTROLLERS.md) for Akai MIDImix, Korg nanoKONTROL 1 and 2, Samson Graphite MF8, Novation Launch Control and Behringer X-Touch | New in 0.9.0; not yet tried with real ones |
+| [Ready-made layouts](docs/CONTROLLERS.md) for 21 controllers from Akai, Asparion, Behringer, Icon, Korg, midiplus, Novation, PreSonus, Samson and Studiologic | New in 0.9.0; not yet tried with real ones |
 | USB fader mixer (M-Vave SMC-Mixer) | Faders and arrow buttons work; the other buttons are being tried |
 
 More: [progress and decisions](docs/LIUKU.md), [specification](docs/SPEC.md).

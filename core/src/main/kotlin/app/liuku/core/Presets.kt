@@ -7,9 +7,14 @@ import io.github.f8ncontrol.core.isSmcMixer
 /**
  * Ready-made layouts for controllers with factory settings. The numbers are facts from the makers' guides and from public maps, see docs/CONTROLLERS.md.
  * [motors]: the faders follow the recorder, and have to be answered, or they fall back when let go.
+ * Motors also need the touch notes 104..111, which all of Mackie Control has.
  * [on] and [off] are the values that light a button and put it out. With [lights] false none are sent.
  */
-enum class Preset(val title: String, val map: MidiMap, val motors: Boolean = false, val lights: Boolean = true, val on: Int = 127, val off: Int = 0) {
+enum class Preset(val title: String, val map: MidiMap, val motors: Boolean = false, val lights: Boolean = true, val on: Int = 127, val off: Int = 0,
+    /** Which of the controller's USB ports it speaks on, counted from 0. */
+    val port: Int = 0,
+    /** Sent once when it is plugged in. */
+    val hello: List<Int> = emptyList()) {
     MIDIMIX("Akai MIDImix", layout {
         val cc = listOf(16, 20, 24, 28, 46, 50, 54, 58)
         for (i in 0..7) {
@@ -49,7 +54,18 @@ enum class Preset(val title: String, val map: MidiMap, val motors: Boolean = fal
         listOf(89, 90, 40, 41, 42, 43, 44, 45).forEachIndexed { i, n -> note(0, n, Role.ARM, i) }
         for (i in 0..7) { put(Midi.Kind.CC, 0, 16 + i, Role.FADER, i, How.STEPS_SIGN); note(0, 32 + i, Role.PFL, i) }
         note(0, Smc.REWIND, Role.BACK); note(0, Smc.FORWARD, Role.AHEAD); note(0, Smc.STOP, Role.STOP); note(0, Smc.PLAY, Role.PLAY); note(0, Smc.REC, Role.REC)
-    });
+    }),
+    APC40("Akai APC40", apc { note(0, 92, Role.STOP) }, hello = apcHello(0x73)),
+    /** It has no STOP, so "Stop all clips" is used. */
+    APC40_MK2("Akai APC40 mkII", apc { note(0, 81, Role.STOP) }, hello = apcHello(0x29)),
+    ICON_P1("Icon P1-M", mackie, motors = true),
+    ICON_V1("Icon V1-M and V1-X", mackie, motors = true),
+    FADERPORT_8("PreSonus FaderPort 8", mackie, motors = true),
+    FADERPORT_16("PreSonus FaderPort 16", mackie, motors = true),
+    FADERPORT("PreSonus FaderPort (2018)", mackie, motors = true),
+    MIDIPLUS_UP("midiplus UP", mackie, motors = true),
+    D700("Asparion D700 FT", mackie, motors = true),
+    MIXFACE("Studiologic SL Mixface", mackie, port = 2);
 
     companion object {
         /** Which controller this is, by the name it gives over USB. Null when that is not certain. */
@@ -67,6 +83,16 @@ enum class Preset(val title: String, val map: MidiMap, val motors: Boolean = fal
                 "lc3" in n -> LAUNCH_CONTROL_3
                 "launchcontrolxl" in n -> LAUNCH_CONTROL_XL
                 "launchcontrol" in n -> LAUNCH_CONTROL
+                "apc40mkii" in n || "apc40mk2" in n || "apc40ii" in n -> APC40_MK2
+                "apc40" in n -> APC40
+                "P1-M" in name || "P1-X" in name -> ICON_P1
+                "V1-M" in name || "V1-X" in name -> ICON_V1
+                "presonusfp16" in n || "faderport16" in n -> FADERPORT_16
+                "presonusfp8" in n || "faderport8" in n -> FADERPORT_8
+                "presonusfp2" in n -> FADERPORT
+                n == "up" || n == "midiplusup" -> MIDIPLUS_UP
+                "D 700" in name || "asparion" in n -> D700
+                "slmix" in n -> MIXFACE
                 "xtouchone" in n -> null
                 "xtouchmini" in n -> X_TOUCH_MINI
                 "xtouchcompact" in n -> X_TOUCH_COMPACT
@@ -82,6 +108,17 @@ enum class Preset(val title: String, val map: MidiMap, val motors: Boolean = fal
 
 /** Mackie Control on a full-size controller, where two of the SMC-Mixer's buttons mean "eight channels to the side" instead. */
 private val mackie get() = MidiMap(MidiMap.standard.uses - Knob(Midi.Kind.NOTE, 0, Smc.BACK) - Knob(Midi.Kind.NOTE, 0, Smc.AHEAD))
+
+/** Each channel strip on the APC40 has a MIDI channel of its own. */
+private fun apc(stop: Layout.() -> Unit) = layout {
+    for (i in 0..7) {
+        turn(i, 7, Role.FADER, i); turn(0, 48 + i, Role.PAN, i)
+        note(i, 48, Role.ARM, i); note(i, 49, Role.PFL, i); note(i, 50, Role.MUTE, i); note(i, 51, Role.OPEN, i)
+    }
+    note(0, 91, Role.PLAY); note(0, 93, Role.REC); stop()
+}
+/** Asks for the mode where the app decides what is lit. In its own mode, every other press would be missed. */
+private fun apcHello(model: Int) = listOf(0xF0, 0x47, 0x7F, model, 0x60, 0, 4, 0x41, 1, 0, 0, 0xF7)
 
 private class Layout {
     val uses = LinkedHashMap<Knob, Use>()

@@ -30,11 +30,12 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
   - **Report:** services, messages with times, and the tester's words. Bluetooth addresses, other devices and the serial number are left out. It goes by the tester's own email app to listening@liuku.app.
   - **`F2Driver.kt` is a guess** built on what the F8n Pro and H6studio have in common. The app does not use it, and a test checks that.
   - Liuku only, as Samtaka has nothing to gain from it.
-- **2027-01-01, version 0.9.0:** ready-made layouts for eleven controllers (`Presets.kt`, sources in `CONTROLLERS.md`), asked for by the user.
+- **2027-01-01, version 0.9.0:** ready-made layouts for 21 controllers (`Presets.kt`, sources in `CONTROLLERS.md`), asked for by the user.
   - Found by the USB name, or chosen by hand. What the user teaches goes before a ready-made layout.
   - REC and STOP are never given to a button that the maker has not marked so.
   - The Launch Control 3 series is used outside its DAW mode, so nothing has to be switched on in it. The price is no lights and no REC button.
-  - Motor faders (X-Touch, X-Touch Compact) are sent the recorder's level, and not while touched. Never to the SMC-Mixer.
+  - The APC40 is asked for its Live mode, as its own mode switches arm, solo and mute by itself. STOP ALL CLIPS is STOP on the mkII, which has no other.
+  - Motor faders are sent the recorder's level, and not while touched. Never to the SMC-Mixer.
 - **2027-01-01, version 0.8.0:** several recorders with one REC button, experimental and available before field testing (`Crew.kt`, `Recorders.kt`).
   - **The bar is red when any recorder that follows REC records,** also when the main recorder did not start, and then says "3 of 4" in yellow.
   - **At most four recorders,** the main one and A, B and C, until something else is decided.

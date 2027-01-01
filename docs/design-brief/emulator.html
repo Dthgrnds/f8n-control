@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Liuku demo 0.8.0</title>
+<title>Liuku demo @VERSION@</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#c9ccd0;color:#111;font:16px/1.45 system-ui,sans-serif}
@@ -76,10 +76,11 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 #crew{flex:none;height:80px;padding:4px 4px 0;display:flex;gap:3px}#crew:empty{display:none}#phone .tile{flex:1;min-width:0;border-radius:6px;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:12px;font-weight:700;line-height:1.1;overflow:hidden;white-space:nowrap}.tile>span{display:flex;justify-content:space-between;align-items:center;gap:3px;width:100%}.tile b{font-size:17px;font-weight:900}.tile .k{margin-left:auto;display:flex;align-items:center;gap:3px}.tile .k i{width:12px;height:12px;border-radius:50%;border:2px solid}.tile .k i.f{background:currentColor}.tile .fig{font-size:11px;font-weight:400}.mm{display:block!important;position:relative;height:6px;width:100%;background:#000;overflow:hidden}.mm div{position:absolute;top:0;bottom:0}
 .cnt{font-weight:900;font-size:14px;line-height:16px}#phone #sim .cnt.y{background:#ffc52e;color:#000;border-radius:4px;padding:0 6px;display:inline-block}#sim.many{line-height:14px;font-size:12px!important}#sim.many span:last-child{margin-top:1px;padding:0 4px}
 .mate{position:absolute;inset:0;background:var(--bg);padding:4px;display:flex}.mate .large{gap:8px;padding:10px}.mate h3{margin:0;font-size:17px;display:flex;align-items:center;justify-content:space-between}.mate h3 button{width:48px;height:40px;display:grid;place-items:center}.mate .mm{height:20px;flex:none}.mate .btn{min-height:48px;position:relative;overflow:hidden}.mate .ch .btn{min-height:52px}.mate .btn.sel{border:3px solid var(--ink)!important}.mate small{color:var(--dim);font-size:13px;line-height:1.35}.mate .line{display:flex;justify-content:space-between;align-items:center;text-align:left;flex:none}.mate .line span{font-weight:400}.mate input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:16px Roboto,system-ui;padding:0 10px;user-select:text;-webkit-user-select:text}.mate .abc .btn{flex:0 0 48px;font-size:18px!important}.st .n{border:2px solid;border-radius:6px;padding:3px 7px;font-size:15px;font-weight:900;margin-left:auto;white-space:nowrap}.pick .wide{grid-column:span 2;height:52px}
+.lis{height:100%;background:var(--bg);color:var(--ink);padding:34px 16px 12px;display:flex;flex-direction:column;gap:12px;overflow:auto;font-size:15px;line-height:1.35}.lis h3{margin:0;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:space-between}.lis h3 button{width:48px;height:44px;display:grid;place-items:center}.lis ol{margin:0;padding-left:22px;display:grid;gap:7px}.lis ol li::marker{font-weight:900}.lis .bigger{font-size:24px;font-weight:700;line-height:1.25}.lis small{color:var(--dim);font-size:13px}#phone .lis .do{flex:none;min-height:56px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}.lis .btn{flex:none;min-height:54px}.lis textarea{flex:none;height:60px;resize:none;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:16px Roboto,system-ui;padding:8px 10px;user-select:text;-webkit-user-select:text}.lis pre{flex:1;margin:0;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow:auto}
 .tl{margin-top:8px;gap:5px!important}.tl i{width:5px;flex:none}.tl button{min-width:0!important;padding-inline:0!important}
 </style></head><body><main>
 <div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="crew"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
-<aside><h1>Liuku 0.8.0</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
+<aside><h1>Liuku @VERSION@</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
 <p>Press <b>What is this?</b> and tap anything on the phone to have it explained. Press it again to use the phone as normal.</p>
 <p>Takes 1 to 3 are samples. The app keeps notes, disturbances and claps in the phone; here they are gone when the page closes.</p>
 <p>On the slate, the space bar works as the phone's volume key.</p>
@@ -87,126 +88,9 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 <h2 id="lt"></h2><p id="lp"></p><div id="legend"></div>
 <h2>Try a fault</h2><div class="opts" id="faults"></div><p id="fh" role="status" style="margin-top:8px"></p>
 <h2>Differences from the app</h2><p>Upright phone and English only. A USB mixer cannot be connected here; its buttons for STOP, play and mute work with the app. Vibration and the phone's own battery are left out.</p></aside>
-<script>
-// The same clock as core/src/main/kotlin/slate/core (Rate.kt, TcClock.kt, SimRecorder.kt). Change both.
-// `node web/test.js` checks that they agree.
-const RATES = [
-  ['23.976', 24, 1001 / 24], ['24', 24, 1000 / 24], ['25', 25, 40], ['29.97 ND', 30, 1001 / 30],
-  ['29.97 DF', 30, 1001 / 30, true], ['30 ND', 30, 1000 / 30], ['30 DF', 30, 1000 / 30, true],
-].map(([label, nominal, ms, drop = false]) => ({
-  label, nominal, ms, drop, perDay: drop ? 2589408 : 86400 * nominal,
-  index(h, m, s, f) {
-    const minutes = h * 60 + m, n = (minutes * 60 + s) * nominal + f
-    return drop ? n - 2 * (minutes - Math.floor(minutes / 10)) : n
-  },
-  text(index) {
-    let n = ((index % this.perDay) + this.perDay) % this.perDay
-    if (drop) { const rest = n % 17982; n += 18 * Math.floor(n / 17982) + (rest >= 2 ? 2 * Math.floor((rest - 2) / 1798) : 0) }
-    const s = Math.floor(n / nominal), two = v => String(v).padStart(2, '0')
-    return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}${drop ? ';' : ':'}${two(n % nominal)}`
-  },
-}))
-
-class TcClock {
-  constructor(rate) {
-    Object.assign(this, { rate, samples: [], trips: [], pingAt: null, target: 0, spread: 0, shown: 0, shownAt: 0,
-      lockedAt: null, early: 0, lastSampleAt: null, jumps: 0, calibrationMs: 0 })
-  }
-  get locked() { return this.lockedAt !== null }
-  mature(now) { return this.locked && this.trips.length >= 5 && now - this.lockedAt >= 10000 }
-  anchor() { return this.locked ? { rate: this.rate, at: this.lastSampleAt, target: this.target, spread: this.spread, delay: this.delay() } : null }
-  settled(now) { return this.locked && now - this.lockedAt >= 3000 }
-  ping(now) { this.pingAt = now }
-  pong(now) {
-    if (this.pingAt === null) return
-    this.trips.push({ at: now, offset: now - this.pingAt }); this.pingAt = null
-    while (now - this.trips[0].at > 60000) this.trips.shift()
-  }
-  sample(at, index) {
-    let offset = at - index * this.rate.ms
-    if (this.locked) {
-      const day = this.rate.perDay * this.rate.ms
-      while (offset - this.shown > day / 2) offset -= day
-      while (offset - this.shown < -day / 2) offset += day
-    }
-    this.lastSampleAt = at
-    this.samples.push({ at, offset })
-    while (at - this.samples[0].at > 10000) this.samples.shift()
-    if (this.locked) {
-      const previous = this.target + this.delay()
-      this.early = offset < previous - 150 ? this.early + 1 : 0
-      const recent = this.samples.filter(s => at - s.at <= 1500)
-      const late = at - this.samples[0].at > 1500 && recent.length >= 5 && recent.every(s => s.offset > previous + 150)
-      if (this.early >= 3 || late) {
-        this.samples = late ? recent : this.samples.slice(-3)
-        this.lockedAt = null; this.early = 0; this.jumps++
-      } else if (this.early > 0) return
-    }
-    const lowest = this.samples.map(s => s.offset).sort((a, b) => a - b)
-    this.target = lowest[0] - this.delay()
-    this.spread = lowest.length < 4 ? this.rate.ms : lowest[3] - lowest[0]
-    if (this.lockedAt === null) this.lockedAt = at
-    else if (this.settled(at)) return
-    this.shown = this.target; this.shownAt = at
-  }
-  delay() { return this.trips.length ? Math.min(...this.trips.map(t => t.offset)) / 2 : 15 }
-  exact(now) { return now - this.shown + this.calibrationMs }
-  index(now) {
-    const step = Math.max(0, now - this.shownAt) * 0.005
-    this.shown += Math.min(step, Math.max(-step, this.target - this.shown))
-    this.shownAt = now
-    return Math.floor(this.exact(now) / this.rate.ms)
-  }
-  error(now) {
-    if (!this.locked) return null
-    const e = { radio: this.delay(), measured: this.trips.length > 0, spread: this.spread,
-      drift: Math.max(0, now - this.lastSampleAt) * 30e-6, correcting: Math.abs(this.target - this.shown) }
-    e.total = e.radio + e.spread + e.drift + e.correcting
-    return e
-  }
-}
-
-/** The same as Drift.kt. Positive when the phone runs fast. Null if the frame rates differ. */
-function driftBetween(before, after, backAt) {
-  if (before.rate !== after.rate || backAt <= before.at) return null
-  const day = before.rate.perDay * before.rate.ms, away = backAt - before.at
-  let d = (after.target - before.target) % day
-  if (d > day / 2) d -= day; if (d < -day / 2) d += day
-  const uncertain = before.spread + after.spread + Math.abs(before.delay - after.delay) + 3, ppm = d / away * 1e6
-  return { rate: before.rate, away, drift: d, uncertain, ppm, ppmUncertain: uncertain / away * 1e6, frames: d / before.rate.ms, msPerHour: ppm * 3.6,
-    framesPerHour: ppm * 3.6 / before.rate.ms, msPerFrame: before.rate.ms / Math.abs(ppm) * 1e6, msForGoodResult: uncertain / 2e-6,
-    changed: Math.abs(d) > 150 + away * 300e-6, clear: Math.abs(d) > uncertain }
-}
-
-/** A recorder and a radio link with known faults. */
-class SimRecorder {
-  constructor(rate, startIndex) { Object.assign(this, { rate, minDelay: 8, jitter: 25, loss: 0.05, ppm: 8, base: startIndex * rate.ms, start: null, nextSend: 0, air: [] }) }
-  truthMs(now) { return this.base + now * (1 + this.ppm * 1e-6) }
-  truth(now) { return ((Math.floor(this.truthMs(now) / this.rate.ms) % this.rate.perDay) + this.rate.perDay) % this.rate.perDay }
-  jam(ms) { this.base += ms }
-  /** Nobody listens until then, so nothing is sent. */
-  silent(now) { this.air = []; this.nextSend = Math.max(this.nextSend, now) }
-  /** Changes the drift without making the timecode jump. */
-  drift(now, ppm) { this.base += now * (this.ppm - ppm) * 1e-6; this.ppm = ppm }
-  delay() {
-    let d = this.minDelay + this.jitter * Math.random() * Math.random()
-    while (Math.random() < this.loss) d += 30
-    return d
-  }
-  arrivals(now) {
-    while (this.nextSend <= now) {
-      this.air.push([Math.max(this.nextSend + this.delay(), this.air.length ? this.air[this.air.length - 1][0] : 0), this.truth(this.nextSend)])
-      this.nextSend += 60 + Math.random() * 30
-    }
-    const here = this.air.filter(a => a[0] <= now)
-    this.air = this.air.filter(a => a[0] > now)
-    return here
-  }
-}
-if (typeof module !== 'undefined') module.exports = { RATES, TcClock, SimRecorder, driftBetween }
-</script>
+</main><script src="clock.js"></script>
 <script>{
-const VERSION = '0.8.0'
+const VERSION = '@VERSION@'
 const GLYPHS = {"EAR": ["M6 9.5a5 5 0 0 1 10 0c0 3-3 3.7-3.4 6.3S11.500 20.500 9 20.500 6.300 18.500 6.300 17.500M9 10a2 2 0 0 1 4 0c0 1.200-1.500 1.700-1.500 3M18.300 4.500l2.700-1.500M19 9h3.500M18.300 13.500l2.700 1.500", ""], "PEN": ["M18 10V7l-4-4H4v18h7M7 9h6M7 13h4M13.500 20.500l.8-3 6-6 2.200 2.200-6 6z", ""], "HALF": ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18", "M12 3a9 9 0 0 1 0 18z"], "GEAR": ["M12 5.800a6.200 6.200 0 1 0 0 12.400a6.200 6.200 0 0 0 0-12.400M12 9.700a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600M12 2.500v3.300M12 18.200v3.300M2.500 12h3.300M18.200 12h3.300M5.300 5.300l2.300 2.300M16.400 16.400l2.300 2.300M18.700 5.300l-2.300 2.300M7.600 16.400l-2.300 2.300", ""], "SLATE": ["M3 10.500h18V20.500H3zM3 10.500l-.8-3.700L19.700 2.500l.9 3.700L3 10.500M7.300 5.600l2.300 3.200M12.800 4.200l2.300 3.200", ""], "LOCK": ["M8.300 11V8a3.700 3.700 0 0 1 7.400 0v3", "M5.500 11h13v9.500h-13z"], "BLUETOOTH": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200", ""], "BLUETOOTH_OFF": ["M6.500 7.300l11 9.200L12 21V3l5.500 4.500-11 9.200M3 3l18 18", ""], "MIXER": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5", ""], "MIXER_OFF": ["M5.500 3.500v17M12 3.500v17M18.500 3.500v17M3 8.500h5M9.500 15.500h5M16 7h5M2.500 2.500l19 19", ""], "BATTERY": ["M2.500 8h16.500v8.500H2.500zM21.500 10.700v3", ""], "PHONE": ["M7 2.500h10v19H7zM10.800 18.300h2.400", ""], "SD_CARD": ["M4 2.500h11.500l5 5V21.500H4zM10.700 11.300H8.600a1.500 1.500 0 0 0 0 3.100h.6a1.500 1.500 0 0 1 0 3.100H6.900M13.600 11.300v6.200h1a3.100 3.100 0 0 0 0-6.200z", ""], "CIRCLE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "CROSS": ["M5 5l14 14M19 5L5 19", ""], "QUIET": ["M2 12h4l1.500-2.500 2.500 5 2.500-5 2.500 5 1.500-2.500H22", ""], "FALSE_TAKE": ["M3 6h6l2 2.500h10V19.500H3zM9.300 11.500l5.400 5.400M14.700 11.500l-5.400 5.400", ""], "ROW": ["M3 5v14M5.600 5v14M8.200 5v14M10.800 5v14M13.400 5v14M16 5v14M18.600 5v14M21.200 5v14", ""], "GRID": ["M4 4v6.500M9.300 4v6.500M14.700 4v6.500M20 4v6.500M4 13.500V20M9.300 13.500V20M14.700 13.500V20M20 13.500V20", ""], "ARMED": ["M4 5v14M20 5v14M9.500 17V7h3.300a2.700 2.700 0 0 1 0 5.500H9.500M12.500 12.500l3 4.500", ""], "OUTPUTS": ["M4 9.500h4l5-4.500v14l-5-4.500H4zM16 9a4.300 4.300 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11", ""], "BLACK": ["", "M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16"], "WHITE": ["M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16", ""], "MOON": ["M19 14.500A8 8 0 1 1 10.500 4.200a6.500 6.500 0 0 0 8.500 10.300z", ""]}
 // bg panel line ink dim armed pfl onMark well cap low mid high
 Object.assign(GLYPHS, { // used by the sheets and the slate
@@ -246,8 +130,32 @@ const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: n
   view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, lang: '', mate: null, rate: null, drift: null, sharedDrift: 0,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
 // Teaching the app what another controller's faders, knobs and buttons do.
-const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null }
+const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null, preset: -1, pick: null }
 const ROLES = [['FADER', 'Fader', 8, 1], ['PAN', 'Pan', 8, 1], ['TRIM', 'Trim', 8, 1], ['ARM', 'Arm', 8], ['PFL', 'PFL', 8], ['MUTE', 'Mute', 8], ['SHOW', 'Open channel', 8], ['REC', 'REC'], ['STOP', 'STOP'], ['PLAY', 'PLAY'], ['BACK', 'Earlier take'], ['AHEAD', 'Later take'], ['KNOBTRIM', 'Knobs set trim'], ['KNOBPAN', 'Knobs set pan']]
+// Ready-made layouts: the same controllers, words and functions as in the app (Presets.kt).
+const PRESETS = [
+  ['Akai MIDImix', 'Hold SOLO and press MUTE for PFL. It has no REC or STOP: teach two other buttons, or use the phone.', 'FADER PAN TRIM ARM PFL MUTE'],
+  ['Korg nanoKONTROL', 'Choose scene 1. The upper button is PFL and the lower one arms.', 'FADER PAN ARM PFL REC STOP PLAY BACK AHEAD'],
+  ['Korg nanoKONTROL2', 'Hold SET MARKER and CYCLE while you plug it in (CC mode). S is PFL, M mutes, R arms.', 'FADER PAN ARM PFL MUTE REC STOP PLAY BACK AHEAD'],
+  ['Samson Graphite MF8', 'Choose preset 1 on the controller (Mackie Control).', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Novation Launch Control', 'Choose factory template 1. Lower knobs set the level, upper ones pan, and the pads arm.', 'FADER PAN ARM'],
+  ['Novation Launch Control XL', 'Choose factory template 1. Top knobs set trim, bottom ones pan. Upper buttons arm, lower ones mute.', 'FADER PAN TRIM ARM MUTE'],
+  ['Novation Launch Control 3', 'Use a custom mode with factory settings. Lower knobs set the level, upper ones pan, and the buttons arm.', 'FADER PAN ARM'],
+  ['Novation Launch Control XL 3', 'Use a custom mode with factory settings. Upper buttons arm, lower ones mute. REC and PLAY on it are not used.', 'FADER PAN TRIM ARM MUTE'],
+  ['Behringer X-Touch', 'Set it to Mackie Control (MC) over USB: hold SELECT on channel 1 while you turn it on. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Behringer X-Touch Compact', 'Hold MC while you turn it on, until MC MODE is lit. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Behringer X-Touch Mini', 'Hold MC while you plug it in, until MC MODE is lit. Knobs set the level, press one for PFL. Upper buttons arm.', 'FADER ARM PFL REC STOP PLAY BACK AHEAD'],
+  ['Akai APC40', 'Track control knobs pan. ACTIVATOR mutes, and CUE/SOLO is PFL. Lights are set by Liuku until you unplug it.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY'],
+  ['Akai APC40 mkII', 'The top knobs pan, the number buttons mute, and S is PFL. It has no STOP, so STOP ALL CLIPS stops the recording.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY'],
+  ['Icon P1-M', 'Press DAW 1 on it, set up as Mackie Control. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Icon V1-M and V1-X', 'Press DAW 1 on it, set up as Mackie Control. The V1-X alone has no REC or STOP. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['PreSonus FaderPort 8', 'Hold the first two SELECT buttons while you turn it on, and choose MCU. Faders 1–8 follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['PreSonus FaderPort 16', 'Hold the first two SELECT buttons while you turn it on, and choose MCU. Faders 1–8 follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['PreSonus FaderPort (2018)', 'Hold NEXT while you turn it on, then press MUTE for MCU. Its one fader sets channel 1 only.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['midiplus UP', 'Hold F1 and F2 while you turn it on, and choose MCU. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Asparion D700 FT', 'Choose a Mackie Control preset on it. The list came with the controller. The faders follow the recorder.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+  ['Studiologic SL Mixface', 'Use DAW mode over USB, with Ableton Live as type under DAW Port and Type. Knobs pan.', 'FADER PAN ARM PFL MUTE SHOW REC STOP PLAY BACK AHEAD KNOBTRIM KNOBPAN'],
+]
 const roleOf = k => ROLES.find(r => r[0] === k.split('-')[0]), roleName = k => roleOf(k)[1] + (roleOf(k)[2] ? ' ' + k.split('-')[1] : '')
 const seen = {}; let link = 'GOOD', betterAt = null
 const lost = () => fault.lost, running = () => several() ? open() : !lost() && rec.rolling, recording = () => running() || several() && crew().some(m => m.follow && rollOf(m) === 'STARTING'), canRec = () => !lost() && !rec.rolling && !ui.free && !recording()
@@ -305,6 +213,23 @@ function crewPoll(t) {
     cur.parts = parts()
   } else if (!crew().some(m => m.follow && rollOf(m) === 'STARTING')) openTake = false, share = null
 }
+// --- Listening to a recorder that the app does not know. Everything heard here is invented. ---
+const lis = { at: 'start', step: 0, heard: [], from: 0, words: '', sent: 0 }
+const LISTEN = [['Leave the recorder alone for 10 seconds', 'Then tap Done. We see what it says when nothing happens.', 'left alone for 10 seconds'], ['Press REC on the recorder itself', 'Tap Done here right after. If its buttons are locked, tap Not possible.', 'REC pressed on the recorder', '92 01 01'],
+  ['Clap three times near the recorder', 'This shows us how it tells the sound level. Then tap Done.', 'three claps near the recorder', 'FE 03 00 61 00'], ['Press STOP on the recorder itself', 'Tap Done here right after.', 'STOP pressed on the recorder', '92 01 00'], ['Change something on the recorder', 'For example the input level. Nothing that erases, such as formatting the card. Then tap Done.', 'something changed on the recorder']]
+const PRIVATE = '<small class="priv">Nothing leaves the phone until you send it, and you can read all of it first. The report holds the recorder\'s name and messages, which can include file and track names, and your phone\'s model and Android version. Liuku leaves out Bluetooth addresses and all other devices, and does not ask for the serial number.</small>'
+const jot = t => lis.heard.push(`${((now() - lis.from) / 1000).toFixed(3).padStart(8)} ${t}`)
+const heardCount = () => lis.heard.filter(x => !x.includes('--')).length
+const listenReport = () => `LIUKU LISTENING REPORT\nLiuku ${VERSION}, demo\nThe app only listened. It sent no commands to the recorder.\n\nName over Bluetooth: F2-BT (invented)\nThe tester's own words: ${lis.words || '-'}\n\nWHAT IT SAID\nMessages: ${heardCount()}\n\nSECONDS, SOURCE, BYTES\n${lis.heard.join('\n')}`
+function listening() {
+  const top = `<h3>Listen to a recorder<button data-a="${lis.at === 'read' ? 'lis:ready' : 'unlisten'}" aria-label="Close">${glyph('CROSS')}</button></h3>`
+  if (lis.at === 'start') return top + `<span>Liuku connects to your recorder, listens to what it sends, and makes a report that you can email to us. It takes about three minutes.</span><b>Liuku sends no commands. It cannot start, stop or change anything in the recorder.</b><ol><li>Put in a card with nothing important on it. You will make one short recording yourself.</li><li>Close the recorder's own app, and every other app that uses the recorder.</li><li>Turn on Bluetooth in the recorder. If it needs an adapter, such as the BTA-1, put it in first. Some recorders must be told in their menu to wait for an app.</li><li>Keep the phone within two metres of the recorder.</li></ol><button class="do" data-a="lis:choose">Find recorder</button>${PRIVATE}`
+  if (lis.at === 'choose') return top + `<b style="font-size:19px">Choose your recorder</b><span>Choose only a recorder that is yours, or that you may use.</span><button class="do" data-a="lis:0">F2-BT</button><small>Only in the demo: this recorder is invented.</small>`
+  if (lis.at === 'read') return top + `<pre tabindex="0">${esc(listenReport())}</pre>`
+  if (lis.at === 'ready') return top + `<b style="font-size:19px">Thank you. The report is ready</b><span>The recorder sent messages. They tell us a lot.</span><span>Check that the recorder is not still recording.</span><b>Write the model, the firmware version from its menu, and anything you noticed</b><textarea data-t="listen" aria-label="Model, firmware version and anything you noticed"></textarea><button class="do" data-a="lismail">Send by email</button><span role="status">${now() < lis.sent ? 'In the app, your email app opens with the report attached. The demo sends nothing.' : 'Your email app opens with the report attached, addressed to listening@liuku.app. We see your email address, and use it only to answer you.'}</span><div class="two"><button class="btn" data-a="lis:read">Read the report</button><button class="btn" data-a="lismail">Save or share</button></div><button class="btn" data-a="lis:choose">Listen again</button>${PRIVATE}`
+  const s = LISTEN[lis.step]
+  return top + `<small>Step ${lis.step + 1} of ${LISTEN.length}</small><span class="bigger">${s[0]}</span><span>${s[1]}</span><button class="do" data-a="lisnext:1">Done</button>${lis.step ? '<button class="btn" data-a="lisnext:0">Not possible</button>' : ''}<span>Messages heard: ${heardCount()}</span>`
+}
 const WORD = { STOPPED: 'Ready', STARTING: 'Starting', ROLLING: 'REC', STOPPING: 'Stopping', NO_STOP: 'REC, no stop', NO_START: 'No start', LOST: 'No contact', MAYBE: 'Maybe REC' }
 const LONG = { NO_START: 'Did not start', NO_STOP: 'Did not stop. It is still recording.', MAYBE: 'No contact. The recorder may still be recording.', LOST: 'No contact. It was not recording when last heard.' }
 const LOOP = '<svg width="16" height="16" viewBox="0 0 24 24" aria-label="Rolls continuously"><path d="M12 12c-2-3-4-4.500-6-4.500a4.500 4.500 0 0 0 0 9c2 0 4-1.500 6-4.500s4-4.500 6-4.500a4.500 4.500 0 0 1 0 9c-2 0-4-1.500-6-4.500z"/></svg>'
@@ -345,6 +270,10 @@ const addMate = name => { const label = LETTERS.find(l => !mates.some(m => m.lab
 const sortMates = () => mates.sort((a, b) => a.label < b.label ? -1 : 1)
 
 const actions = {
+  listen: () => { if (recording()) return; ui.panel = ui.open = ui.mate = null; ui.full = 'listen'; Object.assign(lis, { at: 'start', words: '' }) }, unlisten: () => { ui.full = null; lis.at = 'start' },
+  lis: a => { if (a === '0') { Object.assign(lis, { at: 'step', step: 0, heard: [], from: now() }); jot('-- listening'); jot('3dd03220 88 03 03 00 02') } else lis.at = a },
+  lisnext: d => { const s = LISTEN[lis.step]; if (d === '1' && s[3]) jot('3dd03220 ' + s[3]); jot('-- ' + (d === '1' ? s[2] : s[2] + ': not possible')); if (++lis.step >= LISTEN.length) { lis.at = 'ready'; jot('-- the app stopped listening') } },
+  lismail: () => lis.sent = now() + 6000,
   mate: k => { const same = ui.mate === +k && !ui.panel; ui.panel = ui.pick = ui.renaming = null; ui.mate = same ? null : +k }, one: k => startOne(member(k)),
   follow: v => { const [k, on] = v.split('-'); if (!recording()) member(k).follow = on === '1' }, addmate: () => addMate(),
   letter: v => { const [k, l] = v.split('-'), m = member(k), o = mates.find(x => x.label === l); if (recording()) return; if (o) o.label = m.label; m.label = l; sortMates() },
@@ -367,14 +296,15 @@ const actions = {
   del: id => { shown().dist = shown().dist.filter(d => d.id !== +id); ui.expand = null },
   tone: v => { ui.tone = +v; beep() }, len: v => { ui.toneMs = +v; beep() }, vol: v => { ui.toneVol = +v; beep() }, dark: v => ui.dark = v === '1',
   learn: () => { if (fault.mixer && !recording()) { ui.panel = 'LEARN'; Object.assign(learn, { want: null, say: '', bad: false, heard: '', sure: null }) } }, learned: () => ui.panel = null,
-  want: k => { learn.want = learn.want === k ? null : k; learn.say = '' }, unlearn: () => { delete learn.map[learn.want]; learn.want = null; learn.say = '' },
+  want: k => { learn.want = learn.want === k ? null : k; learn.say = '' }, unlearn: () => { delete learn.map[learn.want]; learn.preset = -1; learn.want = null; learn.say = '' },
   play: kind => {
     const k = learn.want, turns = kind !== 'BUTTON', no = learn.used + 1; learn.heard = `${turns ? 'CC' : 'Note'} ${no}, ch 1: ${turns ? 127 : 0}`; learn.bad = false; if (!k) return
     if (!!roleOf(k)[3] !== turns) { learn.bad = !roleOf(k)[3]; learn.say = learn.bad ? 'That was a fader or knob. Press a button.' : ''; return }
-    learn.used = no; learn.map[k] = no; learn.say = roleName(k) + ' learned.'; learn.heard += '  →  ' + roleName(k)
+    learn.used = no; learn.preset = -1; learn.map[k] = no; learn.say = roleName(k) + ' learned.'; learn.heard += '  →  ' + roleName(k)
     const [r, n] = k.split('-'); learn.want = n && +n < 8 ? r + '-' + (+n + 1) : null
   },
-  unteach: () => { if (learn.sure && now() < learn.sure) { learn.map = {}; learn.want = learn.sure = null; learn.say = '' } else learn.sure = now() + 3000 },
+  preset: i => { if (learn.preset === +i) return; if (learn.pick === i && now() < learn.sure) { learn.map = {}; PRESETS[i][2].split(' ').forEach(r => { if (roleOf(r)[2]) for (let n = 1; n < 9; n++) learn.map[r + '-' + n] = n; else learn.map[r] = 1 }); Object.assign(learn, { preset: +i, pick: null, sure: null, want: null, say: '', heard: '' }) } else { learn.pick = i; learn.sure = now() + 3000 } },
+  unteach: () => { if (learn.pick) { learn.pick = null; learn.sure = null } if (learn.sure && now() < learn.sure) { learn.map = {}; learn.preset = -1; learn.want = learn.sure = null; learn.say = '' } else learn.sure = now() + 3000 },
   shade: () => ui.panel = null, theme: t => ui.theme = t,
   layout: l => { ui.layout = l; ui.open = ui.renaming = null }, outputs: () => { ui.mate = ui.panel = ui.pick = ui.open = ui.renaming = null; ui.layout = ui.layout === 'OUTPUTS' ? ui.channels || 'GRID' : 'OUTPUTS' }, hold: ms => ui.stopHold = +ms,
   rename: n => { if (canRec()) { ui.renaming = +n; ui.newName = rec.ch[n - 1].name } }, unname: () => ui.renaming = null,
@@ -385,7 +315,7 @@ const actions = {
   rec: () => { if (several()) { if (mayRec()) startAll(); return } if (canRec() && !(ui.recAt !== null && now() - ui.recAt < 1500)) { ui.recAt = now(); send(() => { if (!fault.ignore && !rec.rolling) { ui.view = null; cur = newTake(rec.take + 1); takes.push(cur); Object.assign(rec, { rolling: true, startedAt: now(), elapsed: 0, take: cur.n }) } }) } },
   circle: () => { const k = cur, on = !k.circled; send(() => k.circled = on) },
   note: m => { const k = cur; send(() => k.note = k.note.includes(m) ? k.note.filter(x => x !== m) : [...k.note, m]) },
-  fault: f => { fault[f] = !fault[f]; $('fh').textContent = fault[f] || f === 'mixer' ? FAULT_HELP[f] : ''; if (f === 'mixer') { if (ui.full) ui.plug = !fault.mixer; if (fault.mixer) ui.plug = false; if (ui.full === 'unplug') ui.full = 'slate' } if (f === 'weak' && fault.weak) fault.critical = false; if (f === 'critical' && fault.critical) fault.weak = false },
+  fault: f => { fault[f] = !fault[f]; $('fh').textContent = fault[f] || f === 'mixer' ? FAULT_HELP[f] : ''; if (f === 'mixer') { if (ui.full && ui.full !== 'listen') ui.plug = !fault.mixer; if (fault.mixer) ui.plug = false; if (ui.full === 'unplug') ui.full = 'slate' } if (f === 'weak' && fault.weak) fault.critical = false; if (f === 'critical' && fault.critical) fault.weak = false },
 }
 const FAULTS = { weak: 'Weak signal', critical: 'Very weak signal', lost: 'Link lost', slow: 'Slow answer', ignore: 'REC is ignored', ignoreStop: 'STOP is ignored', low: 'Low battery and card', dc: 'External power', mixer: 'Mixer connected' }
 const faultButtons = () => Object.entries(FAULTS).map(([k, t]) => `<button data-a="fault:${k}" aria-pressed="${fault[k]}" class="${fault[k] ? 'on' : ''}">${t}</button>`).join('') + mates.map(m => [['lost', 'Link lost'], ['refuse', 'REC is ignored']].map(([f, t]) => `<button data-a="mfault:${m.k}-${f}" aria-pressed="${m[f]}" class="${m[f] ? 'on' : ''}">${m.label}: ${t}</button>`).join('')).join('')
@@ -423,12 +353,12 @@ ${level('Fader', 'fader', c.fader, 121, faderText)}${level('Pan', 'pan', c.pan, 
 function learning() {
   const k = learn.want, cell = (key, t) => `<button data-a="want:${key}" class="${key === k ? 'now' : learn.map[key] ? 'has' : ''}" aria-label="${roleName(key)}" aria-pressed="${key === k}">${t}</button>`
   return `<div class="learn"><div class="ask ${k ? 'on' : ''}"><div class="top"><b>${k ? roleName(k) : 'Another controller'}</b><button data-a="learned">Done</button></div>
-${k ? `<span>${k.startsWith('FADER') ? 'Move it slowly from one end to the other.' : roleOf(k)[3] ? 'Turn it slowly clockwise.' : 'Press the button and let go.'}</span>` : learn.say ? '' : '<span>Tap a function below, then use the control you want for it. Nothing reaches the recorder meanwhile.</span>'}${learn.say ? `<strong class="${learn.bad ? 'bad' : ''}">${learn.say}</strong>` : ''}<small>${learn.heard}</small></div>
+${k ? `<span>${k.startsWith('FADER') ? 'Move it slowly from one end to the other.' : roleOf(k)[3] ? 'Turn it slowly clockwise.' : 'Press the button and let go.'}</span>` : learn.say ? '' : learn.preset >= 0 ? `<b style="font-size:14px">${PRESETS[learn.preset][0]}</b><span style="font-size:13px">${PRESETS[learn.preset][1]}</span>` : '<span>Tap a function below, then use the control you want for it, or choose a ready-made layout at the bottom. Nothing reaches the recorder meanwhile.</span>'}${learn.say ? `<strong class="${learn.bad ? 'bad' : ''}">${learn.say}</strong>` : ''}<small>${learn.heard}</small></div>
 <div class="fake" aria-label="Pretend controller"><small>Only in the demo:</small><button data-a="play:FADER">Move a fader</button><button data-a="play:KNOB">Turn a knob</button><button data-a="play:BUTTON">Press a button</button></div>
 <div class="roles">${ROLES.filter(r => r[2]).map(r => `<small>${r[1]}</small><div>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => cell(r[0] + '-' + n, n)).join('')}</div>`).join('')}
 ${[ROLES.slice(7, 12), ROLES.slice(12)].map(l => `<div>${l.map(r => cell(r[0], { BACK: '&lt;&lt;', AHEAD: '&gt;&gt;' }[r[0]] || r[1])).join('')}</div>`).join('')}
 <small>The next channel is asked for by itself, so eight faders take one tap. Tap the marked function to stop.</small>
-${k && learn.map[k] ? `<div><button data-a="unlearn">Remove ${roleName(k)}</button></div>` : ''}<div><button data-a="unteach" ${Object.keys(learn.map).length ? '' : 'disabled'}>${learn.sure && now() < learn.sure ? 'Tap again to do it' : 'Clear all'}</button></div></div></div>`
+${k && learn.map[k] ? `<div><button data-a="unlearn">Remove ${roleName(k)}</button></div>` : ''}<b style="font-size:16px;color:var(--ink)">Ready-made layouts</b><small>For controllers with factory settings. Liuku picks one by itself when it knows the controller. You can change any control afterwards.</small>${PRESETS.map((_, i) => i).filter(i => i % 2 === 0).map(i => `<div>${[i, i + 1].map(j => PRESETS[j] ? `<button data-a="preset:${j}" class="${learn.preset === j ? 'has' : ''}" aria-pressed="${learn.preset === j}">${learn.pick === String(j) && now() < learn.sure ? 'Tap again to do it' : PRESETS[j][0]}</button>` : '').join('')}</div>`).join('')}<div><button data-a="unteach" ${Object.keys(learn.map).length ? '' : 'disabled'}>${!learn.pick && learn.sure && now() < learn.sure ? 'Tap again to do it' : 'Clear all'}</button></div></div></div>`
 }
 function panel() {
   const choice = (a, on, g, t, ok = true) => `<button data-a="${a}" class="${on ? 'on' : ''}" ${ok ? '' : 'disabled'}>${g ? glyph(g) : ''}${t}</button>`
@@ -439,6 +369,7 @@ function panel() {
 <div class="ch tl">${[40, 80, 160].map(n => `<button data-a="len:${n}" class="${ui.toneMs === n ? 'on' : ''}" aria-label="Length of the sound: ${n} milliseconds"><b>${n}</b><span style="font-size:12px">ms</span></button>`).join('')}<i></i>${[25, 50, 100].map(n => `<button data-a="vol:${n}" class="${ui.toneVol === n ? 'on' : ''}" aria-label="Volume of the sound: ${n} percent"><b>${n}</b><span style="font-size:12px">%</span></button>`).join('')}</div>
 <h3>MIDI controller</h3><div class="ch"><button data-a="learn" style="min-height:52px" ${fault.mixer ? '' : 'disabled'}><b style="font-size:15px">Teach the controls</b><span style="font-size:12px;color:var(--dim)">${fault.mixer ? 'For other mixers and controllers' : 'Plug in a USB MIDI mixer or controller first.'}</span></button></div>
 <h3>Several recorders (experimental)</h3><div class="ch"><button data-a="panel:RECORDERS" style="min-height:48px"><b style="font-size:15px">Add or change recorders</b></button></div>
+<h3>Help us support more recorders</h3><div class="ch"><button data-a="listen" style="min-height:56px"><b style="font-size:15px">Listen to a recorder</b><span style="font-size:12px;color:var(--dim)">For any Bluetooth recorder. Liuku only listens, and you send us a report.</span></button></div>
 <h3>Language</h3><div class="ch two"><button data-a="lang:" style="min-height:48px" class="${ui.lang ? '' : 'on'}">English</button><button data-a="lang:sv" style="min-height:48px" class="${ui.lang ? 'on' : ''}">Svenska</button></div>${ui.lang ? '<span style="color:var(--dim);font-size:13px">In the app, all texts are now in Swedish. This demo is only in English.</span>' : ''}
 <h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${!!ui.daily}">Check once a day</button></div>
 <span style="color:var(--dim);font-size:13px" role="status">${ui.asked === null ? 'Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.' : now() < ui.asked + 1000 ? 'Checking…' : 'You have the newest version.'}</span>`
@@ -556,6 +487,11 @@ const HELP = [
   ['#drift', 'Drift report', 'How far the phone\'s clock ran ahead of or behind the recorder\'s while they were apart: in milliseconds, in frames, in ppm (millionths) and for each hour. The figure after ± is how uncertain the measurement is.'],
   ['[data-a=driftreport]', 'Share drift reports', 'Sends the reports as text, for example by e-mail.'], ['[data-a=hour]', 'Let 1 hour pass', 'Only in the demo. Lose contact, let an hour or two pass, and take up contact again. After about 12 seconds the drift is shown.'],
   ['[data-a=learn]', 'Teach the controls', 'For MIDI mixers and controllers other than the M-VAVE SMC-Mixer. You choose a function and move the control you want for it. The app remembers one layout for each controller. Greyed out when no controller is plugged in.'],
+  ['[data-a=listen]', 'Listen to a recorder', 'For any recorder with Bluetooth, also one that Liuku cannot control. It makes a report that you can send us, so that we can support more recorders.'],
+  ['[data-a^="lisnext:1"]', 'Done', 'Tap it right after you have done what is asked. The time goes into the report, so that we can see what the recorder said just then.'], ['[data-a^="lisnext:0"]', 'Not possible', 'Goes on without this step. The report says so.'],
+  ['[data-a="lis:choose"]', 'Search', 'Looks for recorders nearby. In the app, other Bluetooth devices are listed below them.'], ['[data-a="lis:0"]', 'Your recorder', 'Connects, and asks for its messages. No command is sent.'],
+  ['[data-a=lismail]', 'Send', 'In the app, your own email app opens with the report attached, and you decide whether to send it. The demo sends nothing.'], ['[data-a="lis:read"]', 'Read the report', 'Shows every line of it, before you decide.'],
+  ['[data-t=listen]', 'Your own words', 'Model and firmware version help us most.'], ['.priv', 'What the report holds', 'Nothing is sent by itself.'], ['.lis h3 button', 'Close', 'Ends the listening.'],
   ['[data-a=learned]', 'Done', 'Closes the teaching. The controls work the recorder again.'],
   ['.learn .fake *, .learn .fake', 'Pretend controller', 'Only in the demo. In the app you use the faders, knobs and buttons on your own controller.'],
   ['.learn .ask', 'What to do now', 'Which control to use, what was learned last, and the message that came from the controller. If nothing is shown at the bottom when you move something, nothing reaches the phone.'],
@@ -563,6 +499,7 @@ const HELP = [
   ['[data-a^="want:KNOB"]', 'Knobs set trim or pan', 'Two buttons that change what the pan knobs do, for controllers with only one row of knobs.'],
   ['[data-a^="want:SHOW"]', 'Open channel', 'A button that shows the channel large on the phone. Its light tells about 48 V and about a fader out of step.'],
   ['[data-a^="want:"]', 'Function for a button', 'Tap the function, then press the button you want for it. A fader is never accepted here, so that REC cannot end up on one by mistake. A button with a light is lit by the app, if the controller allows it.'],
+  ['[data-a^="preset:"]', 'Ready-made layout', 'For a controller with factory settings. Two taps, as it replaces what was taught. In the app, Liuku picks one by itself when it knows the controller. They are made from the makers\' own documents and public lists, and have not been tried with real controllers yet.'],
   ['[data-a=unlearn]', 'Remove', 'This function gets no control.'], ['[data-a=unteach]', 'Clear all', 'Forgets all controls. Takes two taps.'],
   ['.logo', 'Name and version', 'Which version of the app this is.'],
   ['[data-a^="fine:"], #fine', 'Fine adjustment', 'Moves the slate\'s clock by thousandths of a second, if a test film shows that it is early or late.'], ['#claps', 'Claps', 'When each clap was made, and in which take.'],
@@ -585,6 +522,7 @@ const PAGES = {
   pick: ['Channel picker', 'Which microphones were disturbed? The buttons lie as on the recorder: 1 to 4 above, 5 to 8 below.'],
   PEN: ['Notes', 'The note for this take, and all earlier takes.'], APPEARANCE: ['Appearance', 'Upper row: colours. Lower row: how channels are shown. It changes at once, also during a take.'],
   SETTINGS: ['Settings', 'How long to hold STOP, the sound of the slate, your MIDI controller, and updates. In the app, connecting and the Bluetooth log are here too.'], SIMULATOR: ['Simulated faults', 'Only for trying the app. It will not be in the finished one.'],
+  listen: ['Listen to a recorder', 'For recorders that Liuku does not know yet. The app listens, and the tester sends us the report.'],
   RECORDERS: ['Several recorders', 'The recorders of this session. Experimental: not tried on real recorders yet.'], mate: ['One recorder', 'State of one recorder, and buttons for it alone.'],
   LEARN: ['Teach the controls', 'Choose what each fader, knob and button on your own MIDI controller does. Nothing reaches the recorder while this is open, and it closes if a take begins.'],
   PHANTOM: ['Phantom power', 'Whether 48 volts are on for this input, and how to change it.'], free: ['Let go of the recorder', 'The recorder\'s own menu can be used now. Liuku shows nothing new until you connect again.'],
@@ -593,7 +531,7 @@ const PAGES = {
 let asking = false, asked = null
 const helpText = h => typeof h[2] === 'function' ? h[2]() : h[2]
 const page = () => ui.full || (ui.panel === 'EAR' && ui.pick ? 'pick' : ui.panel) || (several() && ui.mate !== null ? 'mate' : ui.free ? 'free' : ui.renaming ? 'rename' : ui.layout === 'OUTPUTS' ? 'OUTPUTS' : ui.open ? 'open' : 'main')
-const ROOTS = { RECORDERS: '.mate', mate: '.mate', LEARN: '.learn', PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', APPEARANCE: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
+const ROOTS = { listen: '.lis', RECORDERS: '.mate', mate: '.mate', LEARN: '.learn', PHANTOM: '#panel', free: '#area', edit: '.edit', slate: '#full', unplug: '#full', pick: '.pick', EAR: '.sheet', PEN: '.sheet', APPEARANCE: '#panel', SETTINGS: '#panel', SIMULATOR: '#panel', open: '#area', rename: '#area', OUTPUTS: '#area', main: '#phone' }
 function legend() { // every part that can be seen on this page
   const at = page(), root = document.querySelector(ROOTS[at]), said = new Set(); if (!root) return
   $('lt').textContent = PAGES[at][0]; $('lp').textContent = PAGES[at][1]
@@ -701,7 +639,7 @@ function film() {
   const by = ui.rate !== null ? 'user' : lost() ? 'held' : 'rec', bad = slateRate() !== source.rate
   return `<span class="film ${bad ? 'bad' : ''}" role="img" aria-label="${slateRate().label} frames per second, ${{ rec: 'from the recorder', held: 'from the recorder, which is not connected now', user: 'set by you' }[by]}"><i>${slateRate().label}</i><svg width="18" height="18" viewBox="0 0 24 24">${{ rec: CHAIN, held: CHAIN + '<path d="M4 4l16 16"/>', user: '<circle cx="12" cy="7.500" r="4.200"/><path d="M4 21a8 7 0 0 1 16 0"/>' }[by]}</svg></span>`
 }
-const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>0.8.0</small></div>'
+const logo = '<div class="logo"><svg viewBox="303.27 630.00 417.45 158.25" role="img" aria-label="liuku" style="height:.78em;width:auto;display:block;fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M 303.275 636 L 336.275 636 L 336.275 786 L 303.275 786 Z M 347.525 675 L 380.525 675 L 380.525 786 L 347.525 786 Z M 362.525 630 L 365.525 630 C 374.637 630 382.025 637.388 382.025 646.5 L 382.025 646.5 C 382.025 655.612 374.637 663 365.525 663 L 362.525 663 C 353.413 663 346.025 655.612 346.025 646.5 L 346.025 646.5 C 346.025 637.388 353.413 630 362.525 630 Z M 391.025 675 L 424.025 675 L 424.025 738 C 424.025 753 430.025 760.5 442.025 760.5 C 454.025 760.5 461.525 751.5 461.525 738 L 461.525 675 L 494.525 675 L 494.525 786 L 463.025 786 L 463.025 769.5 C 457.025 781.5 445.025 788.25 430.025 788.25 C 404.525 788.25 391.025 772.5 391.025 747 Z M 505.025 636 L 538.025 636 L 538.025 717 L 539.525 717 L 574.025 675 L 611.525 675 L 571.025 721.5 L 613.025 786 L 574.025 786 L 547.025 744 L 538.025 754.5 L 538.025 786 L 505.025 786 Z M 617.225 675 L 650.225 675 L 650.225 738 C 650.225 753 656.225 760.5 668.225 760.5 C 680.225 760.5 687.725 751.5 687.725 738 L 687.725 675 L 720.725 675 L 720.725 786 L 689.225 786 L 689.225 769.5 C 683.225 781.5 671.225 788.25 656.225 788.25 C 630.725 788.25 617.225 772.5 617.225 747 Z"/></svg><small>@VERSION@</small></div>'
 let audio
 function beep() {
   try {
@@ -725,6 +663,7 @@ function clap() {
 const UNPLUG = `<button class="unplug" data-a="slate" aria-label="Unplug the cable. Tap to open the slate anyway."><svg width="240" height="330" viewBox="0 0 120 165"><path d="M35 8h50a7 7 0 0 1 7 7v80a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7V15a7 7 0 0 1 7-7zM54 95h12"/><g class="cable"><path d="M55 104h10v9H55z" class="f"/><path d="M52 113h16v12H52zM60 125v40"/></g><g class="done" style="color:#39c463"><path d="M44 55l12 12 21-25"/></g></svg></button>`
 function full() {
   if (!ui.full) return ''
+  if (ui.full === 'listen') return `<div class="lis">${listening()}</div>`
   if (ui.full === 'unplug') return UNPLUG
   const f = (name, value, big) => `<div class="${big ? 'l' : ''}"><span>${name}</span><b>${esc(value || '–')}</b></div>`, d = new Date()
   return `<div class="slate ${ui.dark ? '' : 'inv'}" id="slate"><div class="zeb"></div><div class="mid"><div class="bk"><button data-a="back">BACK</button></div>
@@ -754,8 +693,8 @@ function drawPreviews(t) {
   if ($('count')) $('count').textContent = `${shown().text.length} characters. Kept in the app, not in the recorder.`
 }
 const cleanName = s => s.normalize('NFD').replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/[^a-zA-Z0-9 !#$()+,\-;=[\]^_{}~]/g, '').trimStart().slice(0, 16)
-const textOf = k => { const [a, b] = k.split(':'); return a === 'mate' ? member(b)?.name ?? '' : a === 'note' ? shown().text : a === 'field' ? ui.fields[b] : a === 'name' ? ui.newName : mark(b)?.text ?? '' }
-document.addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; const [a, b] = k.split(':'), v = e.target.value; if (a === 'mate') member(b).name = v; else if (a === 'note') shown().text = v; else if (a === 'field') ui.fields[b] = v; else if (a === 'name') { ui.newName = cleanName(v); if (v !== ui.newName) e.target.value = ui.newName } else if (mark(b)) mark(b).text = v })
+const textOf = k => { const [a, b] = k.split(':'); return a === 'listen' ? lis.words : a === 'mate' ? member(b)?.name ?? '' : a === 'note' ? shown().text : a === 'field' ? ui.fields[b] : a === 'name' ? ui.newName : mark(b)?.text ?? '' }
+document.addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; const [a, b] = k.split(':'), v = e.target.value; if (a === 'listen') lis.words = v; else if (a === 'mate') member(b).name = v; else if (a === 'note') shown().text = v; else if (a === 'field') ui.fields[b] = v; else if (a === 'name') { ui.newName = cleanName(v); if (v !== ui.newName) e.target.value = ui.newName } else if (mark(b)) mark(b).text = v })
 function draw() {
   const t = now(), blink = Math.floor(t / 500) % 2 === 0, l = lost()
   crewPoll(t); const on = running(), locked = recording(), many = several()
