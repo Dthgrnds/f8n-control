@@ -1,9 +1,9 @@
 {
-  "versionCode": 26,
-  "version": "0.10.0",
+  "versionCode": 27,
+  "version": "0.10.1",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "An Easter egg is hidden in the app.",
-    "sv": "Ett påskägg är gömt i appen."
+    "en": "Clearer words on the way out of Våg.",
+    "sv": "Tydligare ord på vägen ut ur Våg."
   }
 }

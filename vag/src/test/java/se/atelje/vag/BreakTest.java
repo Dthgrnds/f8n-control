@@ -30,7 +30,7 @@ public class BreakTest {
     @After public void end(){BreakPass.revoke();}
 
     private ArrayList<View> red(MainActivity a){
-        ArrayList<View> l=new ArrayList<>();a.getWindow().getDecorView().findViewsWithText(l,"BREAK OVER!",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);return l;
+        ArrayList<View> l=new ArrayList<>();a.getWindow().getDecorView().findViewsWithText(l,"BREAK OVER? EXIT HERE!",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);return l;
     }
     private void picture(MainActivity a,String name)throws Exception{
         View v=a.getWindow().getDecorView();Bitmap b=Bitmap.createBitmap(v.getWidth(),v.getHeight(),Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));

@@ -2,9 +2,13 @@
 
 The same list as on https://liuku.app. Add to both for each new version.
 
+## 0.10.1 – 1 January 2027
+
+- Clearer words on the way out of Våg.
+
 ## 0.10.0 – 1 January 2027
 
-- There is an Easter egg: Våg, a synthesizer I made. I wanted it on my other phones too, but I wasn't logged in to Discord or anything else on them. So I hid it in Liuku. Now I can just update the app, and there it is.
+- There is an Easter egg: Våg, a synthesizer I made. I wanted it on my other phones too, but I was too lazy to find a simple way to send it. So I hid it in Liuku. Now I can just update the app, and there it is. You will have it too. Don't let it distract you at work.
 
 ## 0.9.0 – 1 January 2027
 

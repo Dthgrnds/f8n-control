@@ -93,7 +93,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         !view.lost && view.recorder.rolling == Rolling.STOPPED && !session.view.rec.pending && !session.view.stop.pending && !recording && crewView.members.all { it.roll == Roll.STOPPED }
     fun rest() { if (resting || !mayRest) return; resting = true; openBreak() }
     private fun rested() { resting = false; hello(); surface.plug(plugged); ghosts = surface.ghosts }
-    /** BREAK OVER! leads to the start, where a recorder can be connected at once. */
+    /** BREAK OVER? EXIT HERE! leads to the start, where a recorder can be connected at once. */
     fun breakOver() { if (!resting) return; rested(); closePanel(); links?.leave() }
 
     fun rec() { if (resting) return; if (several) { crew.rec(); crewView = crew.view() } else session.rec() }

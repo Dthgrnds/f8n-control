@@ -88,7 +88,7 @@ public final class MainActivity extends Activity {
             }
         });
     }
-    /** BREAK OVER! at the top and the bottom, or at both ends when the phone lies down. */
+    /** BREAK OVER? EXIT HERE! at the top and the bottom, or at both ends when the phone lies down. */
     private void arrange(android.content.res.Configuration c){
         boolean flat=c.screenWidthDp>c.screenHeightDp;int size=dp(flat?68:60);
         root.removeAllViews();root.setOrientation(flat?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);

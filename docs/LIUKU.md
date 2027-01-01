@@ -170,7 +170,7 @@ small way in, no icon, and the public texts do not say where it is.
   silenced and closed at once (`BreakPass.revoke`).
 - It opens silent, and sounds only after a press. Pause, a lost audio focus or unplugged headphones silence it, and it never
   starts again by itself. MIDI is left out.
-- Two large red BREAK OVER! buttons are always in sight: at the top and bottom, or left and right when the phone lies down.
+- Two large red BREAK OVER? EXIT HERE! buttons are always in sight: at the top and bottom, or left and right when the phone lies down.
   They stop all sound and lead to Liuku's start, where a recorder is found with one press.
 - The project is kept between breaks in `files/vag/session.vag`. The pass is never saved, so after a restart of the process Våg closes.
 - The metronome clicks on each beat, higher on the first. It is only heard, and is never recorded, saved or exported.

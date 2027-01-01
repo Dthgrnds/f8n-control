@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 17, 2027-01-01. Describes Liuku 0.10.0.
+Version 18, 2027-01-01. Describes Liuku 0.10.1.
+
+**New since version 17:** the red buttons in Våg have new words (S-19, pictures 61 and 62).
 
 **New since version 16:** an Easter egg, the groovebox Våg, which has its own look (S-19, pictures 60 to 62).
 
@@ -531,7 +533,7 @@ BUILT (0.7.0). Picture: `43`. Opened from Settings, when a USB MIDI controller i
 BUILT (0.10.0). Pictures: `60` (the way in, at the bottom of the settings), `61`, `62`. A small groovebox for breaks, with its own drawn look.
 
 - The way in is FIXED: "on a break?" in small grey letters, no icon. Do not draw attention to it, and do not mention its place in public texts.
-- Two large bright red BREAK OVER! buttons are FIXED: top and bottom when upright, far left and right when sideways. They are always in sight.
+- Two large bright red BREAK OVER? EXIT HERE! buttons are FIXED: top and bottom when upright, far left and right when sideways. They are always in sight.
 - It opens only beside the simulator, so it can never disturb a recording. It is not in the demo.
 
 ### Not designed at all yet
