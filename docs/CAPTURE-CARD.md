@@ -3,7 +3,7 @@
 Records what Zoom's F8 Control app sends when it shows and changes what is on the SD card, so that Liuku can do the same
 on the F8n Pro. Only what this log shows is built. Takes about 10 minutes.
 
-**Use a spare SD card with nothing of value on it.** Never press format or delete.
+**Use a spare SD card with nothing of value on it.** Delete only what steps 11 and 12 say. Never press format.
 
 ## Before
 
@@ -28,6 +28,9 @@ Skip what the app does not have, and note that you skipped it.
 8. Record 5 seconds and stop. Look at where the new take ended up.
 9. Go back to the first folder and select it again.
 10. If the recorder has two cards: change to the other, and back.
+11. Rename the folder `NEW1` to `NEW2`.
+12. Create a folder called `GONE1`. Delete it while it is empty. Then delete the take from step 8, if the app can.
+    If F8 Control cannot delete, write that down: then there is probably no command for it.
 
 ## After
 
