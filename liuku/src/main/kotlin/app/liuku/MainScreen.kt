@@ -306,6 +306,10 @@ private fun PanelContent(m: UiModel, p: Panel) {
                 Tone.VOLUMES.forEach { v -> ToneStep(m.tone.percent == v, "$v", "%", stringResource(R.string.tone_volume, v)) { m.choose(m.tone.copy(percent = v)) } }
             }
             title(R.string.learn_title); LearnEntry(m)
+            title(R.string.language)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LANGUAGES.forEach { (code, name) -> Choice(m.language == code, true, name, Modifier.weight(1f), { m.chooseLanguage(code) }) { Text(name, color = C.ink, fontSize = 15.sp) } }
+            }
             m.updates?.let { u -> title(R.string.updates); UpdateArea(u) }
         }
         Panel.PHANTOM -> m.open?.let { n ->

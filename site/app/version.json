@@ -1,9 +1,9 @@
 {
-  "versionCode": 22,
-  "version": "0.7.1",
+  "versionCode": 23,
+  "version": "0.7.2",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "Choose how long and how loud the slate's sound is. Recorders the app does not know are left alone.",
-    "sv": "Välj hur långt och hur starkt klappljudet är. Recordrar som appen inte känner till lämnas i fred."
+    "en": "The app starts in English. Choose another language in the settings.",
+    "sv": "Appen börjar på engelska. Välj svenska i inställningarna (kugghjulet, Language)."
   }
 }

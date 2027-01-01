@@ -1,7 +1,7 @@
 # Do you have a Zoom H recorder? Help us support it
 
 **Liuku** and **Samtaka** are Android apps for sound recordists. They work with the Zoom F8n Pro. To support your recorder we need to see
-what it says over Bluetooth. Liuku 0.7.1 refuses your recorder, so you do not need our apps for this.
+what it says over Bluetooth. Liuku refuses your recorder for now, so you do not need our apps for this.
 We have nothing to do with Zoom Corporation.
 
 ## What you need

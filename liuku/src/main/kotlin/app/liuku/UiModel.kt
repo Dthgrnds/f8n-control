@@ -306,6 +306,8 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
         if (sideways) sidewaysLayout = l else uprightLayout = l
         prefs.edit().putInt(if (sideways) "layoutSideways" else "layoutUpright", l.ordinal).apply()
     }
+    var language by mutableStateOf(prefs.getString("language", null) ?: ENGLISH); private set
+    fun chooseLanguage(code: String) { language = code; prefs.edit().putString("language", code).apply(); updates?.reread() }
     fun chooseStopHold(ms: Int) { stopHold = ms; prefs.edit().putInt("stopHold", ms).apply() }
     /** The choice is heard at once. Never during a take: it would end up in the recording. */
     fun choose(t: Tone) { if (view.recording) return; tone = t; prefs.edit().putString("slateSound", t.sound.name).putInt("slateToneMs", t.ms).putInt("slateToneVolume", t.percent).apply(); play(t) }

@@ -67,6 +67,8 @@ class MainActivity : ComponentActivity() {
     private val allowed get() = needed.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     private val ask = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (allowed) model.connection.find() else model.connection.denied() }
 
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(base); applyOverrideConfiguration(base.chosenLanguage()) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val connection = model.connection
@@ -79,7 +81,10 @@ class MainActivity : ComponentActivity() {
         // The recorder used last is looked for at once.
         if (savedInstanceState == null && model.ui.setup == Setup.Start && connection.known != null && allowed) connection.find()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val language = model.ui.language
         setContent {
+            // The connection and the recording are in the model and go on.
+            LaunchedEffect(model.ui.language) { if (model.ui.language != language) recreate() }
             LaunchedEffect(model.ui.theme) {
                 val clear = android.graphics.Color.TRANSPARENT
                 val top = if (model.ui.theme == Theme.WHITE) SystemBarStyle.light(clear, clear) else SystemBarStyle.dark(clear)

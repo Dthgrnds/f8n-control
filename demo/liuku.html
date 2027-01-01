@@ -122,7 +122,7 @@ const fault = { weak: false, critical: false, lost: false, slow: false, ignore: 
 const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, fault.slow ? 1000 : 180) }
 // --- Phone ---
 const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, toneMs: 80, toneVol: 100, dark: true,
-  view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, rate: null, drift: null, sharedDrift: 0,
+  view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, lang: '', rate: null, drift: null, sharedDrift: 0,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
 // Teaching the app what another controller's faders, knobs and buttons do.
 const learn = { want: null, map: {}, say: '', bad: false, heard: '', used: 0, sure: null }
@@ -151,7 +151,7 @@ const actions = {
   view: n => { ui.view = takes[takes.indexOf(shown()) + +n] || ui.view; ui.pick = ui.expand = null },
   report: () => { ui.shared = now() + 6000 },
   phantom: () => { ui.panel = 'PHANTOM' }, letgo: () => { if (canRec()) { ui.panel = ui.open = ui.renaming = null; ui.free = true } }, again: () => ui.free = false, volts: n => { const c = rec.ch[n - 1]; c.phantom = !c.phantom },
-  update: () => { ui.asked = now() }, daily: () => ui.daily = !ui.daily, dailyNo: () => ui.daily = false,
+  update: () => { ui.asked = now() }, daily: () => ui.daily = !ui.daily, lang: v => ui.lang = v, dailyNo: () => ui.daily = false,
   fine: v => ui.fine += +v, rate: v => { ui.rate = v === '' ? null : +v; newClock() }, hour: () => { if (lost() && !rec.rolling) { skew += 3600000; source.silent(now()) } }, driftreport: () => { ui.sharedDrift = now() + 6000 },
   slate: () => ui.full = 'slate', back: () => { ui.full = null; ui.frozen = null }, edit: () => ui.full = 'edit',
   clap: () => clap(), whole: v => ui.whole = v === '1', now: () => { if (recording() && shown() === cur) addMark(Math.max(0, cur.len - 2)) },
@@ -231,6 +231,7 @@ function panel() {
 <h3>Digital slate: sound of the clap</h3><div class="ch">${[['SINE', '1 kHz'], ['SINE3', '3 kHz'], ['SWEEP', '2–4 kHz'], ['SLATE', 'Clapper']].map(([g, t], i) => `<button data-a="tone:${i}" class="${ui.tone === i ? 'on' : ''}" aria-label="${t}">${glyph(g, 26)}<span style="font-size:12px">${t}</span></button>`).join('')}</div>
 <div class="ch tl">${[40, 80, 160].map(n => `<button data-a="len:${n}" class="${ui.toneMs === n ? 'on' : ''}" aria-label="Length of the sound: ${n} milliseconds"><b>${n}</b><span style="font-size:12px">ms</span></button>`).join('')}<i></i>${[25, 50, 100].map(n => `<button data-a="vol:${n}" class="${ui.toneVol === n ? 'on' : ''}" aria-label="Volume of the sound: ${n} percent"><b>${n}</b><span style="font-size:12px">%</span></button>`).join('')}</div>
 <h3>MIDI controller</h3><div class="ch"><button data-a="learn" style="min-height:52px" ${fault.mixer ? '' : 'disabled'}><b style="font-size:15px">Teach the controls</b><span style="font-size:12px;color:var(--dim)">${fault.mixer ? 'For other mixers and controllers' : 'Plug in a USB MIDI mixer or controller first.'}</span></button></div>
+<h3>Language</h3><div class="ch two"><button data-a="lang:" style="min-height:48px" class="${ui.lang ? '' : 'on'}">English</button><button data-a="lang:sv" style="min-height:48px" class="${ui.lang ? 'on' : ''}">Svenska</button></div>${ui.lang ? '<span style="color:var(--dim);font-size:13px">In the app, all texts are now in Swedish. This demo is only in English.</span>' : ''}
 <h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${!!ui.daily}">Check once a day</button></div>
 <span style="color:var(--dim);font-size:13px" role="status">${ui.asked === null ? 'Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.' : now() < ui.asked + 1000 ? 'Checking…' : 'You have the newest version.'}</span>`
   if (ui.panel === 'PHANTOM') { const c = rec.ch[(ui.open || 1) - 1]
@@ -331,6 +332,7 @@ const HELP = [
   ['.clap', 'CLAP', 'Plays the slate sound, flashes the screen and freezes the timecode, all at once. That moment is both seen and heard. Point the phone\'s speaker at the camera, and do not cover it. Press again to run on. The volume keys do the same.'],
   ['[data-a=update]', 'Check for updates', 'Asks liuku.app which version is newest. If there is a newer one, it is shown at the top of the settings and the gear gets a blue dot. The browser downloads it, and Android asks before it installs. The demo only pretends to ask.'],
   ['#updateAsk', 'Check for updates?', 'Asked until you have answered. Before that, the app never goes online by itself.'],
+  ['[data-a^="lang:"]', 'Language', 'The app starts in English, whatever language the phone uses. Choose another here, and it changes at once.'],
   ['[data-a=daily]', 'Check once a day', 'The app looks by itself when it is opened, at most once a day. Without internet nothing is said. Turn it off if the app should never use the internet by itself.'],
   ['.film', 'Frame rate', 'Pictures per second, in a frame of film. The sign tells where it comes from. Chain: the recorder. Broken chain: the recorder, which is not connected now. Person: set by hand. Red: not the same as the recorder.'],
   ['[data-a^="rate:"]', 'Choose frame rate', '"From recorder" is right nearly always. Set it by hand only if the recorder does not tell it.'],

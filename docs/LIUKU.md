@@ -24,6 +24,8 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
+- **2027-01-01, version 0.7.2:** the app is in English until another language is chosen in the settings, whatever the phone's language is. Swedish is the
+  other choice. Samtaka 0.6.1 does the same, and has got Swedish texts. The license is MIT with the Commons Clause: all is allowed except to sell.
 - **2027-01-01, version 0.7.1:**
   - **Slate sound (10.2):** length 40, 80 or 160 ms and volume 25, 50 or 100 %, in both apps. The phone's own volume is set to its top during the sound, so the choice
     gives the same loudness every time. This replaces "left out until they are missed" in 0.4.0.

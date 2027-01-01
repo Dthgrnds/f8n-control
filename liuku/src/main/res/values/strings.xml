@@ -196,6 +196,7 @@
     <string name="rate_held">from the recorder, which is not connected now</string>
     <string name="rate_by_recorder">from the recorder</string>
     <string name="settings_update">Settings, there is a new version</string>
+    <string name="language">Language</string>
     <string name="updates">Updates</string>
     <string name="update_question">Check for updates?</string>
     <string name="update_question_text">Once a day, when you open it, Liuku can read on liuku.app which version is newest. It sends only its own name. You can change this below.</string>

@@ -269,6 +269,7 @@ The worse of the two measurements decides the state.
 - **[P]** Good defaults without a setting in version 1: keep screen on, automatic reconnection, vibration at confirmed start and stop.
 - **[P]** Not in the app: sample rate, file format, delete, format card. Phantom power is shown but cannot be changed (see LIUKU.md, 0.4.0).
 - **[P]** Use symbols where they are clear. Put all remaining UI text in string resources, English first, Swedish second.
+- **[D]** The app starts in English whatever the phone's language is. Other languages are chosen in the settings (0.7.2).
 
 ## 11. Digital slate
 
