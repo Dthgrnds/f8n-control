@@ -6,6 +6,19 @@ Each line gets "seen" only when our log shows it. The test card is `USB-CARD.md`
 Sources: two projects by howardlin551155 (see NOTICE), called **E** (the emulator, F4) and **M** (the mapper, F4) below, and the discussions there: **#2** is about
 the F8n Pro, and at the end about the F6. Zoom's own F8n Pro manual is **Z**.
 
+## Decided for the app (phase 3, not built)
+
+Decided by the user on 2027-01-01, because of the risk below. It holds for every recorder on a cable, the F4 and the F8n Pro alike.
+
+- The cable connection is **off** until it is activated under the gear icon. Until then Liuku opens no recorder port and sends nothing over USB, and
+  "Connect with a cable" leads to the setting.
+- Activating it shows a full-screen warning that **cannot be closed for 15 seconds**: not by a button, by going back or by a tap beside it. The seconds are
+  counted down, and only while the warning is on the screen.
+- It says that the setting could seriously damage the equipment, and why: USB Bus Power in the recorder must not be on "Supply to FRC-8".
+- After 15 seconds there are two choices, to activate or to leave it off. Nothing is chosen beforehand, and closing the app leaves it off.
+- It cannot be opened during a take. If a take begins meanwhile, the warning goes away and the setting stays off, so that STOP can always be reached.
+- In English and Swedish, with tests for each of these points.
+
 ## The link
 
 | What | Reported by |
