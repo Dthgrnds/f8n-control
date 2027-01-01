@@ -84,18 +84,27 @@ class F8nDriver(private val wire: Wire, private val log: (String, String) -> Uni
     private var nextAt = 0L
     private var settingsAskedAt = 0L
 
-    /** The radio link is up; the greeting starts. */
-    fun opened(now: Long) {
+    /** It is some other recorder. Nothing more is sent to it. */
+    var refused = false; private set
+    /** Set while it is not yet known what sits behind a BTA-1 adapter. */
+    private var strangerSince: Long? = null
+
+    /**
+     * The radio link is up; the greeting starts. A BTA-1 adapter fits many recorders that this greeting was not made for,
+     * so behind an [adapter] nothing but the question of its name is sent, until it has said that it is an F6 or F8.
+     */
+    fun opened(now: Long, adapter: Boolean = false) {
         reset(); this.now = now; frameAt = now
         phase = Phase.HELLO
-        HELLO.forEach { queue += Out(it, 150) }
+        strangerSince = now.takeIf { adapter }
+        (if (adapter) HELLO.take(2) else HELLO).forEach { queue += Out(it, 150) }
         pump(now)
     }
 
     fun closed() { reset() }
 
     private fun reset() {
-        phase = Phase.OFFLINE
+        phase = Phase.OFFLINE; refused = false; strangerSince = null
         questionAt = null; checkedAt = 0
         float = false; wide.fill(null); f6Take = null; fileName.reset(); takeName.reset(); runMs = 0; counted = false; rereadAt = null
         parser.reset(); urgent.clear(); queue.clear(); levels.clear(); unanswered.clear()
@@ -115,7 +124,7 @@ class F8nDriver(private val wire: Wire, private val log: (String, String) -> Uni
         if (next != null) {
             if (!transmit(next)) return
             queue.removeFirst()
-            if (phase == Phase.HELLO && queue.isEmpty()) { phase = Phase.SETTINGS; settingsAskedAt = now }
+            if (phase == Phase.HELLO && queue.isEmpty() && strangerSince == null) { phase = Phase.SETTINGS; settingsAskedAt = now }
             else if (phase == Phase.REST && queue.isEmpty()) { phase = Phase.LIVE; quiet = 0 }
             return
         }
@@ -267,7 +276,9 @@ class F8nDriver(private val wire: Wire, private val log: (String, String) -> Uni
         raw = raw.reduce(f)
         when (f.command) {
             0x82 -> if (phase == Phase.SETTINGS) rest()
-            0xBB -> if (f6 && phase == Phase.HELLO) {
+            0xBB -> if (strangerSince != null && !known(raw.product)) { refused = true; queue.clear(); urgent.clear(); acks = 0; phase = Phase.OFFLINE }
+            else if (strangerSince != null) { strangerSince = null; queue.clear(); HELLO.drop(2).forEach { queue += if (f6 && it.command == 0xD1) Out(F6_VERSION, 300) else Out(it, if (f6) 300 else 150) } }
+            else if (f6 && phase == Phase.HELLO) {
                 // What is left of the greeting: the version its own app gives, and more time for each answer.
                 val left = queue.map { if (it.frame.command == 0xD1) Out(F6_VERSION, 300) else Out(it.frame, 300) }
                 queue.clear(); queue += left
@@ -309,6 +320,7 @@ class F8nDriver(private val wire: Wire, private val log: (String, String) -> Uni
     override fun poll(now: Long) {
         val step = polledAt?.let { now - it } ?: 0
         polledAt = now; this.now = now
+        strangerSince?.let { if (now - it > 5000) { refused = true; phase = Phase.OFFLINE } }
         if (phase == Phase.SETTINGS && now - settingsAskedAt > 8000) rest() // the end mark can be missing
         if (phase == Phase.LIVE) { watch(step); watchArming(); checkContact() }
         if (f6) { fileName.late(now)?.let(::fileNamed); takeName.late(now)?.let(::takeNamed) }
@@ -347,6 +359,10 @@ class F8nDriver(private val wire: Wire, private val log: (String, String) -> Uni
 
     companion object {
         const val PFL_KEY = 0x04
+        private fun known(product: String?) = product != null && ("F6" in product || "F8" in product)
+        private val OTHERS = Regex("(H|R|Q)\\d.*|F[1-5].*|L-?\\d.*|LiveTrak.*|M\\d.*", RegexOption.IGNORE_CASE)
+        /** By the name it advertises. A name that says nothing is not refused here, but when it has answered. */
+        fun supports(name: String) = !OTHERS.matches(name.removePrefix("ZOOM").trim())
         private val F8N_FEATURES = setOf(Feature.ARM, Feature.PFL, Feature.TRIM, Feature.OUTPUTS, Feature.NAMES)
         /** Names are left out: the F8n's place for them in the menu is not the F6's. */
         private val F6_FEATURES = setOf(Feature.ARM, Feature.PFL, Feature.TRIM, Feature.OUTPUTS)

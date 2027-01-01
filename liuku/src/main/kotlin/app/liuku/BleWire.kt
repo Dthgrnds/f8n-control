@@ -32,6 +32,8 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
     private var found: BluetoothGattCharacteristic? = null
     /** Written with an answer, if the recorder allows nothing else. */
     private var answered = false
+    /** The link goes through a BTA-1, which fits many recorders. */
+    var throughAdapter = false; private set
     private var rssiAt = 0L
     private var openedAt = 0L
     override var rssi: Int? = null; private set
@@ -104,6 +106,7 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
             val v0 = SERVICES.firstOrNull { g.getService(it.service)?.getCharacteristic(it.write) != null }
             val notify = v0?.let { g.getService(it.service).getCharacteristic(it.notify) }; val d = notify?.getDescriptor(CCCD)
             if (d == null || !g.setCharacteristicNotification(notify, true)) return fail("not a known recorder")
+            throughAdapter = v0 !== SERVICES[0]
             found = g.getService(v0.service).getCharacteristic(v0.write)
             val v = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
             val sent = if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(d, v) == BluetoothStatusCodes.SUCCESS

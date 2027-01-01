@@ -46,9 +46,9 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     private var outputs by mutableStateOf(false)
     val layout get() = if (outputs) Layout.OUTPUTS else channelLayout
     var stopHold by mutableIntStateOf(prefs.getInt("stopHold", Tuning.STOP_HOLD_DEFAULT)); private set
-    var clapSound by mutableStateOf(ClapSound.entries.find { it.name == prefs.getString("slateSound", null) } ?: ClapSound.DEFAULT); private set
+    var tone by mutableStateOf(Tone.of(prefs.getString("slateSound", null), prefs.getInt("slateToneMs", 0), prefs.getInt("slateToneVolume", 0))); private set
     /** Plays the slate's sound. */
-    var play: (ClapSound) -> Unit = {}
+    var play: (Tone) -> Unit = {}
     var panel by mutableStateOf<Panel?>(null); private set
     /** Channel shown in the large view. */
     var open by mutableStateOf<Int?>(null)
@@ -176,7 +176,7 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     fun clap() {
         if (slating != Slating.OPEN || slateText) return
         if (slate.press(time(), soundDelay())) {
-            play(clapSound)
+            play(tone)
             val s = slate.shown(time()); val r = view.recorder
             if (view.recording && log.open) { log.edit(log.current) { it.copy(claps = it.claps + s.timecode) }; fresh() }
             claps += Clap(today(), s.timecode, r.scene.orEmpty(), r.take?.toString().orEmpty(), s.error ?: "–")
@@ -308,6 +308,6 @@ class UiModel(first: RecorderDriver, private val prefs: SharedPreferences, store
     }
     fun chooseStopHold(ms: Int) { stopHold = ms; prefs.edit().putInt("stopHold", ms).apply() }
     /** The choice is heard at once. Never during a take: it would end up in the recording. */
-    fun choose(s: ClapSound) { if (view.recording) return; clapSound = s; prefs.edit().putString("slateSound", s.name).apply(); play(s) }
+    fun choose(t: Tone) { if (view.recording) return; tone = t; prefs.edit().putString("slateSound", t.sound.name).putInt("slateToneMs", t.ms).putInt("slateToneVolume", t.percent).apply(); play(t) }
     fun held() = buzz()
 }

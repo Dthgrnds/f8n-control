@@ -189,10 +189,11 @@ class PortraitTest : ScreenBase() {
     }
 
     @Test fun clapSoundIsHeardWhenChosen() {
-        val played = mutableListOf<ClapSound>(); m.play = { played += it }
-        start(); assertEquals(ClapSound.TONE_1K, m.clapSound); tap("Settings"); rule.onNodeWithText("2–4 kHz").assertIsDisplayed(); shot("settings-sound")
-        rule.onNodeWithText("Clapper").performClick(); run(100); assertEquals(listOf(ClapSound.CLAPPER), played); assertEquals(ClapSound.CLAPPER, m.clapSound)
-        tap("Settings"); record(); m.choose(ClapSound.SWEEP); assertEquals(1, played.size)
+        val played = mutableListOf<Tone>(); m.play = { played += it }
+        start(); assertEquals(ClapSound.TONE_1K, m.tone.sound); tap("Settings"); rule.onNodeWithText("2–4 kHz").assertIsDisplayed(); shot("settings-sound")
+        rule.onNodeWithText("Clapper").performClick(); run(100); assertEquals(listOf(Tone(ClapSound.CLAPPER)), played)
+        tap("Length of the sound: 160 milliseconds"); tap("Volume of the sound: 50 percent"); assertEquals(Tone(ClapSound.CLAPPER, 160, 50), m.tone); assertEquals(m.tone, played.last()); shot("settings-tone")
+        tap("Settings"); record(); m.choose(Tone(ClapSound.SWEEP)); assertEquals(3, played.size)
     }
 
     @Test fun slateClapsAndFreezes() {

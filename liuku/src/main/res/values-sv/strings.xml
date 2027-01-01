@@ -139,6 +139,9 @@
     <string name="instant">Direkt</string>
     <string name="seconds">%1$s s</string>
     <string name="slate_sound">Digital klappa: klappljud</string>
+    <string name="tone_length">Ljudets längd: %1$d millisekunder</string>
+    <string name="tone_volume">Ljudets volym: %1$d procent</string>
+    <string name="not_supported">Liuku kan inte styra den här recordern än. Appen fungerar med Zoom F8n Pro, och med F6 genom en BTA-1.</string>
     <string name="sound_sweep">2–4 kHz</string>
     <string name="sound_1k">1 kHz</string>
     <string name="sound_clapper">Klappa</string>

@@ -35,6 +35,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
     }
 
     override fun connect(address: String) {
+        if ((ui.setup as? Setup.Finding)?.found?.find { it.first == address }?.let { !F8nDriver.supports(it.second) } == true) { end(); ui.setup = Setup.Problem(R.string.not_supported); return }
         wanted = address
         if (address != known) ui.otherRecorder()
         prefs.edit().putString("recorder", address).apply()
@@ -63,6 +64,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
         wire.tick(t)
         if (ui.driver !== driver) return
         if (driver.connected && !wasLive) { wasLive = true; ui.setup = null; ui.lostAt = null; note("INFO", "live") }
+        if (driver.refused) { note("INFO", "not a recorder we know"); end(); prefs.edit().remove("recorder").apply(); ui.setup = Setup.Problem(R.string.not_supported); return }
         val last = driver.lastFrameAt
         if (wire.linked && wasLive && last != null && t - last > 8000) { wire.drop(); onClosed("silent") }
         // The recorder may be found but never finish its greeting.
@@ -77,7 +79,7 @@ class Connection(private val app: Application, private val ui: UiModel) : BleWir
         if (s.found.none { it.first == address }) ui.setup = s.copy(found = s.found + (address to name))
     }
     override fun onScanFailed() { if (ui.setup != null) ui.setup = Setup.Problem(if (wire.on) R.string.scan_failed else R.string.bluetooth_off) else retryAt = now() + 5000 }
-    override fun onOpen() { note("INFO", "open"); driver.opened(now()) }
+    override fun onOpen() { note("INFO", "open"); driver.opened(now(), wire.throughAdapter) }
     override fun onBytes(bytes: ByteArray) = driver.received(bytes, now())
     override fun onReady() = driver.pump(now())
     override fun onNote(text: String) = note("INFO", text)

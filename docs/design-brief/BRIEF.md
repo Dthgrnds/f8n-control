@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 11, 2026-12-31. Describes Liuku 0.7.0.
+Version 12, 2027-01-01. Describes Liuku 0.7.1.
+
+**New since version 11:** length and volume of the slate's sound, and the connection has moved up in the settings (S-07, picture 19). One new message, for recorders the app does not support.
 
 **New since version 9:** 1 kHz is the default sound of the clap, and there is a fourth choice, a classic clapper.
 
@@ -359,6 +361,7 @@ BUILT. Pictures: `19`, `41` a new version is found, `42` the question about upda
 |---|---|
 | How long to hold STOP | Instant, 0.5, 1 or 2 s |
 | Slate: sound of the clap | 1 kHz (default), 3 kHz, 2-4 kHz rising, classic clapper |
+| Slate: length and volume | 40, 80 (default) or 160 ms; 25, 50 or 100 % (default). One row, numbers only |
 | MIDI controller | Opens S-18, where the app is taught another controller |
 | Connection | Disconnect, or connect a real recorder; share the Bluetooth log for fault finding |
 | Updates | Check for updates; check once a day, on or off |

@@ -284,12 +284,6 @@ private fun PanelContent(m: UiModel, p: Panel) {
                     Choice(m.stopHold == ms, true, text, Modifier.weight(1f), { m.chooseStopHold(ms) }) { Text(text, color = C.ink, maxLines = 1, softWrap = false, fontSize = if (ms == 0) 15.sp else 20.sp, fontWeight = FontWeight.Bold) }
                 }
             }
-            title(R.string.slate_sound)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Triple(ClapSound.TONE_1K, Glyph.SINE_LOW, R.string.sound_1k), Triple(ClapSound.TONE_3K, Glyph.SINE, R.string.sound_3k), Triple(ClapSound.SWEEP, Glyph.SWEEP, R.string.sound_sweep), Triple(ClapSound.CLAPPER, Glyph.SLATE, R.string.sound_clapper)).forEach { (s, g, id) ->
-                    Option(g, stringResource(id), m.clapSound == s, true, Modifier.weight(1f)) { m.choose(s) }
-                }
-            }
             m.links?.let { links ->
                 title(R.string.connection)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -298,6 +292,18 @@ private fun PanelContent(m: UiModel, p: Panel) {
                     val share = stringResource(R.string.share_log)
                     Choice(false, true, share, Modifier.weight(1f), { links.shareLog() }) { Text(share, color = C.ink, fontSize = 15.sp, textAlign = TextAlign.Center) }
                 }
+            }
+            title(R.string.slate_sound)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(Triple(ClapSound.TONE_1K, Glyph.SINE_LOW, R.string.sound_1k), Triple(ClapSound.TONE_3K, Glyph.SINE, R.string.sound_3k), Triple(ClapSound.SWEEP, Glyph.SWEEP, R.string.sound_sweep), Triple(ClapSound.CLAPPER, Glyph.SLATE, R.string.sound_clapper)).forEach { (s, g, id) ->
+                    Option(g, stringResource(id), m.tone.sound == s, true, Modifier.weight(1f)) { m.choose(m.tone.copy(sound = s)) }
+                }
+            }
+            // Length to the left, volume to the right: both are understood without words.
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Tone.LENGTHS.forEach { ms -> ToneStep(m.tone.ms == ms, "$ms", "ms", stringResource(R.string.tone_length, ms)) { m.choose(m.tone.copy(ms = ms)) } }
+                Spacer(Modifier.width(6.dp))
+                Tone.VOLUMES.forEach { v -> ToneStep(m.tone.percent == v, "$v", "%", stringResource(R.string.tone_volume, v)) { m.choose(m.tone.copy(percent = v)) } }
             }
             title(R.string.learn_title); LearnEntry(m)
             m.updates?.let { u -> title(R.string.updates); UpdateArea(u) }
@@ -347,6 +353,12 @@ fun Option(g: Glyph, text: String, on: Boolean, enabled: Boolean, modifier: Modi
         Sign(g, C.ink, 30.dp)
         Text(text, color = C.ink, fontSize = 13.sp, maxLines = 1)
     }
+
+@Composable
+private fun RowScope.ToneStep(on: Boolean, value: String, unit: String, label: String, onClick: () -> Unit) = Choice(on, true, label, Modifier.weight(1f).semantics { contentDescription = label }, onClick) {
+    Text(value, color = C.ink, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+    Text(unit, color = C.ink, fontSize = 13.sp, lineHeight = 15.sp, maxLines = 1)
+}
 
 /** Tells about a newer version. The browser downloads it, and Android asks before it installs. */
 @Composable

@@ -114,4 +114,35 @@ class F6DriverTest {
         assertEquals(TakeName("261231", 1, false), TakeName.f6("261231_001"))
     }
     private fun assertEquals(expected: Int, actual: Int, off: Int) = assertTrue(kotlin.math.abs(expected - actual) <= off, "$actual is not $expected")
+
+    /** What a stranger behind a BTA-1 hears from us, and whether it was refused. */
+    private fun stranger(answer: String?): Triple<F8nDriver, List<String>, Long> {
+        val heard = mutableListOf<String>(); var t = 1000L; lateinit var d: F8nDriver; val later = mutableListOf<String>()
+        d = F8nDriver(object : Wire { override val rssi = -50; override fun write(bytes: ByteArray): Boolean { heard += bytes.joinToString(" ") { "%02X".format(it) }; if (bytes[0] == 0xBA.toByte() && answer != null) later += answer; return true } })
+        d.opened(t, adapter = true)
+        while (t < 9000 && !d.refused) { t += 20; while (later.isNotEmpty()) d.received(later.removeFirst().split(" ").map { it.toInt(16).toByte() }.toByteArray(), t); d.poll(t) }
+        val until = t; while (t < until + 3000) { t += 20; d.poll(t); d.send(Command.Rec) }
+        return Triple(d, heard, until)
+    }
+
+    @Test fun anotherRecorderBehindTheAdapterGetsNothingButTheQuestionOfItsName() {
+        val (d, heard, _) = stranger("BB 08 48 36 73 74 75 64 69 6F") // H6studio
+        assertTrue(d.refused); assertFalse(d.connected); assertEquals(listOf("B6 00", "BA 00"), heard)
+        val (silent, asked, at) = stranger(null); assertTrue(silent.refused); assertEquals(listOf("B6 00", "BA 00"), asked); assertTrue(at in 5900..6200)
+        silent.closed(); assertFalse(silent.refused, "another try is allowed")
+    }
+
+    @Test fun theF6IsGreetedAsBeforeBehindTheAdapter() {
+        fun greeting(adapter: Boolean): List<String> {
+            val r = FakeF6(); val d = F8nDriver(r); r.driver = d; d.opened(r.now, adapter)
+            r.run(12_000)
+            assertTrue(d.connected); assertFalse(d.refused); return r.commands().filter { !it.startsWith("93") }
+        }
+        assertEquals(greeting(false), greeting(true))
+    }
+
+    @Test fun namesOfOtherRecordersAreKnown() {
+        for (n in listOf("H6studio", "H4essential", "ZOOM H5studio", "F2-BT", "F3", "R20", "L-20R", "L12next", "LiveTrak L-20", "Q8n-4K")) assertFalse(F8nDriver.supports(n), n)
+        for (n in listOf("F8n Pro", "F8n", "F8", "F6", "ZOOM F6", "Zoom", "Anna")) assertTrue(F8nDriver.supports(n), n)
+    }
 }

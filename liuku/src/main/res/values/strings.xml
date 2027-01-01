@@ -139,6 +139,9 @@
     <string name="instant">Instant</string>
     <string name="seconds">%1$s s</string>
     <string name="slate_sound">Digital slate: sound of the clap</string>
+    <string name="tone_length">Length of the sound: %1$d milliseconds</string>
+    <string name="tone_volume">Volume of the sound: %1$d percent</string>
+    <string name="not_supported">Liuku cannot control this recorder yet. It works with the Zoom F8n Pro, and with the F6 through a BTA-1.</string>
     <string name="sound_sweep">2–4 kHz</string>
     <string name="sound_1k">1 kHz</string>
     <string name="sound_clapper">Clapper</string>

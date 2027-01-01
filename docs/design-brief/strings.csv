@@ -233,3 +233,6 @@ learn_remove,Remove %1$s,Ta bort %1$s
 learn_standard,Standard layout,Standardlayout
 learn_clear,Clear all,Rensa allt
 learn_sure,Tap again to do it,Tryck igen för att göra det
+tone_length,Length of the sound: %1$d milliseconds,Ljudets längd: %1$d millisekunder
+tone_volume,Volume of the sound: %1$d percent,Ljudets volym: %1$d procent
+not_supported,"Liuku cannot control this recorder yet. It works with the Zoom F8n Pro, and with the F6 through a BTA-1.","Liuku kan inte styra den här recordern än. Appen fungerar med Zoom F8n Pro, och med F6 genom en BTA-1."

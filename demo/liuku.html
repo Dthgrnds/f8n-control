@@ -73,6 +73,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 #legend details{border-top:1px solid #8a8f96;padding:0}#legend summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}#legend summary::before{content:"+";width:22px;font-size:20px}#legend details[open] summary::before{content:"–"}#legend p{padding:0 0 10px 22px}
 @media(max-width:380px){.dev{width:314px}}
 @media(prefers-reduced-motion:reduce){.cable{animation:none;transform:translateY(46px)}.done{animation:none}}
+.tl{margin-top:8px;gap:5px!important}.tl i{width:5px;flex:none}.tl button{min-width:0!important;padding-inline:0!important}
 </style></head><body><main>
 <div class="dev"><button id="help" aria-pressed="false">What is this?</button><div class="case"><div id="phone"><div class="status"></div><div id="icons"></div><div id="bar"></div><div id="work"><div id="area"></div><div id="top"></div></div><div id="marks"></div><div id="zone"></div><div id="row"></div><div id="full"></div><div id="ask" hidden></div></div></div></div>
 <aside><h1>Liuku @VERSION@</h1><p>The app's screens with a simulated recorder. The Android app controls a real F8n Pro.</p>
@@ -120,7 +121,7 @@ const SOURCES = { PLANE: 'Aircraft', CAR: 'Traffic', CLOTH: 'Clothing rustle', B
 const fault = { weak: false, critical: false, lost: false, slow: false, ignore: false, ignoreStop: false, low: false, dc: false, mixer: true }
 const send = f => { if (!lost()) setTimeout(() => { if (!fault.lost) f() }, fault.slow ? 1000 : 180) }
 // --- Phone ---
-const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, dark: true,
+const ui = { theme: 'BLACK', layout: 'GRID', stopHold: 500, panel: null, open: null, renaming: null, newName: '', focused: false, whole: false, expand: null, pick: null, full: null, frozen: null, clapAt: -1e9, flash: 0, plug: false, tone: 0, toneMs: 80, toneVol: 100, dark: true,
   view: null, free: false, fine: 0, shared: 0, asked: null, daily: null, rate: null, drift: null, sharedDrift: 0,
   fields: { Production: 'Nordljus', Roll: 'A007', Director: 'E. Lind', Camera: 'A' }, recAt: null, stopAt: null, armed: [1,2,3,4,5], hint: 0 }
 // Teaching the app what another controller's faders, knobs and buttons do.
@@ -157,7 +158,7 @@ const actions = {
   src: v => { const [id, k] = v.split('-'), d = mark(id); d.src = d.src === k ? null : k; if (d.src && d.ch.length) ui.expand = null },
   pick: id => ui.pick = +id, picked: () => { const d = mark(ui.pick); if (d.src && d.ch.length) ui.expand = null; ui.pick = null }, expand: id => ui.expand = ui.expand === +id ? null : +id,
   del: id => { shown().dist = shown().dist.filter(d => d.id !== +id); ui.expand = null },
-  tone: v => { ui.tone = +v; beep() }, dark: v => ui.dark = v === '1',
+  tone: v => { ui.tone = +v; beep() }, len: v => { ui.toneMs = +v; beep() }, vol: v => { ui.toneVol = +v; beep() }, dark: v => ui.dark = v === '1',
   learn: () => { if (fault.mixer && !recording()) { ui.panel = 'LEARN'; Object.assign(learn, { want: null, say: '', bad: false, heard: '', sure: null }) } }, learned: () => ui.panel = null,
   want: k => { learn.want = learn.want === k ? null : k; learn.say = '' }, unlearn: () => { delete learn.map[learn.want]; learn.want = null; learn.say = '' },
   play: kind => {
@@ -228,6 +229,7 @@ function panel() {
 <div class="ch">${[['ROW', '1 x 8'], ['GRID', '2 x 4'], ['ARMED', 'Armed']].map(([k, t]) => choice('layout:' + k, ui.layout === k, k, t, !recording() || k === 'OUTPUTS' || k === ui.layout || (ui.layout === 'OUTPUTS' && k === ui.channels))).join('')}</div>`
   if (ui.panel === 'SETTINGS') return (ui.daily === null ? `<div id="updateAsk" style="border:2px solid var(--dim);border-radius:10px;padding:12px;display:grid;gap:8px"><b style="font-size:17px">Check for updates?</b><span style="font-size:15px">Once a day, when you open it, Liuku can read on liuku.app which version is newest. It sends only its own name. You can change this below.</span><div class="ch two"><button data-a="daily" style="min-height:48px">Yes, once a day</button><button data-a="dailyNo" style="min-height:48px">No</button></div></div>` : '') + `<div style="display:flex;justify-content:space-between;align-items:center"><h3>How long to hold STOP</h3>${logo}</div><div class="ch">${[0, 500, 1000, 2000].map(m => choice('hold:' + m, ui.stopHold === m, '', `<b style="font-size:${m ? 20 : 15}px">${m ? m / 1000 + ' s' : 'Instant'}</b>`)).join('')}</div>
 <h3>Digital slate: sound of the clap</h3><div class="ch">${[['SINE', '1 kHz'], ['SINE3', '3 kHz'], ['SWEEP', '2–4 kHz'], ['SLATE', 'Clapper']].map(([g, t], i) => `<button data-a="tone:${i}" class="${ui.tone === i ? 'on' : ''}" aria-label="${t}">${glyph(g, 26)}<span style="font-size:12px">${t}</span></button>`).join('')}</div>
+<div class="ch tl">${[40, 80, 160].map(n => `<button data-a="len:${n}" class="${ui.toneMs === n ? 'on' : ''}" aria-label="Length of the sound: ${n} milliseconds"><b>${n}</b><span style="font-size:12px">ms</span></button>`).join('')}<i></i>${[25, 50, 100].map(n => `<button data-a="vol:${n}" class="${ui.toneVol === n ? 'on' : ''}" aria-label="Volume of the sound: ${n} percent"><b>${n}</b><span style="font-size:12px">%</span></button>`).join('')}</div>
 <h3>MIDI controller</h3><div class="ch"><button data-a="learn" style="min-height:52px" ${fault.mixer ? '' : 'disabled'}><b style="font-size:15px">Teach the controls</b><span style="font-size:12px;color:var(--dim)">${fault.mixer ? 'For other mixers and controllers' : 'Plug in a USB MIDI mixer or controller first.'}</span></button></div>
 <h3>Updates</h3><div class="ch two"><button data-a="update" style="min-height:48px">Check for updates</button><button data-a="daily" style="min-height:48px" class="${ui.daily ? 'on' : ''}" aria-pressed="${!!ui.daily}">Check once a day</button></div>
 <span style="color:var(--dim);font-size:13px" role="status">${ui.asked === null ? 'Only reads which version is newest, from liuku.app. Nothing about you or your recordings is sent.' : now() < ui.asked + 1000 ? 'Checking…' : 'You have the newest version.'}</span>`
@@ -299,6 +301,8 @@ const HELP = [
   ['[data-a="layout:ARMED"]', 'Armed', 'Only the channels that are recorded, enlarged.'],
   // Settings
   ['[data-a="hold:0"]', 'STOP: instant', 'For the daring. Stops at the touch, so a stray touch can end a take.'], ['[data-a^="hold:"]', 'How long to hold STOP', 'Longer is safer, shorter is quicker. 0.5 s is enough for most.'],
+  ['[data-a^="len:"]', 'Length of the slate sound', 'Thousandths of a second. 80 ms is two frames of film, and the normal choice. A longer sound is easier to hear from far away. The start is the point to sync to, whatever the length.'],
+  ['[data-a^="vol:"]', 'Volume of the slate sound', 'How strong the sound is, whatever the phone\'s own volume is set to. 100 % is the normal choice. Choose less near people\'s ears, or when the camera is close.'],
   ['[data-a="tone:0"]', 'Slate sound: 1 kHz', 'The normal choice, and the standard tone in many places. A small phone speaker is weaker at this pitch, so try 3 kHz if the camera does not hear it well.'],
   ['[data-a="tone:1"]', 'Slate sound: 3 kHz', 'Carries further than 1 kHz. Phone speakers are strong at this pitch, camera microphones are made for speech, which reaches up here too, and traffic and wind are mostly lower. Much higher tones are easily blocked by a hand.'],
   ['[data-a="tone:3"]', 'Slate sound: classic clapper', 'Two pieces of wood. It starts at full strength, so the start is easy to find in the edit. It is very short, and can be harder to hear at a distance than the tones.'],
@@ -482,9 +486,9 @@ let audio
 function beep() {
   try {
     audio ||= new AudioContext(); audio.resume()
-    const t = audio.currentTime, len = .08, g = audio.createGain(); g.connect(audio.destination); g.gain.setValueAtTime(.4, t)
+    const t = audio.currentTime, len = ui.toneMs / 1000, g = audio.createGain(); g.connect(audio.destination); g.gain.setValueAtTime(.4 * ui.toneVol / 100, t)
     if (ui.tone === 3) { // two pieces of wood, as in the app
-      const n = Math.round(audio.sampleRate * .08), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0), o = audio.createBufferSource()
+      const n = Math.round(audio.sampleRate * len), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0), o = audio.createBufferSource()
       for (let i = 0; i < n; i++) { const s = i / audio.sampleRate; d[i] = ((Math.random() * 2 - 1) * Math.exp(-s / .003) + [[1150, .7, .012], [1900, .6, .009], [2900, .5, .006]].reduce((a, [hz, v, f]) => a + v * Math.cos(2 * Math.PI * hz * s) * Math.exp(-s / f), 0)) / 2.8 * Math.min(1, s / .0002) }
       o.buffer = b; o.connect(g); o.start(t); return
     }

@@ -261,7 +261,7 @@ The worse of the two measurements decides the state.
   - volume
   - length of the tone
   - white text on black background, or black text on white background
-- **[P]** Three steps each for tone type, volume and length. A tap on a choice plays it as a preview.
+- **[D]** Four sounds, and three steps each for length (40, 80, 160 ms) and volume (25, 50, 100 %) (0.7.1). A tap on a choice plays it as a preview.
 - **[P]** Also in version 1: STOP hold time.
 - **[P]** Settings are locked while recording. A preview tone would otherwise end up in the take.
 - **[P]** Good defaults without a setting in version 1: keep screen on, automatic reconnection, vibration at confirmed start and stop.
