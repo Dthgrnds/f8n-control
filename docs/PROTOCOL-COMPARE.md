@@ -100,9 +100,9 @@ firmware version is then **not known**, although that source calls it the record
 2. **Battery cannot always be a percentage.** The data model has percent; steps of 1-4 must be added when the first recorder that needs them is built.
 3. **No timecode can be expected** outside the F series, which is why phase 4 uses the clap.
 4. **A goodbye may be needed**, also when Android closes the app. A phone that disappears can leave an H-series recorder stuck.
-5. **Found on the way: Liuku already connects to H-series recorders.** `BleWire` accepts service `530ca1f1-...`, because an F6 was reported to use it
-   too. An H6studio would then get the F8n Pro's greeting, which nobody has tried on one. This breaks the rule to send only what has been seen.
-   The greeting should stop when the recorder does not say that it is an F8 or an F6. **Not changed yet.**
+5. **Found on the way: until 0.7.0 Liuku connected to H-series recorders.** `BleWire` accepts service `530ca1f1-...`, because an F6 was reported to use it
+   too. An H6studio would then have got the F8n Pro's greeting, which nobody has tried on one. That broke the rule to send only what has been seen.
+   **Changed in 0.7.1:** behind the adapter only `B6` and `BA` are sent until the recorder has said that it is an F6 or F8.
 
 ## Questions for the F2-BT capture
 
