@@ -190,6 +190,7 @@ rate_unknown,not known,inte känd
 rate_held,"from the recorder, which is not connected now","från inspelaren, som inte är ansluten nu"
 rate_by_recorder,from the recorder,från inspelaren
 settings_update,"Settings, there is a new version","Inställningar, det finns en ny version"
+language,Language,Språk
 updates,Updates,Uppdateringar
 update_question,Check for updates?,Söka efter uppdateringar?
 update_question_text,"Once a day, when you open it, Liuku can read on liuku.app which version is newest. It sends only its own name. You can change this below.","En gång om dagen, när du öppnar den, kan Liuku läsa på liuku.app vilken version som är senast. Den skickar bara sitt eget namn. Du kan ändra det längre ner."

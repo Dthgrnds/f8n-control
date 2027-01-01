@@ -193,6 +193,7 @@
     <string name="rate_held">från inspelaren, som inte är ansluten nu</string>
     <string name="rate_by_recorder">från inspelaren</string>
     <string name="settings_update">Inställningar, det finns en ny version</string>
+    <string name="language">Språk</string>
     <string name="updates">Uppdateringar</string>
     <string name="update_question">Söka efter uppdateringar?</string>
     <string name="update_question_text">En gång om dagen, när du öppnar den, kan Liuku läsa på liuku.app vilken version som är senast. Den skickar bara sitt eget namn. Du kan ändra det längre ner.</string>

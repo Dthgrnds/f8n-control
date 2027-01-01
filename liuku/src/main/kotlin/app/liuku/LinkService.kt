@@ -7,6 +7,7 @@ import android.os.*
 
 /** Does nothing but tell Android to leave the connection alone while another app is in front. */
 class LinkService : Service() {
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.createConfigurationContext(base.chosenLanguage()))
     override fun onBind(i: Intent?): IBinder? = null
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {

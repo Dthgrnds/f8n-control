@@ -1,6 +1,8 @@
 # Liuku: design brief
 
-Version 12, 2027-01-01. Describes Liuku 0.7.1.
+Version 13, 2027-01-01. Describes Liuku 0.7.2.
+
+**New since version 12:** a choice of language in the settings, above Updates: English, which is the default, and Svenska. Each language is written in its own name (S-07, picture 41).
 
 **New since version 11:** length and volume of the slate's sound, and the connection has moved up in the settings (S-07, picture 19). One new message, for recorders the app does not support.
 
@@ -364,6 +366,7 @@ BUILT. Pictures: `19`, `41` a new version is found, `42` the question about upda
 | Slate: length and volume | 40, 80 (default) or 160 ms; 25, 50 or 100 % (default). One row, numbers only |
 | MIDI controller | Opens S-18, where the app is taught another controller |
 | Connection | Disconnect, or connect a real recorder; share the Bluetooth log for fault finding |
+| Language | English (default), Svenska. Changes at once |
 | Updates | Check for updates; check once a day, on or off |
 
 - **A new version** gives a small blue dot on the gear and a box at the top with a Download button. It is never shown during a take or on the slate (FIXED). The look is FREE.
