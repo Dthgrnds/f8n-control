@@ -24,8 +24,8 @@ iframe{border:0;width:100%;height:1500px;display:block}
 #other .shot{display:block;width:100%;max-width:560px;height:auto;margin:12px 0 14px;border:1.5px solid var(--ink);border-radius:10px}
 #name,#other,#brands,#code{max-width:850px;margin:36px auto 40px;padding:0 16px}#name h2,#other h2,#brands h2{margin:0 0 8px;padding-top:16px;border-top:2px solid var(--ink);font:700 24px/1.2 system-ui;letter-spacing:-.5px}#name p,#other p,#brands p,#code p{margin:0 0 10px;max-width:66ch}
 #other a,#code a,.also a{color:inherit;text-underline-offset:3px}.also{max-width:850px;margin:14px auto 0;padding:0 16px}
-</style></head><body>
-<header><div><svg viewBox="-47 -54 94 108" aria-hidden="true"><path stroke-width="3" d="M0-52 45-26v52L0 52l-45-26v-52z"/><path stroke-width="6" d="M-19-14H19M0-14V20"/></svg>TILVIK</div><h1>liuku</h1><button id="mode" aria-pressed="false">Compare versions</button></header>
+.ipa{margin-left:10px;font:400 14px/1 system-ui,sans-serif;letter-spacing:0;color:#666;white-space:nowrap}@media(max-width:480px){header :not(:last-child)>.ipa{display:block;margin:5px 0 0}header #mode{padding:0 10px;font-size:13px}}</style></head><body>
+<header><div><svg viewBox="-47 -54 94 108" aria-hidden="true"><path stroke-width="3" d="M0-52 45-26v52L0 52l-45-26v-52z"/><path stroke-width="6" d="M-19-14H19M0-14V20"/></svg>TILVIK</div><h1>liuku<span class="ipa" aria-hidden="true">[ˈliu̯ku]</span></h1><button id="mode" aria-pressed="false">Compare versions</button></header>
 <p class="also">Only need a slate? <a href="https://samtaka.app/demo/"><b>Samtaka</b></a> is a smaller, standalone app with just that.</p>
 <div id="views"><section><div class="pick"><select id="v0" aria-label="Version"></select><p id="n0"></p></div><iframe id="f0" title="Demo"></iframe></section>
 <section id="second" hidden><div class="pick"><select id="v1" aria-label="Version to compare with"></select><p id="n1"></p></div><iframe id="f1" title="Demo to compare with"></iframe></section></div>
@@ -38,6 +38,7 @@ iframe{border:0;width:100%;height:1500px;display:block}
 <script>{
 // Newest first. Files are never changed after they are saved.
 const VERSIONS = [
+  ['liuku-0.11.1', 'Liuku 0.11.1', 'Die hard mode, experimental: measure how your phone drifts over temperature, under the gear icon.'],
   ['liuku-0.11.0', 'Liuku 0.11.0', 'A folder icon for the SD card. Its functions do not work yet, are being evaluated, and may be withdrawn. The colours and channel views have moved to the gear icon.'],
   ['liuku-0.10.2', 'Liuku 0.10.2', 'The same demo as 0.9.0. What is new is only in the app.'],
   ['liuku-0.10.1', 'Liuku 0.10.1', 'The same demo as 0.9.0. What is new is only in the app.'],

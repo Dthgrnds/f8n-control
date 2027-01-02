@@ -1,9 +1,9 @@
 {
-  "versionCode": 29,
-  "version": "0.11.0",
+  "versionCode": 30,
+  "version": "0.11.1",
   "url": "https://liuku.app/beta/",
   "news": {
-    "en": "Colours and channel views are now under the gear icon. A folder icon for the SD card: its functions are being evaluated and may be withdrawn.",
-    "sv": "Färger och kanalvyer finns nu under kugghjulet. En mappsymbol för SD-kortet: funktionerna utvärderas och kan komma att dras tillbaka."
+    "en": "Turning Bluetooth off while connected no longer closes the app. New, experimental: Die hard mode measures your phone's drift.",
+    "sv": "Appen stängs inte längre om Bluetooth slås av medan du är ansluten. Nytt, på prov: Die hard mode mäter telefonens drift."
   }
 }

@@ -43,7 +43,7 @@ NOTE={
 'Asparion D700 FT':['The units can be combined in many ways. Which buttons you have for REC and STOP depends on your preset.'],
 'Studiologic SL Mixface':['One button below each slider. The four mode buttons at the right, Rec, Mute, Solo and Select, choose what the eight do.','Not used: the ninth slider and the main knob.'],
 }
-SMC={'Arm':'R','PFL':'S','Open channel':'The square button','REC':'The dot, third from the left in the bottom row','STOP':'The square, second from the left in the bottom row','PLAY':'The triangle, first in the bottom row','<< and >>':'The four buttons to the right of REC','Knob switch':'Up arrow: trim. Down arrow: pan','Trim':'The same knobs, after you press the up arrow'}
+SMC={'Arm':'R','PFL':'S','Open channel':'The square button','REC':'The dot, third from the left in the bottom row','STOP':'The second from the left in the bottom row. It has a pause sign or a square, depending on the unit','PLAY':'The triangle, first in the bottom row','<< and >>':'The four buttons to the right of REC','Knob switch':'Up arrow: trim. Down arrow: pan','Trim':'The same knobs, after you press the up arrow'}
 NC='<small>Not confirmed</small>'
 def control(n,f):
     r=T[n][f]; c=r['Control on the unit']; ask=r['Check against a photo']=='Yes'
@@ -109,7 +109,7 @@ figure{margin:0 0 16px;text-align:center}.unit img{display:block;width:100%;heig
 dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:0 0 14px}dl div{padding:8px 0;border-bottom:1px solid var(--rule)}dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:600}small{display:inline-block;padding:1px 7px;border-radius:8px;background:#f1e4cd;font-size:13px;font-weight:600}
 .miss{font-size:14px;color:var(--soft)}summary{padding:10px 0;font-weight:600;cursor:pointer}
 @media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.unit{padding:16px 14px 8px}#which tbody th{width:128px}h1{font-size:28px}}'''
-body=f'''<header>{logo}<p><a href="../">liuku</a></p><a class="back" href="../">Back to Liuku</a></header>
+body=f'''<header>{logo}<p><a href="../">liuku</a><span class="ipa" style="display:inline-block;white-space:nowrap;margin:0 0 0 10px;font:400 14px/1 system-ui,sans-serif;letter-spacing:0;color:#666" aria-hidden="true">[ˈliu̯ku]</span></p><a class="back" href="../">Back to Liuku</a></header>
 <main><h1>MIDI controllers for Liuku</h1>
 <p class="lead">Find your controller, and see how to set it up and what each fader, knob and button does.</p>
 <p>Liuku 0.9.0 has layouts for {len(names)} controllers. <b>Only the M-VAVE SMC-Mixer has been tried with the app.</b> The others are made from the makers' documents and public lists, so test yours before you use it on a job. The drawings are simplified, so the real unit can look a little different.</p>

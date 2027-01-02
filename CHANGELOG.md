@@ -2,6 +2,12 @@
 
 The same list as on https://liuku.app. Add to both for each new version.
 
+## 0.11.1 – 2 January 2027
+
+- Turning Bluetooth off while the recorder was connected could close the app. Now it is an ordinary lost connection: the slate runs on, and the app connects again when Bluetooth is back.
+- New and experimental: Die hard mode, under the gear icon. It measures how your phone's clock drifts at different temperatures and draws a curve with 95 % limits. It can also correct the slate while it runs by itself. It is off until you turn it on.
+- The folder menu now says that its functions are being evaluated and may be withdrawn.
+
 ## 0.11.0 – 1 January 2027
 
 - A folder icon for the SD card. The menu is under construction and nothing in it works yet. It shows what is planned: browse, play and rename takes, and create, rename and delete folders.

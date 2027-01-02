@@ -1,8 +1,10 @@
 # Liuku: design brief
 
-Version 20, 2027-01-01. Describes Liuku 0.11.0 and what comes after it.
+Version 21, 2027-01-02. Describes Liuku 0.11.1.
 
-**New since version 19:** Die hard mode (S-21, pictures 65 and 66), a page under the gear icon with a chart. Not released yet.
+**New since version 20:** nothing to draw. Die hard mode is released in 0.11.1, as experimental.
+
+**New since version 19:** Die hard mode (S-21, pictures 65 and 66), a page under the gear icon with a chart.
 
 **New since version 18:** a folder icon has taken the half circle's place in the icon row, for the SD card (S-20, picture 63). It is under construction: greyed out, and nothing in it works. The appearance (S-06) is now the top of the settings, and the gear can be opened during a take, with only the appearance in it (pictures 11 and 64). A small arrow shows when a panel has more below. Pictures that are not mentioned here still show the half circle.
 

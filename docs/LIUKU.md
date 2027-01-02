@@ -24,7 +24,7 @@ The specification is [SPEC.md](SPEC.md). This file holds what was decided after 
 - **After the second test (0.2.0):** REC and STOP sit another 15 mm higher. STOP is confirmed like REC: ring,
   "Confirming connection…", and "STOP not confirmed" after 3 s.
 
-- **2027-01-01, built, not released: Die hard mode,** in both apps, asked for by the user. Off from the start, under the gear icon (in Samtaka on the home page).
+- **2027-01-01, released in 0.11.1 (Samtaka 0.6.2): Die hard mode,** in both apps, asked for by the user. Off from the start, under the gear icon (in Samtaka on the home page).
   - The phone's battery temperature is read every ten minutes or so by an alarm, also while the phone sleeps, for a day after the last contact. No new permission. Nothing leaves the phone.
   - Each drift report gets the mean temperature, its spread, the longest time without a reading and how much the phone slept. Without a reading for 30 minutes the temperature counts as unknown.
   - `DriftCurve.kt`: a parabola with 95 % limits for the next measurement. In 15,000 simulated cases 94 to 96 % fell inside; that holds only as far as real phones behave like the made-up ones.
