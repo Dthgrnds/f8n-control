@@ -70,24 +70,24 @@ class EarRadio(private val context: Context) : Ear {
         if (gatt == null) events.gone("no connection")
     }
     override fun close() {
-        val s = scanner; scanner = null; if (adapter?.isEnabled == true) s?.stopScan(scan)
+        val s = scanner; scanner = null; if (adapter?.isEnabled == true) radio { s?.stopScan(scan) }
         main.removeCallbacks(late); todo.clear()
         val g = gatt ?: return; gatt = null
-        g.disconnect(); main.postDelayed({ g.close() }, 300)
+        radio { g.disconnect() }; main.postDelayed({ radio { g.close() } }, 300)
     }
     private fun fail(reason: String) { if (gatt != null) { close(); events.gone(reason) } }
 
     /** One thing at a time. A step that is never answered must not stop the rest. */
     private fun next() {
         main.removeCallbacks(late)
-        while (true) { val step = todo.removeFirstOrNull() ?: break; if (step()) { main.postDelayed(late, 3000); return } }
+        while (true) { val step = todo.removeFirstOrNull() ?: break; if (radio(step) == true) { main.postDelayed(late, 3000); return } }
         if (gatt != null && !ready) { ready = true; events.listening() }
     }
 
     private val callback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
             if (g !== gatt) return
-            if (state == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) { if (!g.discoverServices()) fail("no services") } else fail("disconnected, code $status")
+            if (state == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) { if (radio { g.discoverServices() } != true) fail("no services") } else fail("disconnected, code $status")
         }
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
             if (g !== gatt) return

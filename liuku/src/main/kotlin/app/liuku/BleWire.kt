@@ -9,6 +9,9 @@ import app.liuku.core.Wire
 import io.github.f8ncontrol.core.ZoomProtocol
 import java.util.UUID
 
+/** Android throws if Bluetooth is turned off at the same moment, instead of answering false. Null then. */
+internal inline fun <T> radio(f: () -> T): T? = try { f() } catch (e: RuntimeException) { android.util.Log.w("radio", e); null }
+
 /** The Bluetooth radio: finds recorders and carries bytes. One operation at a time, all on the main thread. */
 @SuppressLint("MissingPermission") // The activity asks for permission before calling in.
 class BleWire(private val context: Context, private val events: Events) : Wire {
@@ -52,10 +55,10 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
         val s = adapter?.bluetoothLeScanner ?: return events.onScanFailed()
         scanner = s
         val filters = SERVICES.map { ScanFilter.Builder().setServiceUuid(ParcelUuid(it.service)).build() } + listOf("F8n Pro", "F6").map { ScanFilter.Builder().setDeviceName(it).build() }
-        s.startScan(filters, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), scan)
+        radio { s.startScan(filters, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), scan) } ?: run { scanner = null; events.onScanFailed() }
     }
 
-    fun stopFinding() { val s = scanner; scanner = null; if (on) s?.stopScan(scan) }
+    fun stopFinding() { val s = scanner; scanner = null; if (on) radio { s?.stopScan(scan) } }
 
     fun open(address: String) {
         stopFinding(); drop()
@@ -68,8 +71,8 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
     fun drop() {
         val g = gatt ?: return
         gatt = null; target = null; found = null; busy = false; rssi = null
-        g.disconnect()
-        main.postDelayed({ g.close() }, 300)
+        radio { g.disconnect() }
+        main.postDelayed({ radio { g.close() } }, 300)
     }
 
     private fun fail(reason: String) { if (gatt != null) { drop(); events.onClosed(reason) } }
@@ -78,7 +81,7 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
     fun tick(now: Long) {
         val g = gatt ?: return
         if (target == null) { if (now - openedAt > 15_000) fail("no answer"); return }
-        if (!busy && now - rssiAt > 500) { rssiAt = now; busy = g.readRemoteRssi() }
+        if (!busy && now - rssiAt > 500) { rssiAt = now; busy = radio { g.readRemoteRssi() } ?: false }
     }
 
     override fun write(bytes: ByteArray): Boolean {
@@ -86,8 +89,13 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
         val c = target ?: return false
         if (busy) return false
         val type = if (answered) BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-        busy = if (Build.VERSION.SDK_INT >= 33) g.writeCharacteristic(c, bytes, type) == BluetoothStatusCodes.SUCCESS
-        else @Suppress("DEPRECATION") { c.writeType = type; c.value = bytes; g.writeCharacteristic(c) }
+        val sent = radio {
+            if (Build.VERSION.SDK_INT >= 33) g.writeCharacteristic(c, bytes, type) == BluetoothStatusCodes.SUCCESS
+            else @Suppress("DEPRECATION") { c.writeType = type; c.value = bytes; g.writeCharacteristic(c) }
+        }
+        // Afterwards, as the driver is in the middle of sending.
+        if (sent == null) main.post { if (g === gatt) fail("the radio is gone") }
+        busy = sent == true
         return busy
     }
 
@@ -96,7 +104,7 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
             if (g !== gatt) return
             if (state == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
-                if (!g.discoverServices()) fail("no services")
+                if (radio { g.discoverServices() } != true) fail("no services")
             } else fail("disconnected, code $status")
         }
 
@@ -109,9 +117,11 @@ class BleWire(private val context: Context, private val events: Events) : Wire {
             throughAdapter = v0 !== SERVICES[0]
             found = g.getService(v0.service).getCharacteristic(v0.write)
             val v = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-            val sent = if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(d, v) == BluetoothStatusCodes.SUCCESS
+            val sent = radio {
+                if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(d, v) == BluetoothStatusCodes.SUCCESS
                 else @Suppress("DEPRECATION") { d.value = v; g.writeDescriptor(d) }
-            if (!sent) fail("could not subscribe")
+            }
+            if (sent != true) fail("could not subscribe")
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
